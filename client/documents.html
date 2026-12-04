@@ -1,1 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Documents — Grace Funeral Service</title>
+  <meta name="theme-color" content="#1B3B82" />
+  <link rel="stylesheet" href="../assets/css/tokens.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-canvas);
+      color: var(--color-brown-ink);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 20px 44px; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(250, 248, 245, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-warm);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; padding: 12px 0; flex-wrap: wrap;
+    }
+    .brand-left img { height: 38px; width: auto; display: block; }
+    .nav-links { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 0.9rem; }
+    .nav-links a { color: var(--color-brown-ink); text-decoration: none; font-weight: 500; }
+    .nav-links a:hover { color: var(--color-royal); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 15px; border-radius: var(--radius-pill); border: 1px solid transparent;
+      font-weight: 600; font-size: 0.88rem; cursor: pointer; text-decoration: none;
+    }
+    .btn-primary { background: var(--color-royal); color: #fff; }
+    .btn-gold { background: var(--bg-gold-soft); color: var(--color-brown-ink); border-color: var(--color-gold); }
+    .btn-outline { background: var(--bg-surface); color: var(--color-royal); border-color: var(--border-warm); }
+    .btn-sm { padding: 6px 12px; font-size: 0.82rem; }
 
+    .page-head { padding: 26px 0 18px; }
+    .eyebrow { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-gold); font-weight: 700; margin-bottom: 4px; }
+    h1 { font-family: var(--font-display); font-size: 1.85rem; color: var(--color-royal); font-weight: 600; }
+    .muted { color: var(--color-brown-muted); font-size: 0.92rem; }
+
+    .grid-2 { display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 18px; align-items: start; }
+    .card {
+      background: var(--bg-surface); border: 1px solid var(--border-warm);
+      border-radius: var(--radius-card); padding: 22px; box-shadow: var(--shadow-soft);
+      margin-bottom: 18px;
+    }
+    .card h2 { font-family: var(--font-display); font-size: 1.25rem; color: var(--color-royal); margin-bottom: 8px; font-weight: 600; }
+
+    .field { margin-bottom: 14px; }
+    label { display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 6px; }
+    input, select {
+      width: 100%; padding: 10px 12px; border-radius: var(--radius-input);
+      border: 1px solid var(--border-warm); background: var(--bg-canvas);
+      color: var(--color-brown-ink); font-family: inherit; font-size: 0.92rem;
+    }
+
+    .slot-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
+    .slot-pill {
+      padding: 10px 12px; border-radius: 14px;
+      background: var(--bg-canvas); border: 1px solid var(--border-warm);
+      font-size: 0.84rem;
+    }
+    .slot-pill strong { display: block; color: var(--color-royal); }
+
+    .doc-list { list-style: none; display: grid; gap: 10px; margin-top: 12px; }
+    .doc-item {
+      padding: 12px 14px; border-radius: 14px;
+      background: var(--bg-canvas); border: 1px solid var(--border-warm);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      font-size: 0.88rem;
+    }
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: var(--radius-pill);
+      font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
+    }
+    .badge-active { background: #dcfce7; color: #166534; }
+    .badge-pending { background: var(--bg-gold-soft); color: var(--color-brown-ink); border: 1px solid var(--color-gold); }
+
+    .banner {
+      margin-top: 12px; padding: 11px 14px; border-radius: 12px;
+      background: var(--bg-gold-soft); border: 1px solid var(--color-gold);
+      font-size: 0.88rem; display: none;
+    }
+    .banner.show { display: block; }
+
+    @media (max-width: 860px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand-left">
+        <a href="../index.html"><img src="../assets/media/brand-logo-primary.png" alt="Grace Funeral Service" /></a>
+      </div>
+      <nav class="nav-links" aria-label="Client portal navigation">
+        <a href="./dashboard.html">Overview</a>
+        <a href="./documents.html"><strong>Documents (Max 3)</strong></a>
+        <a href="./appointments.html">Appointments</a>
+        <button type="button" class="btn btn-outline" id="logout-btn">Sign Out</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-head">
+      <div class="eyebrow">Policy &amp; Claim Records</div>
+      <h1>Policy Documents</h1>
+      <p class="muted">Upload up to <strong>3 active documents per slot</strong>. To remove an uploaded file, submit a <strong>Request Deletion</strong> for staff review.</p>
+    </div>
+
+    <div class="grid-2">
+      <section class="card">
+        <h2>Upload Document</h2>
+        <p class="muted">Supported formats: PDF, JPG, PNG, WEBP. Maximum 3 active files per slot.</p>
+        <form id="upload-form" style="margin-top: 14px;">
+          <div class="field">
+            <label for="doc-slot">Document Slot</label>
+            <select id="doc-slot" name="docSlot">
+              <option value="id_copy">ID / Passport Copy</option>
+              <option value="proof_of_address">Proof of Address</option>
+              <option value="death_certificate">Death Certificate / Claim Doc</option>
+              <option value="other">Other Supporting Document</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="doc-file">Select File</label>
+            <input id="doc-file" name="file" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" required />
+          </div>
+          <button type="submit" class="btn btn-primary">Add Document to Slot</button>
+          <div id="doc-feedback" class="banner" role="status" aria-live="polite"></div>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Slot Limits &amp; Uploaded Files</h2>
+        <div class="slot-summary" id="slot-counts"></div>
+        <ul class="doc-list" id="documents-list"></ul>
+      </section>
+    </div>
+  </main>
+
+  <script type="module">
+    import { requireRole, clearSession } from "../assets/js/auth-guard.js";
+
+    const session = requireRole(["client"], { loginPath: "../login.html" });
+    if (!session) throw new Error("Redirecting unauthenticated client");
+
+    document.getElementById("logout-btn").addEventListener("click", () => {
+      clearSession(true, "../login.html");
+    });
+
+    const SLOT_LABELS = {
+      id_copy: "ID / Passport Copy",
+      proof_of_address: "Proof of Address",
+      death_certificate: "Death Certificate / Claim Doc",
+      other: "Other Supporting Document"
+    };
+
+    const MAX_PER_SLOT = 3;
+
+    let docs = [
+      {
+        id: "doc-1",
+        slot: "id_copy",
+        fileName: "main-member-id-copy.pdf",
+        uploadedAt: "2026-11-10",
+        status: "active",
+        deletionReason: null
+      }
+    ];
+
+    const feedbackEl = document.getElementById("doc-feedback");
+    const slotCountsEl = document.getElementById("slot-counts");
+    const docsListEl = document.getElementById("documents-list");
+    const form = document.getElementById("upload-form");
+
+    function showFeedback(msg) {
+      feedbackEl.textContent = msg;
+      feedbackEl.classList.add("show");
+    }
+
+    function activeCountForSlot(slot) {
+      return docs.filter((d) => d.slot === slot && d.status !== "deleted").length;
+    }
+
+    function renderAll() {
+      slotCountsEl.innerHTML = Object.entries(SLOT_LABELS).map(([key, label]) => {
+        const count = activeCountForSlot(key);
+        return `
+          <div class="slot-pill">
+            <strong>${label}</strong>
+            <span class="muted">${count} of ${MAX_PER_SLOT} active</span>
+          </div>
+        `;
+      }).join("");
+
+      const visibleDocs = docs.filter((d) => d.status !== "deleted");
+      if (!visibleDocs.length) {
+        docsListEl.innerHTML = `<li class="doc-item"><span class="muted">No active documents uploaded yet.</span></li>`;
+        return;
+      }
+
+      docsListEl.innerHTML = visibleDocs.map((d) => {
+        const isPendingDel = d.status === "deletion_requested";
+        const badgeClass = isPendingDel ? "badge badge-pending" : "badge badge-active";
+        const badgeText = isPendingDel ? "Deletion Requested" : "Active";
+        return `
+          <li class="doc-item">
+            <div>
+              <strong>${d.fileName}</strong>
+              <div class="muted" style="font-size:0.82rem;">${SLOT_LABELS[d.slot] || d.slot} • Added ${d.uploadedAt}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="${badgeClass}">${badgeText}</span>
+              ${
+                isPendingDel
+                  ? ""
+                  : `<button type="button" class="btn btn-outline btn-sm" data-req-del="${d.id}">Request Deletion</button>`
+              }
+            </div>
+          </li>
+        `;
+      }).join("");
+
+      docsListEl.querySelectorAll("[data-req-del]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const docId = btn.dataset.reqDel;
+          const reason = window.prompt("Reason for requesting document deletion (for staff/POPIA review):");
+          if (!reason || !reason.trim()) return;
+          docs = docs.map((item) =>
+            item.id === docId
+              ? { ...item, status: "deletion_requested", deletionReason: reason.trim() }
+              : item
+          );
+          renderAll();
+          showFeedback("Deletion request submitted for staff/admin review.");
+        });
+      });
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const slot = document.getElementById("doc-slot").value;
+      const fileInput = document.getElementById("doc-file");
+      const file = fileInput.files?.[0];
+      if (!file) return;
+
+      if (activeCountForSlot(slot) >= MAX_PER_SLOT) {
+        showFeedback(`Limit reached: maximum of ${MAX_PER_SLOT} active documents allowed for "${SLOT_LABELS[slot]}". Request deletion on an existing file first.`);
+        return;
+      }
+
+      docs.unshift({
+        id: `doc-${Date.now()}`,
+        slot,
+        fileName: file.name,
+        uploadedAt: new Date().toISOString().slice(0, 10),
+        status: "active",
+        deletionReason: null
+      });
+
+      form.reset();
+      renderAll();
+      showFeedback(`Added "${file.name}" to ${SLOT_LABELS[slot]} (${activeCountForSlot(slot)}/${MAX_PER_SLOT}).`);
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
