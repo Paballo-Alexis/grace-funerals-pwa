@@ -1,1 +1,23 @@
-
+{
+  "name": "Grace Funeral Service — Parlour & Family Portal",
+  "short_name": "Grace Funerals",
+  "description": "Progressive Web App for Grace Group Trading funeral cover, client/staff portals, barcode & thermal slip workflows, and offline inquiry sync.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FAF8F5",
+  "theme_color": "#1B3B82",
+  "icons": [
+    {
+      "src": "./assets/media/brand-logo-primary.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./assets/media/brand-logo-primary.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
