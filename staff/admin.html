@@ -1,1 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin, POPIA Audit &amp; SMS Controls — Grace Funeral Service</title>
+  <meta name="theme-color" content="#1B3B82" />
+  <link rel="stylesheet" href="../assets/css/tokens.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-canvas);
+      color: var(--color-brown-ink);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 20px 44px; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(250, 248, 245, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-warm);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; padding: 12px 0; flex-wrap: wrap;
+    }
+    .brand-left { display: flex; align-items: center; gap: 12px; }
+    .brand-left img { height: 38px; width: auto; display: block; }
+    .nav-links { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 0.88rem; }
+    .nav-links a { color: var(--color-brown-ink); text-decoration: none; font-weight: 500; }
+    .nav-links a:hover { color: var(--color-royal); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; border-radius: var(--radius-pill); border: 1px solid transparent;
+      font-weight: 600; font-size: 0.86rem; cursor: pointer; text-decoration: none;
+    }
+    .btn-primary { background: var(--color-royal); color: #fff; }
+    .btn-gold { background: var(--bg-gold-soft); color: var(--color-brown-ink); border-color: var(--color-gold); }
+    .btn-outline { background: var(--bg-surface); color: var(--color-royal); border-color: var(--border-warm); }
+    .btn-sm { padding: 6px 11px; font-size: 0.8rem; }
 
+    .page-head { padding: 24px 0 14px; }
+    .eyebrow { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-gold); font-weight: 700; margin-bottom: 4px; }
+    h1 { font-family: var(--font-display); font-size: 1.8rem; color: var(--color-royal); font-weight: 600; }
+    .muted { color: var(--color-brown-muted); font-size: 0.9rem; }
+
+    .card {
+      background: var(--bg-surface); border: 1px solid var(--border-warm);
+      border-radius: var(--radius-card); padding: 20px; box-shadow: var(--shadow-soft);
+      margin-bottom: 18px;
+    }
+    .card h2 { font-family: var(--font-display); font-size: 1.25rem; color: var(--color-royal); margin-bottom: 6px; font-weight: 600; }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border-warm); }
+    th { background: var(--bg-subtle); color: var(--color-royal); font-weight: 700; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+    .row-form { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    input {
+      flex: 1; min-width: 180px; padding: 9px 12px; border-radius: var(--radius-input);
+      border: 1px solid var(--border-warm); background: var(--bg-canvas);
+      color: var(--color-brown-ink); font-family: inherit; font-size: 0.9rem;
+    }
+
+    .log-list { list-style: none; display: grid; gap: 8px; margin-top: 12px; }
+    .log-item {
+      padding: 11px 13px; border-radius: 12px;
+      background: var(--bg-canvas); border: 1px solid var(--border-warm);
+      font-family: var(--font-mono); font-size: 0.8rem;
+    }
+    .banner {
+      margin-top: 12px; padding: 10px 14px; border-radius: 12px;
+      background: var(--bg-gold-soft); border: 1px solid var(--color-gold);
+      font-size: 0.88rem; display: none;
+    }
+    .banner.show { display: block; }
+
+    @media (max-width: 880px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand-left">
+        <a href="../index.html"><img src="../assets/media/brand-logo-primary.png" alt="Grace Funeral Service" /></a>
+      </div>
+      <nav class="nav-links" aria-label="Staff & Admin navigation">
+        <a href="./dashboard.html">Scan Desk</a>
+        <a href="./registry.html">Registry</a>
+        <a href="./ledger.html">Ledger &amp; Cash-Up</a>
+        <a href="./claims.html">Claims</a>
+        <a href="./documents-review.html">Docs Review</a>
+        <a href="./admin.html"><strong>Admin &amp; POPIA</strong></a>
+        <button type="button" class="btn btn-outline btn-sm" id="logout-btn">Sign Out</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-head">
+      <div class="eyebrow">RBAC, POPIA Compliance &amp; SMS Gateway</div>
+      <h1>Administration &amp; Audit Console</h1>
+      <p class="muted" id="admin-role-note">Inspect role permissions, immutable POPIA audit events, and SMS STOP opt-out safeguards.</p>
+    </div>
+
+    <section class="card">
+      <h2>Role-Based Access Control (RBAC) Matrix</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Area</th>
+              <th>Staff / Branch User</th>
+              <th>Admin / Parlour Owner</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Registry &amp; Dependants</td>
+              <td>View/create/edit policies &amp; dependants; work flagged rows</td>
+              <td>Full access + archive/purge overrides &amp; policy controls</td>
+            </tr>
+            <tr>
+              <td>Ledger &amp; Cash-Up</td>
+              <td>Record payments, issue receipts, submit shift cash-up</td>
+              <td>Full access + reversals &amp; approve/lock daily cash-ups</td>
+            </tr>
+            <tr>
+              <td>Claims &amp; Documents</td>
+              <td>Open claims, update stages, review document deletion requests</td>
+              <td>Approve/reject payouts &amp; final POPIA document deletions</td>
+            </tr>
+            <tr>
+              <td>POPIA Logs &amp; SMS Opt-Outs</td>
+              <td>View operational/SMS opt-out status</td>
+              <td>Full POPIA audit review, exports &amp; gateway configuration</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <section class="card">
+        <h2>SMS STOP Opt-Out &amp; Dispatch Guard Test</h2>
+        <p class="muted">Test outbound GSM-7 (max 160 chars + "Reply STOP to opt out") and inbound STOP opt-outs.</p>
+        <div class="row-form">
+          <input id="sms-phone" type="tel" value="+27820000099" placeholder="+27820000000" aria-label="Recipient phone" />
+          <input id="sms-body" type="text" value="Grace Funeral: Pol DEMO-GF-0001 due on 01/01." placeholder="SMS body text" aria-label="SMS body" />
+        </div>
+        <div class="row-form">
+          <button type="button" class="btn btn-primary btn-sm" id="test-send-sms">Test Outbound SMS</button>
+          <button type="button" class="btn btn-gold btn-sm" id="sim-stop-btn">Simulate Inbound "STOP"</button>
+        </div>
+        <div id="admin-banner" class="banner" role="status" aria-live="polite"></div>
+      </section>
+
+      <section class="card">
+        <h2>Immutable POPIA Audit Log</h2>
+        <p class="muted">Append-only audit trail (UPDATE/DELETE blocked in database schema).</p>
+        <ul class="log-list" id="audit-log-list"></ul>
+      </section>
+    </div>
+  </main>
+
+  <script type="module">
+    import { requireRole, clearSession } from "../assets/js/auth-guard.js";
+    import { dispatchSmsWithGuards, normalizeZaMsisdn } from "../assets/js/sms-helper.js";
+
+    const session = requireRole(["staff", "admin"], { loginPath: "../login.html" });
+    if (!session) throw new Error("Redirecting unauthenticated user");
+
+    document.getElementById("admin-role-note").textContent =
+      `Signed in as ${session.displayName} (${session.role.toUpperCase()}) • Branch ${session.branchCode}.`;
+
+    document.getElementById("logout-btn").addEventListener("click", () => {
+      clearSession(true, "../login.html");
+    });
+
+    const optedOutSet = new Set(["+27820000099"]);
+    const auditEvents = [
+      `[${new Date().toISOString()}] actor=${session.displayName} role=${session.role} action=READ_SENSITIVE entity=admin_console`
+    ];
+
+    const bannerEl = document.getElementById("admin-banner");
+    const logListEl = document.getElementById("audit-log-list");
+
+    function showBanner(msg) {
+      bannerEl.textContent = msg;
+      bannerEl.classList.add("show");
+    }
+
+    function appendAudit(action, detail) {
+      auditEvents.unshift(
+        `[${new Date().toISOString()}] actor=${session.displayName} role=${session.role} action=${action} ${detail}`
+      );
+      renderAudit();
+    }
+
+    function renderAudit() {
+      logListEl.innerHTML = auditEvents.map((line) => `<li class="log-item">${line}</li>`).join("");
+    }
+
+    document.getElementById("test-send-sms").addEventListener("click", async () => {
+      const to = document.getElementById("sms-phone").value.trim();
+      const rawBody = document.getElementById("sms-body").value.trim();
+      const res = await dispatchSmsWithGuards({
+        to,
+        rawBody,
+        category: "payment_reminder",
+        relatedEntityId: "DEMO-GF-0001",
+        optedOutSet
+      });
+
+      if (res.status === "SKIPPED_OPT_OUT") {
+        appendAudit("SMS_SKIPPED", `to=${res.msisdn} reason=OPT_OUT`);
+        showBanner(`Blocked SMS to ${res.msisdn}: number is on the STOP opt-out list.`);
+      } else {
+        appendAudit("SMS_SENT", `to=${res.msisdn} chars=${res.charCount}/160 gsm7=${res.isGsm7}`);
+        showBanner(`SMS ready (${res.charCount}/160 GSM-7): "${res.message}"`);
+      }
+    });
+
+    document.getElementById("sim-stop-btn").addEventListener("click", () => {
+      const phone = normalizeZaMsisdn(document.getElementById("sms-phone").value.trim());
+      if (!phone) return;
+      optedOutSet.add(phone);
+      appendAudit("OPT_OUT", `phone=${phone} source=inbound_stop keyword=STOP`);
+      showBanner(`Recorded STOP opt-out for ${phone}. Future SMS reminders to this number will be skipped.`);
+    });
+
+    renderAudit();
+  </script>
+</body>
+</html>
