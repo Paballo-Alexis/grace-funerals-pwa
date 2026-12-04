@@ -1,1 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Client Policy Portal — Grace Funeral Service</title>
+  <meta name="theme-color" content="#1B3B82" />
+  <link rel="stylesheet" href="../assets/css/tokens.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-canvas);
+      color: var(--color-brown-ink);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 20px 44px; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(250, 248, 245, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-warm);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; padding: 12px 0; flex-wrap: wrap;
+    }
+    .brand-left { display: flex; align-items: center; gap: 12px; }
+    .brand-left img { height: 38px; width: auto; display: block; }
+    .nav-links { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 0.9rem; }
+    .nav-links a { color: var(--color-brown-ink); text-decoration: none; font-weight: 500; }
+    .nav-links a:hover { color: var(--color-royal); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 15px; border-radius: var(--radius-pill); border: 1px solid transparent;
+      font-weight: 600; font-size: 0.88rem; cursor: pointer; text-decoration: none;
+    }
+    .btn-primary { background: var(--color-royal); color: #fff; }
+    .btn-gold { background: var(--bg-gold-soft); color: var(--color-brown-ink); border-color: var(--color-gold); }
+    .btn-outline { background: var(--bg-surface); color: var(--color-royal); border-color: var(--border-warm); }
 
+    .page-head { padding: 26px 0 18px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: flex-end; }
+    .eyebrow { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-gold); font-weight: 700; margin-bottom: 4px; }
+    h1 { font-family: var(--font-display); font-size: 1.85rem; color: var(--color-royal); font-weight: 600; }
+    .muted { color: var(--color-brown-muted); font-size: 0.92rem; }
+
+    .grid-top { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 18px; margin-bottom: 18px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .card {
+      background: var(--bg-surface); border: 1px solid var(--border-warm);
+      border-radius: var(--radius-card); padding: 22px; box-shadow: var(--shadow-soft);
+      margin-bottom: 18px;
+    }
+    .card h2 { font-family: var(--font-display); font-size: 1.25rem; color: var(--color-royal); margin-bottom: 8px; font-weight: 600; }
+
+    .status-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .badge {
+      display: inline-block; padding: 4px 11px; border-radius: var(--radius-pill);
+      font-size: 0.78rem; font-weight: 700; text-transform: uppercase;
+    }
+    .badge-active { background: #dcfce7; color: #166534; }
+    .badge-warn { background: var(--bg-gold-soft); color: var(--color-brown-ink); border: 1px solid var(--color-gold); }
+
+    .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 12px; }
+    .meta-box {
+      background: var(--bg-canvas); border: 1px solid var(--border-warm);
+      border-radius: 14px; padding: 12px;
+    }
+    .meta-box .k { font-size: 0.78rem; color: var(--color-brown-muted); }
+    .meta-box .v { font-size: 1.05rem; font-weight: 700; color: var(--color-brown-ink); margin-top: 2px; }
+
+    .barcode-card {
+      text-align: center;
+      background: linear-gradient(180deg, var(--bg-surface) 0%, var(--bg-subtle) 100%);
+    }
+    .barcode-strip {
+      margin: 14px auto; padding: 14px 12px;
+      background: #ffffff; border: 1px solid var(--border-warm);
+      border-radius: 14px; max-width: 300px;
+    }
+    .barcode-bars {
+      font-family: "Libre Barcode 39", ui-monospace, monospace;
+      font-size: 24px; letter-spacing: 3px; font-weight: 700; color: #111;
+    }
+    .barcode-code { font-family: var(--font-mono); font-size: 0.9rem; font-weight: 700; margin-top: 4px; color: var(--color-royal); }
+
+    .list-stack { list-style: none; display: grid; gap: 10px; margin-top: 10px; }
+    .list-item {
+      padding: 12px 14px; border-radius: 14px;
+      background: var(--bg-canvas); border: 1px solid var(--border-warm);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 860px) {
+      .grid-top, .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand-left">
+        <a href="../index.html"><img src="../assets/media/brand-logo-primary.png" alt="Grace Funeral Service" /></a>
+      </div>
+      <nav class="nav-links" aria-label="Client portal navigation">
+        <a href="./dashboard.html"><strong>Overview</strong></a>
+        <a href="./documents.html">Documents (Max 3)</a>
+        <a href="./appointments.html">Appointments</a>
+        <button type="button" class="btn btn-outline" id="logout-btn">Sign Out</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">Policyholder Portal</div>
+        <h1 id="welcome-title">Welcome back</h1>
+        <p class="muted" id="policy-subtitle">Review your policy status, waiting period, dependants, and payment receipts.</p>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <a href="./documents.html" class="btn btn-outline">Manage Documents</a>
+        <a href="./appointments.html" class="btn btn-gold">Book Appointment</a>
+      </div>
+    </div>
+
+    <div class="grid-top">
+      <section class="card">
+        <div class="status-row">
+          <div>
+            <div class="eyebrow">Active Policy Summary</div>
+            <h2 id="plan-name">Family Sanctuary</h2>
+          </div>
+          <span class="badge badge-active" id="policy-status-badge">ACTIVE</span>
+        </div>
+        <p class="muted" id="waiting-note">6-month waiting period completed. Full natural and accidental cover active.</p>
+
+        <div class="meta-grid">
+          <div class="meta-box">
+            <div class="k">Policy Number</div>
+            <div class="v" id="meta-policy-no">-</div>
+          </div>
+          <div class="meta-box">
+            <div class="k">Monthly Premium</div>
+            <div class="v" id="meta-premium">-</div>
+          </div>
+          <div class="meta-box">
+            <div class="k">Cover Benefit</div>
+            <div class="v" id="meta-cover">-</div>
+          </div>
+          <div class="meta-box">
+            <div class="k">Waiting Period Ends</div>
+            <div class="v" id="meta-waiting-end">-</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card barcode-card">
+        <div class="eyebrow">Branch Counter Pass</div>
+        <h2>Digital Member Barcode</h2>
+        <p class="muted" style="font-size: 0.86rem;">Show this at any Grace Funeral Service branch for quick lookup or payment.</p>
+        <div class="barcode-strip">
+          <div class="barcode-bars" id="card-barcode-bars">*OSFS241449*</div>
+          <div class="barcode-code" id="card-barcode-text">OSFS241449</div>
+        </div>
+        <button type="button" class="btn btn-primary" id="print-my-card-btn">Print Counter Slip</button>
+      </section>
+    </div>
+
+    <div class="grid-2">
+      <section class="card">
+        <h2>Covered Dependants</h2>
+        <p class="muted">Family members linked to your policy.</p>
+        <ul class="list-stack" id="dependants-list"></ul>
+      </section>
+
+      <section class="card">
+        <h2>Recent Payments &amp; Receipts</h2>
+        <p class="muted">Note: Policies lapse after 3 consecutive months of nonpayment.</p>
+        <ul class="list-stack" id="receipts-list"></ul>
+      </section>
+    </div>
+  </main>
+
+  <script type="module">
+    import { requireRole, clearSession } from "../assets/js/auth-guard.js";
+    import { printThermalSlip } from "../assets/js/thermal-print.js";
+
+    const session = requireRole(["client"], { loginPath: "../login.html" });
+    if (!session) throw new Error("Redirecting unauthenticated client");
+
+    document.getElementById("logout-btn").addEventListener("click", () => {
+      clearSession(true, "../login.html");
+    });
+
+    // Starter client profile data (bind to live API/DB once connected)
+    const policy = {
+      clientId: "DEMO-OSFS-0001",
+      barcodeValue: "DEMO-OSFS-0001",
+      policyNumber: session.identifier || "DEMO-GF-0001",
+      fullName: "Thabo Demo Mokoena",
+      planName: "Family Sanctuary",
+      monthlyPremiumZar: 265,
+      coverAmountZar: 40000,
+      status: "active",
+      waitingPeriodEnd: "2025-11-01",
+      dependants: [
+        { name: "Nomsa Demo Mokoena", relation: "Spouse", status: "Active" },
+        { name: "Lesedi Demo Mokoena", relation: "Child", status: "Active" }
+      ],
+      receipts: [
+        { receiptNo: "DEMO-RCP-0001", date: "2026-12-04", period: "2026-12", amountZar: 265, method: "Cash" }
+      ]
+    };
+
+    document.getElementById("welcome-title").textContent = `Welcome, ${policy.fullName}`;
+    document.getElementById("plan-name").textContent = policy.planName;
+    document.getElementById("meta-policy-no").textContent = policy.policyNumber;
+    document.getElementById("meta-premium").textContent = `R${policy.monthlyPremiumZar.toFixed(2)}`;
+    document.getElementById("meta-cover").textContent = `R${policy.coverAmountZar.toLocaleString()}`;
+    document.getElementById("meta-waiting-end").textContent = policy.waitingPeriodEnd;
+    document.getElementById("card-barcode-bars").textContent = `*${policy.barcodeValue}*`;
+    document.getElementById("card-barcode-text").textContent = policy.barcodeValue;
+
+    const depList = document.getElementById("dependants-list");
+    depList.innerHTML = policy.dependants.map((d) => `
+      <li class="list-item">
+        <div>
+          <strong>${d.name}</strong>
+          <div class="muted" style="font-size:0.82rem;">${d.relation}</div>
+        </div>
+        <span class="badge badge-active">${d.status}</span>
+      </li>
+    `).join("");
+
+    const rcpList = document.getElementById("receipts-list");
+    rcpList.innerHTML = policy.receipts.map((r) => `
+      <li class="list-item">
+        <div>
+          <strong>${r.receiptNo}</strong> • ${r.period}
+          <div class="muted" style="font-size:0.82rem;">Paid on ${r.date} via ${r.method}</div>
+        </div>
+        <strong>R${r.amountZar.toFixed(2)}</strong>
+      </li>
+    `).join("");
+
+    document.getElementById("print-my-card-btn").addEventListener("click", () => {
+      printThermalSlip({
+        widthMm: 58,
+        slipType: "member_card",
+        clientId: policy.clientId,
+        fullName: policy.fullName,
+        policyNumber: policy.policyNumber,
+        barcodeValue: policy.barcodeValue,
+        packageName: policy.planName,
+        policyStatus: policy.status,
+        waitingPeriodEnd: policy.waitingPeriodEnd
+      });
+    });
+  </script>
+</body>
+</html>
