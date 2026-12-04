@@ -1,1 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Document Deletion Review — Grace Funeral Service</title>
+  <meta name="theme-color" content="#1B3B82" />
+  <link rel="stylesheet" href="../assets/css/tokens.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-canvas);
+      color: var(--color-brown-ink);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 20px 44px; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(250, 248, 245, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-warm);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; padding: 12px 0; flex-wrap: wrap;
+    }
+    .brand-left { display: flex; align-items: center; gap: 12px; }
+    .brand-left img { height: 38px; width: auto; display: block; }
+    .nav-links { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 0.88rem; }
+    .nav-links a { color: var(--color-brown-ink); text-decoration: none; font-weight: 500; }
+    .nav-links a:hover { color: var(--color-royal); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; border-radius: var(--radius-pill); border: 1px solid transparent;
+      font-weight: 600; font-size: 0.86rem; cursor: pointer; text-decoration: none;
+    }
+    .btn-primary { background: var(--color-royal); color: #fff; }
+    .btn-gold { background: var(--bg-gold-soft); color: var(--color-brown-ink); border-color: var(--color-gold); }
+    .btn-outline { background: var(--bg-surface); color: var(--color-royal); border-color: var(--border-warm); }
+    .btn-sm { padding: 6px 11px; font-size: 0.8rem; }
 
+    .page-head { padding: 24px 0 14px; }
+    .eyebrow { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-gold); font-weight: 700; margin-bottom: 4px; }
+    h1 { font-family: var(--font-display); font-size: 1.8rem; color: var(--color-royal); font-weight: 600; }
+    .muted { color: var(--color-brown-muted); font-size: 0.9rem; }
+
+    .card {
+      background: var(--bg-surface); border: 1px solid var(--border-warm);
+      border-radius: var(--radius-card); padding: 20px; box-shadow: var(--shadow-soft);
+      margin-bottom: 18px;
+    }
+    .card h2 { font-family: var(--font-display); font-size: 1.25rem; color: var(--color-royal); margin-bottom: 6px; font-weight: 600; }
+
+    .req-list { list-style: none; display: grid; gap: 10px; margin-top: 12px; }
+    .req-item {
+      padding: 14px; border-radius: 14px;
+      background: var(--bg-canvas); border: 1px solid var(--border-warm);
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      font-size: 0.88rem;
+    }
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: var(--radius-pill);
+      font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
+    }
+    .badge-pending { background: var(--bg-gold-soft); color: var(--color-brown-ink); border: 1px solid var(--color-gold); }
+    .badge-done { background: #dcfce7; color: #166534; }
+    .banner {
+      margin-top: 12px; padding: 10px 14px; border-radius: 12px;
+      background: var(--bg-gold-soft); border: 1px solid var(--color-gold);
+      font-size: 0.88rem; display: none;
+    }
+    .banner.show { display: block; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand-left">
+        <a href="../index.html"><img src="../assets/media/brand-logo-primary.png" alt="Grace Funeral Service" /></a>
+      </div>
+      <nav class="nav-links" aria-label="Staff navigation">
+        <a href="./dashboard.html">Scan Desk</a>
+        <a href="./registry.html">Registry</a>
+        <a href="./ledger.html">Ledger &amp; Cash-Up</a>
+        <a href="./claims.html">Claims</a>
+        <a href="./documents-review.html"><strong>Docs Review</strong></a>
+        <button type="button" class="btn btn-outline btn-sm" id="logout-btn">Sign Out</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-head">
+      <div class="eyebrow">POPIA Document Governance</div>
+      <h1>Document Deletion Requests</h1>
+      <p class="muted">Review client deletion requests (max 3 active documents per slot enforced in schema) and record POPIA decisions.</p>
+    </div>
+
+    <section class="card">
+      <h2>Pending &amp; Processed Deletion Requests</h2>
+      <ul class="req-list" id="requests-list"></ul>
+      <div id="doc-rev-feedback" class="banner" role="status" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { requireRole, clearSession } from "../assets/js/auth-guard.js";
+
+    const session = requireRole(["staff", "admin"], { loginPath: "../login.html" });
+    if (!session) throw new Error("Redirecting unauthenticated user");
+
+    document.getElementById("logout-btn").addEventListener("click", () => {
+      clearSession(true, "../login.html");
+    });
+
+    let requests = [
+      {
+        id: "del-req-1",
+        policyNumber: "DEMO-GF-0001",
+        clientName: "Thabo Demo Mokoena",
+        slot: "proof_of_address",
+        fileName: "old-utility-bill-2025.pdf",
+        reason: "Uploaded outdated address bill; replacing with current statement.",
+        requestedAt: "2026-12-03",
+        status: "pending"
+      }
+    ];
+
+    const listEl = document.getElementById("requests-list");
+    const feedbackEl = document.getElementById("doc-rev-feedback");
+
+    function showFeedback(msg) {
+      feedbackEl.textContent = msg;
+      feedbackEl.classList.add("show");
+    }
+
+    function renderRequests() {
+      listEl.innerHTML = requests.map((r) => `
+        <li class="req-item">
+          <div>
+            <strong>${r.fileName}</strong> <span class="muted">(${r.slot} • Pol ${r.policyNumber})</span>
+            <div class="muted" style="font-size:0.82rem;">Client: ${r.clientName} • Requested ${r.requestedAt} • Reason: "${r.reason}"</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span class="badge ${r.status === "pending" ? "badge-pending" : "badge-done"}">${r.status}</span>
+            ${
+              r.status === "pending"
+                ? `
+                  <button type="button" class="btn btn-primary btn-sm" data-approve="${r.id}">Approve Deletion</button>
+                  <button type="button" class="btn btn-outline btn-sm" data-reject="${r.id}">Reject</button>
+                `
+                : ""
+            }
+          </div>
+        </li>
+      `).join("");
+
+      listEl.querySelectorAll("[data-approve]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          requests = requests.map((x) =>
+            x.id === btn.dataset.approve ? { ...x, status: "approved_deleted" } : x
+          );
+          renderRequests();
+          showFeedback(`Approved deletion request ${btn.dataset.approve} under ${session.displayName} (${session.role})—frees slot capacity up to max 3.`);
+        });
+      });
+
+      listEl.querySelectorAll("[data-reject]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          requests = requests.map((x) =>
+            x.id === btn.dataset.reject ? { ...x, status: "rejected" } : x
+          );
+          renderRequests();
+          showFeedback(`Rejected deletion request ${btn.dataset.reject} under ${session.displayName} (${session.role}).`);
+        });
+      });
+    }
+
+    renderRequests();
+  </script>
+</body>
+</html>
