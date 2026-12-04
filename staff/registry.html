@@ -1,1 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Policy &amp; Member Registry — Grace Funeral Service</title>
+  <meta name="theme-color" content="#1B3B82" />
+  <link rel="stylesheet" href="../assets/css/tokens.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-canvas);
+      color: var(--color-brown-ink);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 20px 44px; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(250, 248, 245, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-warm);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; padding: 12px 0; flex-wrap: wrap;
+    }
+    .brand-left { display: flex; align-items: center; gap: 12px; }
+    .brand-left img { height: 38px; width: auto; display: block; }
+    .nav-links { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 0.88rem; }
+    .nav-links a { color: var(--color-brown-ink); text-decoration: none; font-weight: 500; }
+    .nav-links a:hover { color: var(--color-royal); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; border-radius: var(--radius-pill); border: 1px solid transparent;
+      font-weight: 600; font-size: 0.86rem; cursor: pointer; text-decoration: none;
+    }
+    .btn-primary { background: var(--color-royal); color: #fff; }
+    .btn-gold { background: var(--bg-gold-soft); color: var(--color-brown-ink); border-color: var(--color-gold); }
+    .btn-outline { background: var(--bg-surface); color: var(--color-royal); border-color: var(--border-warm); }
+    .btn-sm { padding: 6px 11px; font-size: 0.8rem; }
 
+    .page-head { padding: 24px 0 14px; display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; align-items: flex-end; }
+    .eyebrow { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-gold); font-weight: 700; margin-bottom: 4px; }
+    h1 { font-family: var(--font-display); font-size: 1.8rem; color: var(--color-royal); font-weight: 600; }
+    .muted { color: var(--color-brown-muted); font-size: 0.9rem; }
+
+    .card {
+      background: var(--bg-surface); border: 1px solid var(--border-warm);
+      border-radius: var(--radius-card); padding: 20px; box-shadow: var(--shadow-soft);
+      margin-bottom: 18px;
+    }
+    .card h2 { font-family: var(--font-display); font-size: 1.25rem; color: var(--color-royal); margin-bottom: 6px; font-weight: 600; }
+
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    input, select {
+      padding: 9px 12px; border-radius: var(--radius-input);
+      border: 1px solid var(--border-warm); background: var(--bg-canvas);
+      color: var(--color-brown-ink); font-family: inherit; font-size: 0.9rem;
+    }
+    .toolbar input { flex: 1; min-width: 220px; }
+
+    .policy-card {
+      border: 1px solid var(--border-warm); border-radius: 14px;
+      padding: 15px; margin-top: 12px; background: var(--bg-canvas);
+    }
+    .policy-top { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: var(--radius-pill);
+      font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
+    }
+    .badge-active { background: #dcfce7; color: #166534; }
+    .badge-warn { background: var(--bg-gold-soft); color: var(--color-brown-ink); border: 1px solid var(--color-gold); }
+    .badge-lapsed { background: #fee2e2; color: #991b1b; }
+
+    .dep-box {
+      margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border-warm);
+      font-size: 0.85rem; color: var(--color-brown-muted);
+    }
+    .review-row {
+      padding: 12px 14px; border-radius: 12px;
+      background: var(--bg-canvas); border: 1px solid var(--border-warm);
+      margin-top: 10px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center;
+      font-size: 0.86rem;
+    }
+    .toast {
+      margin-top: 12px; padding: 10px 14px; border-radius: 12px;
+      background: var(--bg-gold-soft); border: 1px solid var(--color-gold);
+      font-size: 0.88rem; display: none;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand-left">
+        <a href="../index.html"><img src="../assets/media/brand-logo-primary.png" alt="Grace Funeral Service" /></a>
+      </div>
+      <nav class="nav-links" aria-label="Staff navigation">
+        <a href="./dashboard.html">Scan Desk</a>
+        <a href="./registry.html"><strong>Registry</strong></a>
+        <a href="./ledger.html">Ledger &amp; Cash-Up</a>
+        <button type="button" class="btn btn-outline btn-sm" id="logout-btn">Sign Out</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">Policyholders, Dependants &amp; Lifecycle</div>
+        <h1>Member &amp; Policy Registry</h1>
+        <p class="muted">Track 6-month waiting periods, 3-month nonpayment lapses, 6-month archive review flags, and print thermal barcode slips.</p>
+      </div>
+      <select id="paper-width" aria-label="Thermal paper size">
+        <option value="58">58mm Slip</option>
+        <option value="80">80mm Slip</option>
+      </select>
+    </div>
+
+    <section class="card">
+      <h2>Search &amp; Filter Policies</h2>
+      <div class="toolbar">
+        <input id="reg-search" type="search" data-barcode-target="true" placeholder="Scan barcode or search by policy #, Mku, name, or ID..." />
+        <select id="status-filter" aria-label="Filter by status">
+          <option value="all">All Statuses</option>
+          <option value="active">Active</option>
+          <option value="in_arrears">In Arrears</option>
+          <option value="lapsed">Lapsed / Archived</option>
+        </select>
+      </div>
+      <div id="policies-container"></div>
+      <div id="reg-toast" class="toast" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="card">
+      <h2>Flagged Import Rows &amp; 6-Month Archive Review Queue</h2>
+      <p class="muted">Review unlinked spreadsheet rows (missing Policy Number &amp; Relation) or lapsed accounts archived over 6 months.</p>
+      <div id="review-queue-list"></div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { requireRole, clearSession } from "../assets/js/auth-guard.js";
+    import { createBarcodeScanner, searchMemberRecords } from "../assets/js/barcode-scanner.js";
+    import { printThermalSlip } from "../assets/js/thermal-print.js";
+
+    const session = requireRole(["staff", "admin"], { loginPath: "../login.html" });
+    if (!session) throw new Error("Redirecting unauthenticated user");
+
+    document.getElementById("logout-btn").addEventListener("click", () => {
+      clearSession(true, "../login.html");
+    });
+
+    const policies = [
+      {
+        clientId: "OSFS241449",
+        barcodeValue: "OSFS241449",
+        mku: "OSFS241449",
+        policyNumber: "GFS0001193",
+        fullName: "MOLELEKI GABRIEL FULUMANE",
+        idOrPassport: "8005057000080",
+        packageName: "Plan A M&S Less than 65yrs",
+        inceptionDate: "2026-11-23",
+        waitingPeriodEnd: "2027-05-23",
+        status: "in_arrears",
+        archivedOver6Months: false,
+        dependants: [
+          { name: "HLOMPHO FULUMANE", relation: "Dependant" },
+          { name: "N FULIMANE", relation: "Over 21 yrs" },
+          { name: "NTSHIDISENG FULIMANE", relation: "Spouse" }
+        ]
+      },
+      {
+        clientId: "DEMO-OSFS-0004",
+        barcodeValue: "DEMO-OSFS-0004",
+        mku: "DEMO-OSFS-0004",
+        policyNumber: "DEMO-GF-0004",
+        fullName: "Nomusa Demo Nkosi",
+        idOrPassport: "7803100321081",
+        packageName: "Dignity Essential",
+        inceptionDate: "2024-02-01",
+        waitingPeriodEnd: "2024-08-01",
+        status: "lapsed",
+        archivedOver6Months: true,
+        dependants: []
+      }
+    ];
+
+    let flaggedItems = [
+      {
+        id: "rev-1",
+        kind: "Unlinked Import Row",
+        detail: "OSFS420789 — BEKUKUPIWA JOYCE NKUNZI (Joined 2026-03-03) • Missing Policy Number & Relation",
+        canPurge: session.role === "admin"
+      },
+      {
+        id: "rev-2",
+        kind: "Archive > 6 Months Flag",
+        detail: "DEMO-GF-0004 — Nomusa Demo Nkosi (Lapsed after 3m nonpayment; archived > 6m)",
+        canPurge: session.role === "admin"
+      }
+    ];
+
+    const toastEl = document.getElementById("reg-toast");
+    const listEl = document.getElementById("policies-container");
+    const reviewEl = document.getElementById("review-queue-list");
+    const searchInput = document.getElementById("reg-search");
+    const statusFilter = document.getElementById("status-filter");
+    const paperSelect = document.getElementById("paper-width");
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+    }
+
+    function badgeFor(status) {
+      if (status === "active") return `<span class="badge badge-active">active</span>`;
+      if (status === "lapsed") return `<span class="badge badge-lapsed">lapsed / archived</span>`;
+      return `<span class="badge badge-warn">${status}</span>`;
+    }
+
+    function renderPolicies() {
+      const q = searchInput.value;
+      const st = statusFilter.value;
+      const filtered = searchMemberRecords(policies, q).filter(
+        (p) => st === "all" || p.status === st
+      );
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<p class="muted" style="margin-top:12px;">No policies match this filter.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((p, idx) => `
+        <article class="policy-card">
+          <div class="policy-top">
+            <div>
+              <strong>${p.fullName}</strong> <span class="muted">(${p.policyNumber} • ${p.clientId})</span>
+              <div class="muted" style="font-size:0.84rem;">
+                ${p.packageName} • Joined: ${p.inceptionDate} • 6m Waiting Ends: ${p.waitingPeriodEnd}
+                ${p.archivedOver6Months ? " • <strong>FLAGGED: Archived &gt; 6 months</strong>" : ""}
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              ${badgeFor(p.status)}
+              <button type="button" class="btn btn-outline btn-sm" data-print="${idx}">Print Barcode Slip</button>
+            </div>
+          </div>
+          <div class="dep-box">
+            <strong>Dependants (${p.dependants.length}):</strong>
+            ${p.dependants.length ? p.dependants.map((d) => `${d.name} (${d.relation})`).join(" • ") : "None listed"}
+          </div>
+        </article>
+      `).join("");
+
+      listEl.querySelectorAll("[data-print]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const p = filtered[Number(btn.dataset.print)];
+          printThermalSlip({
+            widthMm: Number(paperSelect.value),
+            slipType: "member_card",
+            branchCode: session.branchCode,
+            clientId: p.clientId,
+            fullName: p.fullName,
+            policyNumber: p.policyNumber,
+            barcodeValue: p.barcodeValue,
+            packageName: p.packageName,
+            policyStatus: p.status,
+            waitingPeriodEnd: p.waitingPeriodEnd
+          });
+          showToast(`Printed ${paperSelect.value}mm barcode slip for ${p.fullName}.`);
+        });
+      });
+    }
+
+    function renderReviewQueue() {
+      if (!flaggedItems.length) {
+        reviewEl.innerHTML = `<p class="muted" style="margin-top:10px;">No flagged items remaining.</p>`;
+        return;
+      }
+      reviewEl.innerHTML = flaggedItems.map((item) => `
+        <div class="review-row">
+          <div>
+            <strong>${item.kind}</strong>
+            <div class="muted" style="font-size:0.84rem;">${item.detail}</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" data-resolve="${item.id}">Mark Linked / Restored</button>
+            <button type="button" class="btn btn-gold btn-sm" data-purge="${item.id}">Delete / Purge</button>
+          </div>
+        </div>
+      `).join("");
+
+      reviewEl.querySelectorAll("[data-resolve]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          flaggedItems = flaggedItems.filter((x) => x.id !== btn.dataset.resolve);
+          renderReviewQueue();
+          showToast(`Resolved item ${btn.dataset.resolve} under ${session.displayName}.`);
+        });
+      });
+
+      reviewEl.querySelectorAll("[data-purge]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          flaggedItems = flaggedItems.filter((x) => x.id !== btn.dataset.purge);
+          renderReviewQueue();
+          showToast(`Purged/archived item ${btn.dataset.purge} (logged under ${session.role}).`);
+        });
+      });
+    }
+
+    searchInput.addEventListener("input", renderPolicies);
+    statusFilter.addEventListener("change", renderPolicies);
+    createBarcodeScanner({
+      onScan: (code) => {
+        searchInput.value = code;
+        renderPolicies();
+        showToast(`Scanned barcode: ${code}`);
+      }
+    });
+
+    renderPolicies();
+    renderReviewQueue();
+  </script>
+</body>
+</html>
