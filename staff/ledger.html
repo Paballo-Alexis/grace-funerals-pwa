@@ -1,1 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Payment Ledger &amp; Daily Cash-Up — Grace Funeral Service</title>
+  <meta name="theme-color" content="#1B3B82" />
+  <link rel="stylesheet" href="../assets/css/tokens.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-canvas);
+      color: var(--color-brown-ink);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 20px 44px; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(250, 248, 245, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-warm);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; padding: 12px 0; flex-wrap: wrap;
+    }
+    .brand-left { display: flex; align-items: center; gap: 12px; }
+    .brand-left img { height: 38px; width: auto; display: block; }
+    .nav-links { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 0.88rem; }
+    .nav-links a { color: var(--color-brown-ink); text-decoration: none; font-weight: 500; }
+    .nav-links a:hover { color: var(--color-royal); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; border-radius: var(--radius-pill); border: 1px solid transparent;
+      font-weight: 600; font-size: 0.86rem; cursor: pointer; text-decoration: none;
+    }
+    .btn-primary { background: var(--color-royal); color: #fff; }
+    .btn-gold { background: var(--bg-gold-soft); color: var(--color-brown-ink); border-color: var(--color-gold); }
+    .btn-outline { background: var(--bg-surface); color: var(--color-royal); border-color: var(--border-warm); }
+    .btn-sm { padding: 6px 11px; font-size: 0.8rem; }
 
+    .page-head { padding: 24px 0 14px; }
+    .eyebrow { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-gold); font-weight: 700; margin-bottom: 4px; }
+    h1 { font-family: var(--font-display); font-size: 1.8rem; color: var(--color-royal); font-weight: 600; }
+    .muted { color: var(--color-brown-muted); font-size: 0.9rem; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+    .card {
+      background: var(--bg-surface); border: 1px solid var(--border-warm);
+      border-radius: var(--radius-card); padding: 20px; box-shadow: var(--shadow-soft);
+      margin-bottom: 18px;
+    }
+    .card h2 { font-family: var(--font-display); font-size: 1.25rem; color: var(--color-royal); margin-bottom: 6px; font-weight: 600; }
+
+    .field { margin-bottom: 12px; }
+    label { display: block; font-size: 0.86rem; font-weight: 600; margin-bottom: 5px; }
+    input, select {
+      width: 100%; padding: 9px 12px; border-radius: var(--radius-input);
+      border: 1px solid var(--border-warm); background: var(--bg-canvas);
+      color: var(--color-brown-ink); font-family: inherit; font-size: 0.9rem;
+    }
+
+    .ledger-list { list-style: none; display: grid; gap: 10px; margin-top: 12px; }
+    .ledger-item {
+      padding: 12px 14px; border-radius: 12px;
+      background: var(--bg-canvas); border: 1px solid var(--border-warm);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      font-size: 0.86rem;
+    }
+    .banner {
+      margin-top: 12px; padding: 10px 14px; border-radius: 12px;
+      background: var(--bg-gold-soft); border: 1px solid var(--color-gold);
+      font-size: 0.88rem; display: none;
+    }
+    .banner.show { display: block; }
+
+    @media (max-width: 880px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand-left">
+        <a href="../index.html"><img src="../assets/media/brand-logo-primary.png" alt="Grace Funeral Service" /></a>
+      </div>
+      <nav class="nav-links" aria-label="Staff navigation">
+        <a href="./dashboard.html">Scan Desk</a>
+        <a href="./registry.html">Registry</a>
+        <a href="./ledger.html"><strong>Ledger &amp; Cash-Up</strong></a>
+        <button type="button" class="btn btn-outline btn-sm" id="logout-btn">Sign Out</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-head">
+      <div class="eyebrow">Payments, Digital Receipts &amp; Cash Drawer</div>
+      <h1>Ledger &amp; Daily Cash-Up</h1>
+      <p class="muted" id="ledger-operator-sub">Post payments, generate digital/thermal receipts, and reconcile expected vs. counted cash.</p>
+    </div>
+
+    <div class="grid-2">
+      <section class="card">
+        <h2>Record Payment &amp; Issue Receipt</h2>
+        <form id="payment-form" style="margin-top: 12px;">
+          <div class="field">
+            <label for="pay-policy">Policy / Member</label>
+            <select id="pay-policy">
+              <option value="GFS0001193|OSFS241449|MOLELEKI GABRIEL FULUMANE">GFS0001193 — MOLELEKI GABRIEL FULUMANE (OSFS241449)</option>
+              <option value="DEMO-GF-0001|DEMO-OSFS-0001|Thabo Demo Mokoena">DEMO-GF-0001 — Thabo Demo Mokoena (DEMO-OSFS-0001)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="pay-amount">Amount (ZAR)</label>
+            <input id="pay-amount" type="number" step="0.01" min="1" value="200.00" required />
+          </div>
+          <div class="field">
+            <label for="pay-method">Payment Method</label>
+            <select id="pay-method">
+              <option value="cash">Cash (Session Drawer)</option>
+              <option value="eft">EFT</option>
+              <option value="card">Card</option>
+              <option value="debit_order">Debit Order</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="pay-period">Billing Period Covered</label>
+            <input id="pay-period" type="text" value="2026-12" required />
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary">Post Payment &amp; Print Receipt</button>
+          </div>
+          <div id="ledger-feedback" class="banner" role="status" aria-live="polite"></div>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Daily Cash-Up Verification</h2>
+        <p class="muted" id="expected-cash-readout">Expected Cash in Session Drawer: R0.00</p>
+        <form id="cashup-form" style="margin-top: 12px;">
+          <div class="field">
+            <label for="counted-cash">Physically Counted Cash (ZAR)</label>
+            <input id="counted-cash" type="number" step="0.01" min="0" required />
+          </div>
+          <div class="field">
+            <label for="variance-note">Variance Reason (Required if Counted != Expected)</label>
+            <input id="variance-note" type="text" placeholder="e.g. Change float / denomination difference" />
+          </div>
+          <button type="submit" class="btn btn-gold" id="cashup-submit">Submit Cash-Up</button>
+        </form>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>Recent Ledger Entries &amp; Receipts</h2>
+      <ul class="ledger-list" id="ledger-entries"></ul>
+    </section>
+  </main>
+
+  <script type="module">
+    import { requireRole, clearSession } from "../assets/js/auth-guard.js";
+    import { printThermalSlip } from "../assets/js/thermal-print.js";
+    import { buildCompliantSms } from "../assets/js/sms-helper.js";
+
+    const session = requireRole(["staff", "admin"], { loginPath: "../login.html" });
+    if (!session) throw new Error("Redirecting unauthenticated user");
+
+    document.getElementById("ledger-operator-sub").textContent =
+      `Signed in as ${session.displayName} (${session.role}) • Branch ${session.branchCode}.`;
+
+    document.getElementById("logout-btn").addEventListener("click", () => {
+      clearSession(true, "../login.html");
+    });
+
+    let expectedCashZar = 0;
+    let entries = [];
+
+    const feedbackEl = document.getElementById("ledger-feedback");
+    const entriesEl = document.getElementById("ledger-entries");
+    const expectedReadout = document.getElementById("expected-cash-readout");
+
+    function showFeedback(msg) {
+      feedbackEl.textContent = msg;
+      feedbackEl.classList.add("show");
+    }
+
+    function refreshExpectedCash() {
+      expectedReadout.textContent =
+        `Expected Cash in Session Drawer (${session.displayName}): R${expectedCashZar.toFixed(2)}`;
+    }
+
+    function renderEntries() {
+      if (!entries.length) {
+        entriesEl.innerHTML = `<li class="ledger-item"><span class="muted">No ledger entries posted yet in this session.</span></li>`;
+        return;
+      }
+      entriesEl.innerHTML = entries.map((e) => `
+        <li class="ledger-item">
+          <div>
+            <strong>${e.receiptNo}</strong> • ${e.policyNumber} (${e.fullName})
+            <div class="muted" style="font-size:0.82rem;">${e.method.toUpperCase()} • Period ${e.period} • Recorded by ${e.recordedBy}</div>
+          </div>
+          <strong>R${e.amountZar.toFixed(2)}</strong>
+        </li>
+      `).join("");
+    }
+
+    document.getElementById("payment-form").addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      const [policyNumber, clientId, fullName] = document.getElementById("pay-policy").value.split("|");
+      const amountZar = Number(document.getElementById("pay-amount").value || 0);
+      const method = document.getElementById("pay-method").value;
+      const period = document.getElementById("pay-period").value.trim();
+
+      if (amountZar <= 0) {
+        showFeedback("Enter an amount greater than R0.00.");
+        return;
+      }
+
+      if (method === "cash") {
+        expectedCashZar += amountZar;
+        refreshExpectedCash();
+      }
+
+      const receiptNo = `RCP-${Date.now().toString().slice(-5)}`;
+      entries.unshift({
+        receiptNo,
+        policyNumber,
+        clientId,
+        fullName,
+        amountZar,
+        method,
+        period,
+        recordedBy: session.displayName
+      });
+
+      printThermalSlip({
+        widthMm: 58,
+        slipType: "payment_receipt",
+        branchCode: session.branchCode,
+        clientId,
+        fullName,
+        policyNumber,
+        barcodeValue: clientId,
+        receiptNumber: receiptNo,
+        amountZar,
+        paymentMethod: method.toUpperCase(),
+        periodCovered: period
+      });
+
+      const smsCheck = buildCompliantSms(
+        `Grace Funeral: Payment R${amountZar.toFixed(0)} received for ${policyNumber}. Rcpt ${receiptNo}.`,
+        { referenceId: receiptNo }
+      );
+
+      renderEntries();
+      showFeedback(`Posted R${amountZar.toFixed(2)} (${method}) • Receipt ${receiptNo} • SMS ready (${smsCheck.charCount}/160 GSM-7).`);
+    });
+
+    document.getElementById("cashup-form").addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      const counted = Number(document.getElementById("counted-cash").value);
+      const reason = document.getElementById("variance-note").value.trim();
+      const variance = Number((counted - expectedCashZar).toFixed(2));
+
+      if (variance !== 0 && !reason) {
+        showFeedback(`Variance of R${variance.toFixed(2)} detected—please enter a variance reason.`);
+        return;
+      }
+
+      const outcome = session.role === "admin" ? "APPROVED & LOCKED" : "SUBMITTED FOR ADMIN APPROVAL";
+      showFeedback(`Cash-up ${outcome}: Expected R${expectedCashZar.toFixed(2)}, Counted R${counted.toFixed(2)}, Variance R${variance.toFixed(2)}.`);
+    });
+
+    refreshExpectedCash();
+    renderEntries();
+  </script>
+</body>
+</html>
