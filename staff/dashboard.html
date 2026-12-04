@@ -1,1 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Staff Operations Dashboard — Grace Funeral Service</title>
+  <meta name="theme-color" content="#1B3B82" />
+  <link rel="stylesheet" href="../assets/css/tokens.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-canvas);
+      color: var(--color-brown-ink);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 20px 40px; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(250, 248, 245, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-warm);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; padding: 12px 0; flex-wrap: wrap;
+    }
+    .brand-left { display: flex; align-items: center; gap: 12px; }
+    .brand-left img { height: 38px; width: auto; display: block; }
+    .portal-tag {
+      font-size: 0.78rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--color-royal);
+      background: var(--bg-subtle); border: 1px solid var(--border-warm);
+      padding: 4px 10px; border-radius: var(--radius-pill);
+    }
+    .nav-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 0.88rem; }
+    .staff-pill {
+      background: var(--bg-gold-soft); border: 1px solid var(--color-gold);
+      padding: 5px 12px; border-radius: var(--radius-pill); font-weight: 600;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 15px; border-radius: var(--radius-pill); border: 1px solid transparent;
+      font-weight: 600; font-size: 0.88rem; cursor: pointer; text-decoration: none;
+    }
+    .btn-primary { background: var(--color-royal); color: #fff; }
+    .btn-gold { background: var(--bg-gold-soft); color: var(--color-brown-ink); border-color: var(--color-gold); }
+    .btn-outline { background: var(--bg-surface); color: var(--color-royal); border-color: var(--border-warm); }
+    .btn-sm { padding: 6px 12px; font-size: 0.82rem; }
 
+    .page-head { padding: 24px 0 14px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: flex-end; }
+    h1 { font-family: var(--font-display); font-size: 1.85rem; color: var(--color-royal); font-weight: 600; }
+    .muted { color: var(--color-brown-muted); font-size: 0.92rem; }
+
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px; margin-bottom: 18px;
+    }
+    .kpi {
+      background: var(--bg-surface); border: 1px solid var(--border-warm);
+      border-radius: var(--radius-card); padding: 16px; box-shadow: var(--shadow-soft);
+    }
+    .kpi .label { font-size: 0.8rem; color: var(--color-brown-muted); font-weight: 600; }
+    .kpi .val { font-size: 1.5rem; font-weight: 700; color: var(--color-royal); margin-top: 4px; font-family: var(--font-mono); }
+
+    .main-grid { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 18px; align-items: start; }
+    .card {
+      background: var(--bg-surface); border: 1px solid var(--border-warm);
+      border-radius: var(--radius-card); padding: 20px; box-shadow: var(--shadow-soft);
+      margin-bottom: 18px;
+    }
+    .card h2 { font-family: var(--font-display); font-size: 1.25rem; color: var(--color-royal); margin-bottom: 6px; font-weight: 600; }
+
+    .search-row { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+    input, select {
+      padding: 10px 12px; border-radius: var(--radius-input);
+      border: 1px solid var(--border-warm); background: var(--bg-canvas);
+      color: var(--color-brown-ink); font-family: inherit; font-size: 0.92rem;
+    }
+    .search-row input { flex: 1; min-width: 210px; }
+
+    .member-item {
+      border: 1px solid var(--border-warm); border-radius: 14px;
+      padding: 14px; margin-top: 12px; background: var(--bg-canvas);
+    }
+    .member-top { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: var(--radius-pill);
+      font-size: 0.76rem; font-weight: 700; text-transform: uppercase;
+    }
+    .badge-active { background: #dcfce7; color: #166534; }
+    .badge-warn { background: var(--bg-gold-soft); color: var(--color-brown-ink); border: 1px solid var(--color-gold); }
+    .badge-lapsed { background: #fee2e2; color: #991b1b; }
+
+    .quick-pay {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border-warm);
+    }
+    .queue-list { list-style: none; margin-top: 10px; display: grid; gap: 10px; }
+    .queue-item {
+      padding: 11px 13px; border-radius: 12px;
+      background: var(--bg-canvas); border: 1px solid var(--border-warm);
+      font-size: 0.88rem;
+    }
+    .toast {
+      margin-top: 12px; padding: 10px 14px; border-radius: 12px;
+      background: var(--bg-gold-soft); border: 1px solid var(--color-gold);
+      font-size: 0.88rem; display: none;
+    }
+    .toast.show { display: block; }
+
+    @media (max-width: 900px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand-left">
+        <a href="../index.html"><img src="../assets/media/brand-logo-primary.png" alt="Grace Funeral Service" /></a>
+        <span class="portal-tag">Staff &amp; Admin Desk</span>
+      </div>
+      <div class="nav-actions">
+        <span class="staff-pill" id="staff-session-info">Loading session...</span>
+        <button type="button" class="btn btn-outline btn-sm" id="logout-btn">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-head">
+      <div>
+        <h1>Branch Operations &amp; Scan Desk</h1>
+        <p class="muted">Scan a barcode/Mku or search by name, ID, or policy number—linked to your active staff cash drawer.</p>
+      </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <select id="paper-width-select" aria-label="Thermal paper width">
+          <option value="58">58mm Thermal Slip</option>
+          <option value="80">80mm Thermal Slip</option>
+        </select>
+      </div>
+    </div>
+
+    <section class="kpi-grid">
+      <div class="kpi">
+        <div class="label">Drawer Cash Recorded Today</div>
+        <div class="val" id="kpi-drawer-cash">R0.00</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Cash-Up Status</div>
+        <div class="val" id="kpi-cashup-status" style="font-size: 1.15rem;">OPEN SHIFT</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Import / Review Queue</div>
+        <div class="val" id="kpi-review-count">11 Flagged</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Archived &gt; 6m Flag</div>
+        <div class="val" id="kpi-archive-flag">1 Record</div>
+      </div>
+    </section>
+
+    <div class="main-grid">
+      <div>
+        <section class="card">
+          <h2>Barcode Scan &amp; Member Lookup</h2>
+          <p class="muted">Plugged-in wedge scanners trigger automatically on scan/Enter, or type a name, ID, Mku, or policy number below.</p>
+          <div class="search-row">
+            <input
+              id="lookup-input"
+              type="search"
+              data-barcode-target="true"
+              placeholder="Scan barcode or type name, ID number, Mku, or policy # (e.g. GFS0001193)..."
+            />
+            <button type="button" class="btn btn-primary" id="search-btn">Search</button>
+            <button type="button" class="btn btn-outline" id="clear-btn">Reset</button>
+          </div>
+          <div id="lookup-results"></div>
+          <div id="action-toast" class="toast" role="status" aria-live="polite"></div>
+        </section>
+
+        <section class="card">
+          <h2>Cash Register &amp; Shift Cash-Up</h2>
+          <p class="muted" id="cashup-operator-note">Cash entries recorded in this session are attributed to your active staff login.</p>
+          <div class="search-row">
+            <input id="counted-cash-input" type="number" step="0.01" min="0" placeholder="Physically counted cash (ZAR)" />
+            <input id="variance-reason-input" type="text" placeholder="Variance reason (required if counted != expected)" />
+            <button type="button" class="btn btn-gold" id="submit-cashup-btn">Submit Cash-Up</button>
+          </div>
+          <p class="muted" id="cashup-summary-line" style="margin-top: 10px;"></p>
+        </section>
+      </div>
+
+      <aside>
+        <section class="card">
+          <h2>Reminders &amp; Compliance Queue</h2>
+          <p class="muted">6-month waiting period, 3-month nonpayment lapse, and SMS opt-out guard active.</p>
+          <ul class="queue-list" id="reminders-queue"></ul>
+        </section>
+
+        <section class="card">
+          <h2>Review &amp; Archive Flags</h2>
+          <p class="muted">Flagged items awaiting staff review or 6-month archive action.</p>
+          <ul class="queue-list">
+            <li class="queue-item">
+              <strong>11 Unlinked Import Rows</strong> — Missing Policy Number &amp; Relation; routed to staff review queue (link/fix or archive/delete).
+            </li>
+            <li class="queue-item">
+              <strong>Archive &gt; 6 Months Flag</strong> — Lapsed accounts (3m nonpayment) archived &gt; 6 months flagged for staff restore or purge.
+            </li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <script type="module">
+    import { requireRole, clearSession } from "../assets/js/auth-guard.js";
+    import { createBarcodeScanner, searchMemberRecords } from "../assets/js/barcode-scanner.js";
+    import { printThermalSlip } from "../assets/js/thermal-print.js";
+    import { buildCompliantSms } from "../assets/js/sms-helper.js";
+
+    const session = requireRole(["staff", "admin"], { loginPath: "../login.html" });
+    if (!session) throw new Error("Redirecting unauthenticated user");
+
+    document.getElementById("staff-session-info").textContent =
+      `${session.displayName} (${session.role.toUpperCase()}) • ${session.branchCode}`;
+    document.getElementById("cashup-operator-note").textContent =
+      `Active cash drawer operator: ${session.displayName} (${session.role}) at ${session.branchCode}.`;
+
+    document.getElementById("logout-btn").addEventListener("click", () => {
+      clearSession(true, "../login.html");
+    });
+
+    // Starter sample records for immediate UI testing (wire to live API/DB when connected)
+    const sampleMembers = [
+      {
+        clientId: "OSFS241449",
+        barcodeValue: "OSFS241449",
+        mku: "OSFS241449",
+        policyNumber: "GFS0001193",
+        fullName: "MOLELEKI GABRIEL FULUMANE",
+        idOrPassport: "8005057000080",
+        phone: "+27739492199",
+        packageName: "Plan A M&S Less than 65yrs",
+        monthlyPremiumZar: 200,
+        status: "in_arrears",
+        waitingPeriodEnd: "2027-05-23"
+      },
+      {
+        clientId: "DEMO-OSFS-0001",
+        barcodeValue: "DEMO-OSFS-0001",
+        mku: "DEMO-OSFS-0001",
+        policyNumber: "DEMO-GF-0001",
+        fullName: "Thabo Demo Mokoena",
+        idOrPassport: "8001015009087",
+        phone: "+27820000001",
+        packageName: "Family Sanctuary",
+        monthlyPremiumZar: 265,
+        status: "active",
+        waitingPeriodEnd: "2025-11-01"
+      }
+    ];
+
+    let drawerCashZar = 0;
+    let cashupLocked = false;
+    const toastEl = document.getElementById("action-toast");
+    const resultsEl = document.getElementById("lookup-results");
+    const lookupInput = document.getElementById("lookup-input");
+    const paperSelect = document.getElementById("paper-width-select");
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+    }
+
+    function updateCashKpis() {
+      document.getElementById("kpi-drawer-cash").textContent = `R${drawerCashZar.toFixed(2)}`;
+      document.getElementById("cashup-summary-line").textContent =
+        `System-expected cash for ${session.displayName}: R${drawerCashZar.toFixed(2)}.`;
+    }
+
+    function statusBadgeClass(status) {
+      if (status === "active") return "badge badge-active";
+      if (status === "lapsed") return "badge badge-lapsed";
+      return "badge badge-warn";
+    }
+
+    function renderResults(list) {
+      if (!list.length) {
+        resultsEl.innerHTML = `<p class="muted" style="margin-top:12px;">No matching member or policy found.</p>`;
+        return;
+      }
+
+      resultsEl.innerHTML = list.map((m, idx) => `
+        <div class="member-item" data-idx="${idx}">
+          <div class="member-top">
+            <div>
+              <strong>${m.fullName}</strong> <span class="muted">(${m.policyNumber} • ${m.clientId})</span>
+              <div class="muted" style="font-size:0.84rem;">${m.packageName} • Waiting ends: ${m.waitingPeriodEnd} • ${m.phone}</div>
+            </div>
+            <span class="${statusBadgeClass(m.status)}">${m.status}</span>
+          </div>
+          <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" data-print-slip="${idx}">Print Barcode Slip</button>
+          </div>
+          <div class="quick-pay">
+            <input type="number" step="0.01" min="1" value="${m.monthlyPremiumZar}" data-pay-amt="${idx}" aria-label="Payment amount" />
+            <select data-pay-method="${idx}" aria-label="Payment method">
+              <option value="cash">Cash (Drawer)</option>
+              <option value="eft">EFT</option>
+              <option value="card">Card</option>
+            </select>
+            <button type="button" class="btn btn-primary btn-sm" data-record-pay="${idx}">Record &amp; Print Receipt</button>
+          </div>
+        </div>
+      `).join("");
+
+      resultsEl.querySelectorAll("[data-print-slip]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const m = list[Number(btn.dataset.printSlip)];
+          printThermalSlip({
+            widthMm: Number(paperSelect.value),
+            slipType: "member_card",
+            branchCode: session.branchCode,
+            clientId: m.clientId,
+            fullName: m.fullName,
+            policyNumber: m.policyNumber,
+            barcodeValue: m.barcodeValue,
+            packageName: m.packageName,
+            policyStatus: m.status,
+            waitingPeriodEnd: m.waitingPeriodEnd
+          });
+          showToast(`Printed ${paperSelect.value}mm barcode slip for ${m.fullName}.`);
+        });
+      });
+
+      resultsEl.querySelectorAll("[data-record-pay]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.recordPay);
+          const m = list[idx];
+          const amt = Number(resultsEl.querySelector(`[data-pay-amt="${idx}"]`).value || 0);
+          const method = resultsEl.querySelector(`[data-pay-method="${idx}"]`).value;
+          if (amt <= 0) {
+            showToast("Enter a valid payment amount greater than 0.");
+            return;
+          }
+          if (method === "cash" && !cashupLocked) {
+            drawerCashZar += amt;
+            updateCashKpis();
+          }
+          const rcpNo = `RCP-${Date.now().toString().slice(-5)}`;
+          printThermalSlip({
+            widthMm: Number(paperSelect.value),
+            slipType: "payment_receipt",
+            branchCode: session.branchCode,
+            clientId: m.clientId,
+            fullName: m.fullName,
+            policyNumber: m.policyNumber,
+            barcodeValue: m.barcodeValue,
+            receiptNumber: rcpNo,
+            amountZar: amt,
+            paymentMethod: method.toUpperCase(),
+            periodCovered: "2026-12"
+          });
+          showToast(`Recorded R${amt.toFixed(2)} (${method}) under ${session.displayName} • Receipt ${rcpNo}.`);
+        });
+      });
+    }
+
+    function runLookup(query) {
+      lookupInput.value = query;
+      renderResults(searchMemberRecords(sampleMembers, query));
+    }
+
+    document.getElementById("search-btn").addEventListener("click", () => runLookup(lookupInput.value));
+    document.getElementById("clear-btn").addEventListener("click", () => runLookup(""));
+    lookupInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") runLookup(lookupInput.value);
+    });
+
+    createBarcodeScanner({
+      onScan: (code) => {
+        runLookup(code);
+        showToast(`Barcode scanned: ${code}`);
+      }
+    });
+
+    document.getElementById("submit-cashup-btn").addEventListener("click", () => {
+      const counted = Number(document.getElementById("counted-cash-input").value);
+      const reason = document.getElementById("variance-reason-input").value.trim();
+      if (Number.isNaN(counted) || counted < 0) {
+        showToast("Enter the physically counted cash amount first.");
+        return;
+      }
+      const variance = Number((counted - drawerCashZar).toFixed(2));
+      if (variance !== 0 && !reason) {
+        showToast(`Variance of R${variance.toFixed(2)} detected—enter a variance reason before submitting.`);
+        return;
+      }
+      cashupLocked = true;
+      document.getElementById("kpi-cashup-status").textContent =
+        session.role === "admin" ? "APPROVED" : "SUBMITTED";
+      showToast(`Cash-up submitted by ${session.displayName}: Expected R${drawerCashZar.toFixed(2)}, Counted R${counted.toFixed(2)}, Variance R${variance.toFixed(2)}.`);
+    });
+
+    // Preview GSM-7 compliant reminder text in reminders queue
+    const sampleSms = buildCompliantSms(
+      "Grace Funeral: Pol GFS0001193 due soon. Contact branch to keep cover active.",
+      { referenceId: "REM-01" }
+    );
+    document.getElementById("reminders-queue").innerHTML = `
+      <li class="queue-item">
+        <strong>Payment Reminder (${sampleSms.charCount}/160 GSM-7 chars)</strong>
+        <div class="muted" style="margin-top:4px; font-family:var(--font-mono); font-size:0.8rem;">${sampleSms.message}</div>
+      </li>
+    `;
+
+    updateCashKpis();
+    renderResults(sampleMembers);
+  </script>
+</body>
+</html>
