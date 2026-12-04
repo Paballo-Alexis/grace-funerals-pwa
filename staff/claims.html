@@ -1,1 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Claims Workflow — Grace Funeral Service</title>
+  <meta name="theme-color" content="#1B3B82" />
+  <link rel="stylesheet" href="../assets/css/tokens.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-canvas);
+      color: var(--color-brown-ink);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 20px 44px; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(250, 248, 245, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-warm);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; padding: 12px 0; flex-wrap: wrap;
+    }
+    .brand-left { display: flex; align-items: center; gap: 12px; }
+    .brand-left img { height: 38px; width: auto; display: block; }
+    .nav-links { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 0.88rem; }
+    .nav-links a { color: var(--color-brown-ink); text-decoration: none; font-weight: 500; }
+    .nav-links a:hover { color: var(--color-royal); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; border-radius: var(--radius-pill); border: 1px solid transparent;
+      font-weight: 600; font-size: 0.86rem; cursor: pointer; text-decoration: none;
+    }
+    .btn-primary { background: var(--color-royal); color: #fff; }
+    .btn-gold { background: var(--bg-gold-soft); color: var(--color-brown-ink); border-color: var(--color-gold); }
+    .btn-outline { background: var(--bg-surface); color: var(--color-royal); border-color: var(--border-warm); }
+    .btn-sm { padding: 6px 11px; font-size: 0.8rem; }
 
+    .page-head { padding: 24px 0 14px; }
+    .eyebrow { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-gold); font-weight: 700; margin-bottom: 4px; }
+    h1 { font-family: var(--font-display); font-size: 1.8rem; color: var(--color-royal); font-weight: 600; }
+    .muted { color: var(--color-brown-muted); font-size: 0.9rem; }
+
+    .grid-2 { display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 18px; align-items: start; }
+    .card {
+      background: var(--bg-surface); border: 1px solid var(--border-warm);
+      border-radius: var(--radius-card); padding: 20px; box-shadow: var(--shadow-soft);
+      margin-bottom: 18px;
+    }
+    .card h2 { font-family: var(--font-display); font-size: 1.25rem; color: var(--color-royal); margin-bottom: 6px; font-weight: 600; }
+
+    .field { margin-bottom: 12px; }
+    label { display: block; font-size: 0.86rem; font-weight: 600; margin-bottom: 5px; }
+    input, select, textarea {
+      width: 100%; padding: 9px 12px; border-radius: var(--radius-input);
+      border: 1px solid var(--border-warm); background: var(--bg-canvas);
+      color: var(--color-brown-ink); font-family: inherit; font-size: 0.9rem;
+    }
+    .check-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 0.88rem; }
+    .check-row input { width: auto; }
+
+    .claim-item {
+      border: 1px solid var(--border-warm); border-radius: 14px;
+      padding: 14px; margin-top: 12px; background: var(--bg-canvas);
+      font-size: 0.88rem;
+    }
+    .claim-top { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: var(--radius-pill);
+      font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
+    }
+    .badge-ok { background: #dcfce7; color: #166534; }
+    .badge-flag { background: var(--bg-gold-soft); color: var(--color-brown-ink); border: 1px solid var(--color-gold); }
+    .flag-box {
+      margin-top: 8px; padding: 8px 10px; border-radius: 10px;
+      background: var(--bg-gold-soft); border: 1px solid var(--color-gold);
+      font-size: 0.82rem;
+    }
+    .banner {
+      margin-top: 12px; padding: 10px 14px; border-radius: 12px;
+      background: var(--bg-gold-soft); border: 1px solid var(--color-gold);
+      font-size: 0.88rem; display: none;
+    }
+    .banner.show { display: block; }
+
+    @media (max-width: 900px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand-left">
+        <a href="../index.html"><img src="../assets/media/brand-logo-primary.png" alt="Grace Funeral Service" /></a>
+      </div>
+      <nav class="nav-links" aria-label="Staff navigation">
+        <a href="./dashboard.html">Scan Desk</a>
+        <a href="./registry.html">Registry</a>
+        <a href="./ledger.html">Ledger &amp; Cash-Up</a>
+        <a href="./claims.html"><strong>Claims</strong></a>
+        <a href="./documents-review.html">Docs Review</a>
+        <button type="button" class="btn btn-outline btn-sm" id="logout-btn">Sign Out</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-head">
+      <div class="eyebrow">Bereavement &amp; Benefit Claims</div>
+      <h1>Claims Intake &amp; Status Workflow</h1>
+      <p class="muted">Log claims against policies/dependants, check 6-month waiting period &amp; arrears/lapse flags automatically, and advance stages.</p>
+    </div>
+
+    <div class="grid-2">
+      <section class="card">
+        <h2>Log New Claim</h2>
+        <form id="claim-form" style="margin-top: 12px;">
+          <div class="field">
+            <label for="claim-policy">Policy &amp; Lifecycle Status</label>
+            <select id="claim-policy">
+              <option value="DEMO-GF-0001|Thabo Demo Mokoena|2025-11-01|active">DEMO-GF-0001 — Thabo Demo Mokoena (Active, Waiting Ended 2025-11-01)</option>
+              <option value="DEMO-GF-0002|Lerato Demo Dlamini|2027-03-15|active">DEMO-GF-0002 — Lerato Demo Dlamini (Active, Waiting Ends 2027-03-15)</option>
+              <option value="DEMO-GF-0003|Sipho Demo Khumalo|2026-02-01|in_arrears">DEMO-GF-0003 — Sipho Demo Khumalo (In Arrears, Waiting Ended 2026-02-01)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="deceased-name">Deceased Member / Dependant Name</label>
+            <input id="deceased-name" type="text" required placeholder="Full name on death certificate" />
+          </div>
+          <div class="field">
+            <label for="date-of-death">Date of Death</label>
+            <input id="date-of-death" type="date" required />
+          </div>
+          <div class="field">
+            <label for="cause-type">Cause Type</label>
+            <select id="cause-type">
+              <option value="natural">Natural</option>
+              <option value="accidental">Accidental</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="claimant-name">Claimant Name &amp; Phone</label>
+            <input id="claimant-name" type="text" required placeholder="e.g. Nomsa Mokoena (+27820000001)" />
+          </div>
+          <div class="check-row">
+            <input id="checklist-done" type="checkbox" />
+            <label for="checklist-done" style="margin:0; font-weight:500;">Required checklist verified (Death cert, IDs, policy check)</label>
+          </div>
+          <button type="submit" class="btn btn-primary">Submit Claim</button>
+          <div id="claim-feedback" class="banner" role="status" aria-live="polite"></div>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Active &amp; Recent Claims</h2>
+        <p class="muted">Staff can move claims through workflow stages; final approval/payout is intended for Admin sign-off.</p>
+        <div id="claims-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module">
+    import { requireRole, clearSession } from "../assets/js/auth-guard.js";
+    import { buildCompliantSms } from "../assets/js/sms-helper.js";
+
+    const session = requireRole(["staff", "admin"], { loginPath: "../login.html" });
+    if (!session) throw new Error("Redirecting unauthenticated user");
+
+    document.getElementById("logout-btn").addEventListener("click", () => {
+      clearSession(true, "../login.html");
+    });
+
+    const STAGES = [
+      "submitted",
+      "under_review",
+      "docs_pending",
+      "approved",
+      "rejected",
+      "service_scheduled",
+      "payout_processed",
+      "closed"
+    ];
+
+    let claims = [
+      {
+        claimNo: "DEMO-CLM-0001",
+        policyNumber: "DEMO-GF-0002",
+        memberName: "Lerato Demo Dlamini",
+        deceasedName: "Kamohelo Demo Dlamini",
+        dateOfDeath: "2026-12-01",
+        causeType: "natural",
+        claimant: "Lerato Demo Dlamini (+27820000002)",
+        insideWaiting: true,
+        inArrearsOrLapsed: false,
+        checklistComplete: false,
+        status: "under_review"
+      }
+    ];
+
+    const listEl = document.getElementById("claims-list");
+    const feedbackEl = document.getElementById("claim-feedback");
+
+    function showFeedback(msg) {
+      feedbackEl.textContent = msg;
+      feedbackEl.classList.add("show");
+    }
+
+    function renderClaims() {
+      listEl.innerHTML = claims.map((c) => {
+        const flags = [];
+        if (c.insideWaiting && c.causeType === "natural") flags.push("Inside 6-month waiting period");
+        if (c.inArrearsOrLapsed) flags.push(`Policy status: ${c.policyStatus || "in_arrears/lapsed"}`);
+        if (!c.checklistComplete) flags.push("Checklist incomplete");
+
+        return `
+          <article class="claim-item">
+            <div class="claim-top">
+              <div>
+                <strong>${c.claimNo}</strong> • Policy ${c.policyNumber} (${c.memberName})
+                <div class="muted" style="font-size:0.82rem;">
+                  Deceased: <strong>${c.deceasedName}</strong> • DOD: ${c.dateOfDeath} • ${c.causeType.toUpperCase()} • Claimant: ${c.claimant}
+                </div>
+              </div>
+              <span class="badge ${flags.length ? "badge-flag" : "badge-ok"}">${c.status}</span>
+            </div>
+            ${
+              flags.length
+                ? `<div class="flag-box"><strong>Review Flags:</strong> ${flags.join(" • ")}</div>`
+                : `<div class="muted" style="margin-top:6px; font-size:0.82rem;">No waiting-period, arrears, or checklist flags.</div>`
+            }
+            <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <select data-stage-sel="${c.claimNo}" aria-label="Change claim stage" style="width:auto;">
+                ${STAGES.map((st) => `<option value="${st}" ${st === c.status ? "selected" : ""}>${st}</option>`).join("")}
+              </select>
+              <button type="button" class="btn btn-outline btn-sm" data-save-stage="${c.claimNo}">Update Stage</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll("[data-save-stage]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const claimNo = btn.dataset.saveStage;
+          const nextStage = listEl.querySelector(`[data-stage-sel="${claimNo}"]`).value;
+          if ((nextStage === "approved" || nextStage === "payout_processed") && session.role !== "admin") {
+            showFeedback(`Only an Admin can set claim ${claimNo} to "${nextStage}" (current role: ${session.role}).`);
+            return;
+          }
+          claims = claims.map((x) => (x.claimNo === claimNo ? { ...x, status: nextStage } : x));
+          const sms = buildCompliantSms(
+            `Grace Funeral: Claim ${claimNo} is now ${nextStage.toUpperCase()}. Contact branch for details.`,
+            { referenceId: claimNo }
+          );
+          renderClaims();
+          showFeedback(`Updated ${claimNo} to "${nextStage}" • SMS preview (${sms.charCount}/160 GSM-7): ${sms.message}`);
+        });
+      });
+    }
+
+    document.getElementById("claim-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const [policyNumber, memberName, waitingEndIso, policyStatus] =
+        document.getElementById("claim-policy").value.split("|");
+      const deceasedName = document.getElementById("deceased-name").value.trim();
+      const dateOfDeath = document.getElementById("date-of-death").value;
+      const causeType = document.getElementById("cause-type").value;
+      const claimant = document.getElementById("claimant-name").value.trim();
+      const checklistComplete = document.getElementById("checklist-done").checked;
+
+      const insideWaiting = Boolean(dateOfDeath && waitingEndIso && dateOfDeath < waitingEndIso);
+      const inArrearsOrLapsed = policyStatus === "in_arrears" || policyStatus === "lapsed";
+      const claimNo = `CLM-${Date.now().toString().slice(-5)}`;
+
+      claims.unshift({
+        claimNo,
+        policyNumber,
+        memberName,
+        deceasedName,
+        dateOfDeath,
+        causeType,
+        claimant,
+        insideWaiting,
+        inArrearsOrLapsed,
+        policyStatus,
+        checklistComplete,
+        status: "submitted"
+      });
+
+      e.target.reset();
+      renderClaims();
+      showFeedback(`Opened ${claimNo} for ${deceasedName} under ${policyNumber}.`);
+    });
+
+    renderClaims();
+  </script>
+</body>
+</html>
