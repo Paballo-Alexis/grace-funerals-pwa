@@ -1,1 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Appointments — Grace Funeral Service</title>
+  <meta name="theme-color" content="#1B3B82" />
+  <link rel="stylesheet" href="../assets/css/tokens.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-canvas);
+      color: var(--color-brown-ink);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 20px 44px; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(250, 248, 245, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-warm);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; padding: 12px 0; flex-wrap: wrap;
+    }
+    .brand-left img { height: 38px; width: auto; display: block; }
+    .nav-links { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 0.9rem; }
+    .nav-links a { color: var(--color-brown-ink); text-decoration: none; font-weight: 500; }
+    .nav-links a:hover { color: var(--color-royal); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 15px; border-radius: var(--radius-pill); border: 1px solid transparent;
+      font-weight: 600; font-size: 0.88rem; cursor: pointer; text-decoration: none;
+    }
+    .btn-primary { background: var(--color-royal); color: #fff; }
+    .btn-gold { background: var(--bg-gold-soft); color: var(--color-brown-ink); border-color: var(--color-gold); }
+    .btn-outline { background: var(--bg-surface); color: var(--color-royal); border-color: var(--border-warm); }
+    .btn-sm { padding: 6px 12px; font-size: 0.82rem; }
 
+    .page-head { padding: 26px 0 18px; }
+    .eyebrow { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-gold); font-weight: 700; margin-bottom: 4px; }
+    h1 { font-family: var(--font-display); font-size: 1.85rem; color: var(--color-royal); font-weight: 600; }
+    .muted { color: var(--color-brown-muted); font-size: 0.92rem; }
+
+    .grid-2 { display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 18px; align-items: start; }
+    .card {
+      background: var(--bg-surface); border: 1px solid var(--border-warm);
+      border-radius: var(--radius-card); padding: 22px; box-shadow: var(--shadow-soft);
+      margin-bottom: 18px;
+    }
+    .card h2 { font-family: var(--font-display); font-size: 1.25rem; color: var(--color-royal); margin-bottom: 8px; font-weight: 600; }
+
+    .field { margin-bottom: 13px; }
+    label { display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 6px; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border-radius: var(--radius-input);
+      border: 1px solid var(--border-warm); background: var(--bg-canvas);
+      color: var(--color-brown-ink); font-family: inherit; font-size: 0.92rem;
+    }
+
+    .appt-list { list-style: none; display: grid; gap: 10px; margin-top: 12px; }
+    .appt-item {
+      padding: 13px 14px; border-radius: 14px;
+      background: var(--bg-canvas); border: 1px solid var(--border-warm);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      font-size: 0.88rem;
+    }
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: var(--radius-pill);
+      font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
+    }
+    .badge-confirmed { background: #dcfce7; color: #166534; }
+    .badge-requested { background: var(--bg-gold-soft); color: var(--color-brown-ink); border: 1px solid var(--color-gold); }
+    .badge-cancelled { background: #fee2e2; color: #991b1b; }
+
+    .banner {
+      margin-top: 12px; padding: 11px 14px; border-radius: 12px;
+      background: var(--bg-gold-soft); border: 1px solid var(--color-gold);
+      font-size: 0.88rem; display: none;
+    }
+    .banner.show { display: block; }
+
+    @media (max-width: 860px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand-left">
+        <a href="../index.html"><img src="../assets/media/brand-logo-primary.png" alt="Grace Funeral Service" /></a>
+      </div>
+      <nav class="nav-links" aria-label="Client portal navigation">
+        <a href="./dashboard.html">Overview</a>
+        <a href="./documents.html">Documents (Max 3)</a>
+        <a href="./appointments.html"><strong>Appointments</strong></a>
+        <button type="button" class="btn btn-outline" id="logout-btn">Sign Out</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-head">
+      <div class="eyebrow">Branch Visits &amp; Consultations</div>
+      <h1>Appointments</h1>
+      <p class="muted">Book a branch visit, policy/dependant consultation, or arrangement meeting, or reschedule an existing booking.</p>
+    </div>
+
+    <div class="grid-2">
+      <section class="card">
+        <h2 id="form-heading">Book an Appointment</h2>
+        <form id="appt-form" style="margin-top: 12px;">
+          <div class="field">
+            <label for="appt-purpose">Purpose</label>
+            <select id="appt-purpose" name="purpose">
+              <option value="consultation">Policy &amp; Dependant Consultation</option>
+              <option value="branch_visit">Branch Visit / Payment Help</option>
+              <option value="document_help">Document Assistance</option>
+              <option value="claim_arrangement">Funeral / Claim Arrangement</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="appt-date">Preferred Date</label>
+            <input id="appt-date" name="date" type="date" required />
+          </div>
+          <div class="field">
+            <label for="appt-slot">Preferred Time Slot</label>
+            <select id="appt-slot" name="slot">
+              <option value="08:30 - 10:00">08:30 - 10:00</option>
+              <option value="10:30 - 12:00">10:30 - 12:00</option>
+              <option value="13:00 - 14:30">13:00 - 14:30</option>
+              <option value="15:00 - 16:30">15:00 - 16:30</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="appt-notes">Notes (Optional)</label>
+            <textarea id="appt-notes" name="notes" rows="2" placeholder="Any details for the branch advisor..."></textarea>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary" id="appt-submit-btn">Request Appointment</button>
+            <button type="button" class="btn btn-outline" id="cancel-edit-btn" style="display:none;">Cancel Reschedule</button>
+          </div>
+          <div id="appt-feedback" class="banner" role="status" aria-live="polite"></div>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Your Scheduled Appointments</h2>
+        <p class="muted">Reschedule upcoming bookings or cancel if plans change.</p>
+        <ul class="appt-list" id="appt-list"></ul>
+      </section>
+    </div>
+  </main>
+
+  <script type="module">
+    import { requireRole, clearSession } from "../assets/js/auth-guard.js";
+
+    const session = requireRole(["client"], { loginPath: "../login.html" });
+    if (!session) throw new Error("Redirecting unauthenticated client");
+
+    document.getElementById("logout-btn").addEventListener("click", () => {
+      clearSession(true, "../login.html");
+    });
+
+    const PURPOSE_LABELS = {
+      consultation: "Policy & Dependant Consultation",
+      branch_visit: "Branch Visit / Payment Help",
+      document_help: "Document Assistance",
+      claim_arrangement: "Funeral / Claim Arrangement"
+    };
+
+    let editingId = null;
+    let appointments = [
+      {
+        id: "appt-101",
+        purpose: "consultation",
+        date: "2026-12-11",
+        slot: "10:30 - 12:00",
+        status: "confirmed",
+        notes: "Review dependant list"
+      }
+    ];
+
+    const form = document.getElementById("appt-form");
+    const listEl = document.getElementById("appt-list");
+    const feedbackEl = document.getElementById("appt-feedback");
+    const formHeading = document.getElementById("form-heading");
+    const submitBtn = document.getElementById("appt-submit-btn");
+    const cancelEditBtn = document.getElementById("cancel-edit-btn");
+
+    function showFeedback(msg) {
+      feedbackEl.textContent = msg;
+      feedbackEl.classList.add("show");
+    }
+
+    function resetFormMode() {
+      editingId = null;
+      form.reset();
+      formHeading.textContent = "Book an Appointment";
+      submitBtn.textContent = "Request Appointment";
+      cancelEditBtn.style.display = "none";
+    }
+
+    function renderAppointments() {
+      if (!appointments.length) {
+        listEl.innerHTML = `<li class="appt-item"><span class="muted">No appointments yet.</span></li>`;
+        return;
+      }
+
+      listEl.innerHTML = appointments.map((a) => {
+        const badgeClass =
+          a.status === "confirmed"
+            ? "badge badge-confirmed"
+            : a.status === "cancelled"
+              ? "badge badge-cancelled"
+              : "badge badge-requested";
+        return `
+          <li class="appt-item">
+            <div>
+              <strong>${PURPOSE_LABELS[a.purpose] || a.purpose}</strong>
+              <div class="muted" style="font-size:0.82rem;">${a.date} • ${a.slot}${a.notes ? ` • ${a.notes}` : ""}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span class="${badgeClass}">${a.status}</span>
+              ${
+                a.status !== "cancelled"
+                  ? `
+                    <button type="button" class="btn btn-outline btn-sm" data-reschedule="${a.id}">Reschedule</button>
+                    <button type="button" class="btn btn-gold btn-sm" data-cancel="${a.id}">Cancel</button>
+                  `
+                  : ""
+              }
+            </div>
+          </li>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll("[data-reschedule]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = appointments.find((x) => x.id === btn.dataset.reschedule);
+          if (!item) return;
+          editingId = item.id;
+          document.getElementById("appt-purpose").value = item.purpose;
+          document.getElementById("appt-date").value = item.date;
+          document.getElementById("appt-slot").value = item.slot;
+          document.getElementById("appt-notes").value = item.notes || "";
+          formHeading.textContent = "Reschedule Appointment";
+          submitBtn.textContent = "Save New Date & Time";
+          cancelEditBtn.style.display = "inline-flex";
+        });
+      });
+
+      listEl.querySelectorAll("[data-cancel]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          appointments = appointments.map((x) =>
+            x.id === btn.dataset.cancel ? { ...x, status: "cancelled" } : x
+          );
+          if (editingId === btn.dataset.cancel) resetFormMode();
+          renderAppointments();
+          showFeedback("Appointment marked as cancelled.");
+        });
+      });
+    }
+
+    cancelEditBtn.addEventListener("click", resetFormMode);
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const purpose = document.getElementById("appt-purpose").value;
+      const date = document.getElementById("appt-date").value;
+      const slot = document.getElementById("appt-slot").value;
+      const notes = document.getElementById("appt-notes").value.trim();
+
+      if (editingId) {
+        appointments = appointments.map((x) =>
+          x.id === editingId ? { ...x, purpose, date, slot, notes, status: "requested" } : x
+        );
+        showFeedback(`Rescheduled appointment to ${date} (${slot}). Awaiting branch confirmation.`);
+        resetFormMode();
+      } else {
+        appointments.unshift({
+          id: `appt-${Date.now()}`,
+          purpose,
+          date,
+          slot,
+          status: "requested",
+          notes
+        });
+        showFeedback(`Appointment requested for ${date} (${slot}).`);
+        form.reset();
+      }
+      renderAppointments();
+    });
+
+    renderAppointments();
+  </script>
+</body>
+</html>
