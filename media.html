@@ -22,13 +22,18 @@
     .floral-backdrop {
       position: fixed;
       inset: -24px;
-      z-index: -1;
+      z-index: 0;
       background:
-        radial-gradient(circle at 18% 12%, rgba(250, 248, 245, 0.82), rgba(250, 248, 245, 0.92)),
+        radial-gradient(circle at 22% 18%, rgba(250, 248, 245, 0.58), rgba(250, 248, 245, 0.78)),
         url("./assets/media/floral-backdrop.webp") left center / cover no-repeat;
-      filter: blur(18px);
-      opacity: 0.55;
+      filter: blur(12px);
+      opacity: 0.75;
       pointer-events: none;
+    }
+
+    header, main, footer {
+      position: relative;
+      z-index: 1;
     }
 
     .container { max-width: 1180px; margin: 0 auto; padding: 0 22px; }
@@ -388,12 +393,10 @@
     <div class="container footer-grid">
       <div>
         <strong style="color:var(--color-royal);">Grace Funeral Service</strong>
-        <div class="muted" style="font-size:0.84rem;">98 High Street, Matatiele, 4730 ·</div>
+        <div class="muted" style="font-size:0.84rem;">98 High Street, Matatiele, 4730</div>
       </div>
       <div class="widget-row" aria-label="Quick contact widgets">
-        <a class="widget-chip" href="https://wa.me/27832470864" target="_blank" rel="noopener">WhatsApp (083 247 0864)</a>
         <a class="widget-chip" href="mailto:nthakoana.sekese@gmail.com">Email Us</a>
-        <a class="widget-chip" href="https://wa.me/27797905124?text=Hello%20Grace%20Funeral%20Service%2C%20please%20share%20your%20Facebook%20link." target="_blank" rel="noopener">Facebook via WhatsApp</a>
         <a class="widget-chip" href="./about.html#terms">Terms &amp; Conditions</a>
       </div>
     </div>
@@ -402,26 +405,33 @@
   <button type="button" class="wa-fab" id="wa-toggle" aria-expanded="false">WhatsApp Us</button>
   <div class="mist-card wa-popup" id="wa-popup" role="dialog" aria-label="WhatsApp Grace Funeral Service">
     <h3>Chat on WhatsApp</h3>
-    <p class="muted" style="font-size:0.84rem;">Choose a branch line below for cover enquiries, receipts, or urgent assistance:</p>
+    <p class="muted" style="font-size:0.84rem;">Message our official Matatiele branch WhatsApp line for cover enquiries, receipts, or urgent assistance:</p>
     <div class="wa-links">
-      <a class="btn btn-primary" href="https://wa.me/27832470864?text=Hello%20Grace%20Funeral%20Service%2C%20I%20would%20like%20assistance." target="_blank" rel="noopener">
-        <span>083 247 0864</span>
-        <span class="arrow-badge">→</span>
-      </a>
-      <a class="btn btn-mist" href="https://wa.me/27797905124?text=Hello%20Grace%20Funeral%20Service%2C%20I%20would%20like%20assistance." target="_blank" rel="noopener">
-        <span>079 790 5124</span>
+      <a class="btn btn-primary" href="https://wa.me/27797905124?text=Hello%20Grace%20Funeral%20Service%2C%20I%20would%20like%20assistance." target="_blank" rel="noopener">
+        <span>WhatsApp 079 790 5124</span>
         <span class="arrow-badge">→</span>
       </a>
     </div>
   </div>
 
   <script type="module">
-    import { getSession } from "./assets/js/auth-guard.js";
-
     const FOURTEEN_DAYS_MS = 14 * 24 * 60 * 60 * 1000;
     const STORAGE_KEY = "grace_funerals_media_posts_v1";
 
-    const session = getSession();
+    function readCurrentSession() {
+      for (const key of ["grace_funerals_session", "gfs_session", "auth_session"]) {
+        try {
+          const raw = sessionStorage.getItem(key) || localStorage.getItem(key);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.role) return parsed;
+          }
+        } catch {}
+      }
+      return null;
+    }
+
+    const session = readCurrentSession();
     const isStaffOrAdmin = Boolean(session && (session.role === "staff" || session.role === "admin"));
 
     if (isStaffOrAdmin) {
@@ -429,7 +439,7 @@
       document.getElementById("header-auth-btn").innerHTML = `<span>Staff Desk</span><span class="arrow-badge">→</span>`;
       document.getElementById("header-auth-btn").href = "./staff/dashboard.html";
       document.getElementById("staff-mode-hint").innerHTML =
-        `<span class="expiry-pill">Signed in as ${session.displayName} (${session.role})</span>`;
+        `<span class="expiry-pill">Signed in as ${session.displayName || session.identifier} (${session.role})</span>`;
     }
 
     function defaultPosts() {
@@ -467,13 +477,10 @@
         stored = [];
       }
       const combined = stored.length ? stored : defaultPosts();
-      // Purge expired (> 14 days) items automatically without archiving
       const activeOnly = combined.filter((item) => Number(item.expiresAt) > now);
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(activeOnly));
-      } catch {
-        // Ignore storage quota warnings
-      }
+      } catch {}
       return activeOnly;
     }
 
