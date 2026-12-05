@@ -20,26 +20,31 @@
       overflow-x: hidden;
     }
 
-    /* Blurred white floral backdrop (save 1000397702.jpg as ./assets/media/floral-backdrop.webp) */
+    /* Blurred white floral backdrop */
     .floral-backdrop {
       position: fixed;
       inset: -24px;
       z-index: 0;
       background:
-        radial-gradient(circle at 18% 12%, rgba(250, 248, 245, 0.82), rgba(250, 248, 245, 0.92)),
+        radial-gradient(circle at 22% 18%, rgba(250, 248, 245, 0.58), rgba(250, 248, 245, 0.78)),
         url("./assets/media/floral-backdrop.webp") left center / cover no-repeat;
       filter: blur(12px);
       opacity: 0.75;
       pointer-events: none;
     }
 
+    header, main, footer {
+      position: relative;
+      z-index: 1;
+    }
+
     .container { max-width: 1180px; margin: 0 auto; padding: 0 22px; }
 
     /* Slender architectural header */
     header {
-      position: relative;
+      position: sticky;
       top: 0;
-      z-index: 1;
+      z-index: 30;
       padding: 14px 0;
       background: rgba(250, 248, 245, 0.78);
       backdrop-filter: blur(14px);
@@ -192,7 +197,7 @@
       margin-bottom: 32px;
     }
 
-    /* Horizon-style split feature: 24/7 Support & Hours on left, Standalone Photo on right */
+    /* Split feature: 24/7 Support & Hours on left, Standalone Photo on right */
     .support-feature {
       display: grid;
       grid-template-columns: 1fr 1.05fr;
@@ -334,7 +339,7 @@
     }
     .toast.show { display: block; }
 
-    /* Footer with clickable widgets */
+    /* Footer with simplified widgets */
     footer {
       margin-top: 32px;
       padding: 28px 0 44px;
@@ -472,8 +477,8 @@
             </ul>
           </div>
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <a href="tel:+27832470864" class="btn btn-primary">
-              <span>Call 083 247 0864</span>
+            <a href="tel:+27797905124" class="btn btn-primary">
+              <span>Call 079 790 5124</span>
               <span class="arrow-badge">→</span>
             </a>
             <a href="#callback" class="btn btn-mist">
@@ -608,12 +613,10 @@
     <div class="container footer-grid">
       <div>
         <strong style="color:var(--color-royal);">Grace Funeral Service</strong>
-        <div class="muted" style="font-size:0.84rem;">98 High Street, Matatiele, 4730 </div>
+        <div class="muted" style="font-size:0.84rem;">98 High Street, Matatiele, 4730</div>
       </div>
       <div class="widget-row" aria-label="Quick contact widgets">
-        <a class="widget-chip" href="https://wa.me/27797905124" target="_blank" rel="noopener">WhatsApp (27797905124)</a>
         <a class="widget-chip" href="mailto:nthakoana.sekese@gmail.com">Email Us</a>
-        <a class="widget-chip" href="https://wa.me/27797905124?text=Hello%20Grace%20Funeral%20Service%2C%20please%20share%20your%20Facebook%20link." target="_blank" rel="noopener">Facebook via WhatsApp</a>
         <a class="widget-chip" href="./about.html#terms">Terms &amp; Conditions</a>
       </div>
     </div>
@@ -623,14 +626,10 @@
   <button type="button" class="wa-fab" id="wa-toggle" aria-expanded="false">WhatsApp Us</button>
   <div class="mist-card wa-popup" id="wa-popup" role="dialog" aria-label="WhatsApp Grace Funeral Service">
     <h3>Chat on WhatsApp</h3>
-    <p class="muted" style="font-size:0.84rem;">Choose a branch line below for cover enquiries, receipts, or urgent assistance:</p>
+    <p class="muted" style="font-size:0.84rem;">Message our official Matatiele branch WhatsApp line for cover enquiries, receipts, or urgent assistance:</p>
     <div class="wa-links">
       <a class="btn btn-primary" href="https://wa.me/27797905124?text=Hello%20Grace%20Funeral%20Service%2C%20I%20would%20like%20assistance." target="_blank" rel="noopener">
-        <span>079 790 5124</span>
-        <span class="arrow-badge">→</span>
-      </a>
-      <a class="btn btn-mist" href="https://wa.me/27832470864?text=Hello%20Grace%20Funeral%20Service%2C%20I%20would%20like%20assistance." target="_blank" rel="noopener">
-        <span>083 247 0864</span>
+        <span>WhatsApp 079 790 5124</span>
         <span class="arrow-badge">→</span>
       </a>
     </div>
