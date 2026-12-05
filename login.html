@@ -20,7 +20,6 @@
       overflow-x: hidden;
     }
 
-    /* Centerpiece backdrop image with soft atmospheric vignette */
     .chapel-stage {
       position: fixed;
       inset: 0;
@@ -225,7 +224,7 @@
       <form id="client-login-form">
         <div class="field">
           <label for="client-id-or-phone">Member ID or Cell Number</label>
-          <input id="client-id-or-phone" type="text" required placeholder="e.g. OSFS241449 or 083 247 0864" />
+          <input id="client-id-or-phone" type="text" required placeholder="e.g. OSFS241449 or 079 790 5124" />
         </div>
         <div class="field">
           <label for="client-pin">PIN / Passcode</label>
@@ -241,7 +240,7 @@
       <form id="staff-login-form" style="display:none;">
         <div class="field">
           <label for="staff-email">Staff / Admin Email or Username</label>
-          <input id="staff-email" type="text" required placeholder="staff@gracefuneral.co.za" />
+          <input id="staff-email" type="text" required placeholder="admin@gracefuneral.co.za" />
         </div>
         <div class="field">
           <label for="staff-password">Password / Passcode</label>
@@ -262,80 +261,90 @@
   </main>
 
   <footer class="page-foot">
-    Grace Funeral Service · 98 High Street, Matatiele ·
+    Grace Funeral Service · 98 High Street, Matatiele
   </footer>
 
-  <script type="module">
-    import { setSession } from "./assets/js/auth-guard.js";
+  <script>
+    (function () {
+      const tabClient = document.getElementById("tab-client");
+      const tabStaff = document.getElementById("tab-staff");
+      const clientForm = document.getElementById("client-login-form");
+      const staffForm = document.getElementById("staff-login-form");
+      const subtitle = document.getElementById("login-subtitle");
+      const errBox = document.getElementById("login-error");
 
-    const tabClient = document.getElementById("tab-client");
-    const tabStaff = document.getElementById("tab-staff");
-    const clientForm = document.getElementById("client-login-form");
-    const staffForm = document.getElementById("staff-login-form");
-    const subtitle = document.getElementById("login-subtitle");
-    const errBox = document.getElementById("login-error");
-
-    function showError(msg) {
-      errBox.textContent = msg;
-      errBox.classList.add("show");
-    }
-
-    tabClient.addEventListener("click", () => {
-      errBox.classList.remove("show");
-      tabClient.classList.add("active");
-      tabStaff.classList.remove("active");
-      tabClient.setAttribute("aria-selected", "true");
-      tabStaff.setAttribute("aria-selected", "false");
-      clientForm.style.display = "block";
-      staffForm.style.display = "none";
-      subtitle.textContent = "Client Portal Sign In";
-    });
-
-    tabStaff.addEventListener("click", () => {
-      errBox.classList.remove("show");
-      tabStaff.classList.add("active");
-      tabClient.classList.remove("active");
-      tabStaff.setAttribute("aria-selected", "true");
-      tabClient.setAttribute("aria-selected", "false");
-      staffForm.style.display = "block";
-      clientForm.style.display = "none";
-      subtitle.textContent = "Staff & Admin Sign In";
-    });
-
-    clientForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const idOrPhone = document.getElementById("client-id-or-phone").value.trim();
-      const pin = document.getElementById("client-pin").value.trim();
-      if (!idOrPhone || !pin) {
-        showError("Enter your Member ID or cell number and your PIN/passcode.");
-        return;
+      function showError(msg) {
+        errBox.textContent = msg;
+        errBox.classList.add("show");
       }
-      setSession({
-        role: "client",
-        displayName: idOrPhone,
-        identifier: idOrPhone,
-        branchCode: "MATATIELE"
-      });
-      window.location.href = "./client/dashboard.html";
-    });
 
-    staffForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const email = document.getElementById("staff-email").value.trim();
-      const pw = document.getElementById("staff-password").value.trim();
-      if (!email || !pw) {
-        showError("Enter your staff or admin credentials.");
-        return;
+      function saveSessionEverywhere(sessionObj) {
+        const serialized = JSON.stringify(sessionObj);
+        for (const key of ["grace_funerals_session", "gfs_session", "auth_session"]) {
+          try { sessionStorage.setItem(key, serialized); } catch {}
+          try { localStorage.setItem(key, serialized); } catch {}
+        }
       }
-      const role = email.toLowerCase().includes("admin") ? "admin" : "staff";
-      setSession({
-        role,
-        displayName: email,
-        identifier: email,
-        branchCode: "MATATIELE"
+
+      tabClient.addEventListener("click", function () {
+        errBox.classList.remove("show");
+        tabClient.classList.add("active");
+        tabStaff.classList.remove("active");
+        tabClient.setAttribute("aria-selected", "true");
+        tabStaff.setAttribute("aria-selected", "false");
+        clientForm.style.display = "block";
+        staffForm.style.display = "none";
+        subtitle.textContent = "Client Portal Sign In";
       });
-      window.location.href = "./staff/dashboard.html";
-    });
+
+      tabStaff.addEventListener("click", function () {
+        errBox.classList.remove("show");
+        tabStaff.classList.add("active");
+        tabClient.classList.remove("active");
+        tabStaff.setAttribute("aria-selected", "true");
+        tabClient.setAttribute("aria-selected", "false");
+        staffForm.style.display = "block";
+        clientForm.style.display = "none";
+        subtitle.textContent = "Staff & Admin Sign In";
+      });
+
+      clientForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const idOrPhone = document.getElementById("client-id-or-phone").value.trim();
+        const pin = document.getElementById("client-pin").value.trim();
+        if (!idOrPhone || !pin) {
+          showError("Enter your Member ID or cell number and your PIN/passcode.");
+          return;
+        }
+        saveSessionEverywhere({
+          role: "client",
+          displayName: idOrPhone,
+          identifier: idOrPhone,
+          branchCode: "MATATIELE",
+          signedInAt: new Date().toISOString()
+        });
+        window.location.href = "./client/dashboard.html";
+      });
+
+      staffForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const email = document.getElementById("staff-email").value.trim();
+        const pw = document.getElementById("staff-password").value.trim();
+        if (!email || !pw) {
+          showError("Enter your staff or admin credentials.");
+          return;
+        }
+        const role = email.toLowerCase().includes("admin") ? "admin" : "staff";
+        saveSessionEverywhere({
+          role: role,
+          displayName: email,
+          identifier: email,
+          branchCode: "MATATIELE",
+          signedInAt: new Date().toISOString()
+        });
+        window.location.href = "./staff/dashboard.html";
+      });
+    })();
   </script>
 </body>
 </html>
