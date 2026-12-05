@@ -71,13 +71,62 @@
     }
     .card h2 { font-family: var(--font-display); font-size: 1.25rem; color: var(--color-royal); margin-bottom: 6px; font-weight: 600; }
 
-    .search-row { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+    .search-box-wrap { position: relative; flex: 1; min-width: 220px; }
+    .search-row { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; align-items: flex-start; }
     input, select {
+      width: 100%;
       padding: 10px 12px; border-radius: var(--radius-input);
       border: 1px solid var(--border-warm); background: var(--bg-canvas);
       color: var(--color-brown-ink); font-family: inherit; font-size: 0.92rem;
     }
-    .search-row input { flex: 1; min-width: 210px; }
+    .search-row > input, .search-row > select, .search-row > button { width: auto; }
+    .search-box-wrap input { width: 100%; }
+
+    /* Live suggestion dropdown (top 5 matches) */
+    .dropdown-list {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      z-index: 35;
+      background: var(--bg-surface);
+      border: 1px solid var(--color-royal);
+      border-radius: 14px;
+      box-shadow: 0 12px 28px rgba(44, 34, 30, 0.14);
+      list-style: none;
+      max-height: 280px;
+      overflow-y: auto;
+      display: none;
+    }
+    .dropdown-list.open { display: block; }
+    .dropdown-item {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-warm);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+    }
+    .dropdown-item:last-child { border-bottom: none; }
+    .dropdown-item:hover { background: var(--bg-subtle); }
+    .dropdown-sub { font-size: 0.78rem; color: var(--color-brown-muted); }
+
+    .cashup-fields {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+      align-items: end;
+    }
+    .field-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--color-brown-muted);
+      margin-bottom: 4px;
+    }
 
     .member-item {
       border: 1px solid var(--border-warm); border-radius: 14px;
@@ -132,7 +181,7 @@
     <div class="page-head">
       <div>
         <h1>Branch Operations &amp; Scan Desk</h1>
-        <p class="muted">Scan a barcode/Mku or search by name, ID, or policy number—linked to your active staff cash drawer.</p>
+        <p class="muted">Type any name or policy number to pick from quick matches, scan a barcode, and record payments.</p>
       </div>
       <div style="display: flex; gap: 8px; flex-wrap: wrap;">
         <select id="paper-width-select" aria-label="Thermal paper width">
@@ -144,19 +193,19 @@
 
     <section class="kpi-grid">
       <div class="kpi">
-        <div class="label">Drawer Cash Recorded Today</div>
+        <div class="label">Cash in Drawer Today</div>
         <div class="val" id="kpi-drawer-cash">R0.00</div>
       </div>
       <div class="kpi">
-        <div class="label">Cash-Up Status</div>
+        <div class="label">End-of-Day Cash Check</div>
         <div class="val" id="kpi-cashup-status" style="font-size: 1.15rem;">OPEN SHIFT</div>
       </div>
       <div class="kpi">
-        <div class="label">Import / Review Queue</div>
+        <div class="label">Records Needing Check</div>
         <div class="val" id="kpi-review-count">11 Flagged</div>
       </div>
       <div class="kpi">
-        <div class="label">Archived &gt; 6m Flag</div>
+        <div class="label">Old Unpaid (&gt;6m)</div>
         <div class="val" id="kpi-archive-flag">1 Record</div>
       </div>
     </section>
@@ -164,29 +213,41 @@
     <div class="main-grid">
       <div>
         <section class="card">
-          <h2>Barcode Scan &amp; Member Lookup</h2>
-          <p class="muted">Plugged-in wedge scanners trigger automatically on scan/Enter, or type a name, ID, Mku, or policy number below.</p>
+          <h2>Find Member or Scan Barcode</h2>
+          <p class="muted">Type a name (big or small letters), ID, or policy number to see up to 5 matching people and tap to open.</p>
           <div class="search-row">
-            <input
-              id="lookup-input"
-              type="search"
-              data-barcode-target="true"
-              placeholder="Scan barcode or type name, ID number, Mku, or policy # (e.g. GFS0001193)..."
-            />
+            <div class="search-box-wrap">
+              <input
+                id="lookup-input"
+                type="search"
+                autocomplete="off"
+                data-barcode-target="true"
+                placeholder="Type name (e.g. M), ID, or policy # (e.g. GFS0001193)..."
+              />
+              <ul class="dropdown-list" id="lookup-dropdown" role="listbox" aria-label="Matching members"></ul>
+            </div>
             <button type="button" class="btn btn-primary" id="search-btn">Search</button>
-            <button type="button" class="btn btn-outline" id="clear-btn">Reset</button>
+            <button type="button" class="btn btn-outline" id="clear-btn">Show All</button>
           </div>
           <div id="lookup-results"></div>
           <div id="action-toast" class="toast" role="status" aria-live="polite"></div>
         </section>
 
         <section class="card">
-          <h2>Cash Register &amp; Shift Cash-Up</h2>
-          <p class="muted" id="cashup-operator-note">Cash entries recorded in this session are attributed to your active staff login.</p>
-          <div class="search-row">
-            <input id="counted-cash-input" type="number" step="0.01" min="0" placeholder="Physically counted cash (ZAR)" />
-            <input id="variance-reason-input" type="text" placeholder="Variance reason (required if counted != expected)" />
-            <button type="button" class="btn btn-gold" id="submit-cashup-btn">Submit Cash-Up</button>
+          <h2>End-of-Day Cash Count</h2>
+          <p class="muted" id="cashup-operator-note">Count all notes and coins in the cash box and compare with the system total.</p>
+          <div class="cashup-fields">
+            <div>
+              <label class="field-label" for="counted-cash-input">Cash Counted by Hand (R)</label>
+              <input id="counted-cash-input" type="number" step="0.01" min="0" placeholder="e.g. 665.00" />
+            </div>
+            <div>
+              <label class="field-label" for="variance-reason-input">Reason if Cash Doesn't Match</label>
+              <input id="variance-reason-input" type="text" placeholder="e.g. Gave R20 change or banked early" />
+            </div>
+            <div>
+              <button type="button" class="btn btn-gold" id="submit-cashup-btn" style="width:100%;">Save Cash Count</button>
+            </div>
           </div>
           <p class="muted" id="cashup-summary-line" style="margin-top: 10px;"></p>
         </section>
@@ -194,20 +255,20 @@
 
       <aside>
         <section class="card">
-          <h2>Reminders &amp; Compliance Queue</h2>
-          <p class="muted">6-month waiting period, 3-month nonpayment lapse, and SMS opt-out guard active.</p>
+          <h2>Payment Reminders (SMS)</h2>
+          <p class="muted">Short plain-text reminders with automatic opt-out support.</p>
           <ul class="queue-list" id="reminders-queue"></ul>
         </section>
 
         <section class="card">
-          <h2>Review &amp; Archive Flags</h2>
-          <p class="muted">Flagged items awaiting staff review or 6-month archive action.</p>
+          <h2>Records to Check</h2>
+          <p class="muted">Items that need a quick check by branch staff or the owner.</p>
           <ul class="queue-list">
             <li class="queue-item">
-              <strong>11 Unlinked Import Rows</strong> — Missing Policy Number &amp; Relation; routed to staff review queue (link/fix or archive/delete).
+              <strong>11 Incomplete Import Rows</strong> — Missing policy number or family link; check and fix or remove.
             </li>
             <li class="queue-item">
-              <strong>Archive &gt; 6 Months Flag</strong> — Lapsed accounts (3m nonpayment) archived &gt; 6 months flagged for staff restore or purge.
+              <strong>1 Old Unpaid Account (&gt;6 Months)</strong> — Unpaid for 3 months and archived over 6 months; review to restore or close.
             </li>
           </ul>
         </section>
@@ -227,13 +288,12 @@
     document.getElementById("staff-session-info").textContent =
       `${session.displayName} (${session.role.toUpperCase()}) • ${session.branchCode}`;
     document.getElementById("cashup-operator-note").textContent =
-      `Active cash drawer operator: ${session.displayName} (${session.role}) at ${session.branchCode}.`;
+      `Cash box handled by ${session.displayName} (${session.role}) at ${session.branchCode}.`;
 
     document.getElementById("logout-btn").addEventListener("click", () => {
       clearSession(true, "../login.html");
     });
 
-    // Starter sample records for immediate UI testing (wire to live API/DB when connected)
     const sampleMembers = [
       {
         clientId: "OSFS241449",
@@ -260,6 +320,71 @@
         monthlyPremiumZar: 265,
         status: "active",
         waitingPeriodEnd: "2025-11-01"
+      },
+      {
+        clientId: "DEMO-OSFS-0002",
+        barcodeValue: "DEMO-OSFS-0002",
+        mku: "DEMO-OSFS-0002",
+        policyNumber: "DEMO-GF-0002",
+        fullName: "Mpho Nkosi",
+        idOrPassport: "8502025009082",
+        phone: "+27820000002",
+        packageName: "Plan A Individual",
+        monthlyPremiumZar: 170,
+        status: "active",
+        waitingPeriodEnd: "2026-06-01"
+      },
+      {
+        clientId: "DEMO-OSFS-0003",
+        barcodeValue: "DEMO-OSFS-0003",
+        mku: "DEMO-OSFS-0003",
+        policyNumber: "DEMO-GF-0003",
+        fullName: "Mandla Dlamini",
+        idOrPassport: "7903035009083",
+        phone: "+27820000003",
+        packageName: "Plan B Family",
+        monthlyPremiumZar: 130,
+        status: "active",
+        waitingPeriodEnd: "2026-04-15"
+      },
+      {
+        clientId: "DEMO-OSFS-0004",
+        barcodeValue: "DEMO-OSFS-0004",
+        mku: "DEMO-OSFS-0004",
+        policyNumber: "DEMO-GF-0004",
+        fullName: "Mapule Sithole",
+        idOrPassport: "9104045009084",
+        phone: "+27820000004",
+        packageName: "Plan C All Ages",
+        monthlyPremiumZar: 100,
+        status: "in_arrears",
+        waitingPeriodEnd: "2026-08-10"
+      },
+      {
+        clientId: "DEMO-OSFS-0005",
+        barcodeValue: "DEMO-OSFS-0005",
+        mku: "DEMO-OSFS-0005",
+        policyNumber: "DEMO-GF-0005",
+        fullName: "Motlatsi Sekese",
+        idOrPassport: "8805055009085",
+        phone: "+27820000005",
+        packageName: "Plan A Single Parent",
+        monthlyPremiumZar: 180,
+        status: "active",
+        waitingPeriodEnd: "2026-05-01"
+      },
+      {
+        clientId: "DEMO-OSFS-0006",
+        barcodeValue: "DEMO-OSFS-0006",
+        mku: "DEMO-OSFS-0006",
+        policyNumber: "DEMO-GF-0006",
+        fullName: "Masego Mahlangu",
+        idOrPassport: "9406065009086",
+        phone: "+27820000006",
+        packageName: "Plan A Individual",
+        monthlyPremiumZar: 170,
+        status: "active",
+        waitingPeriodEnd: "2026-07-20"
       }
     ];
 
@@ -268,6 +393,7 @@
     const toastEl = document.getElementById("action-toast");
     const resultsEl = document.getElementById("lookup-results");
     const lookupInput = document.getElementById("lookup-input");
+    const dropdownEl = document.getElementById("lookup-dropdown");
     const paperSelect = document.getElementById("paper-width-select");
 
     function showToast(msg) {
@@ -278,13 +404,52 @@
     function updateCashKpis() {
       document.getElementById("kpi-drawer-cash").textContent = `R${drawerCashZar.toFixed(2)}`;
       document.getElementById("cashup-summary-line").textContent =
-        `System-expected cash for ${session.displayName}: R${drawerCashZar.toFixed(2)}.`;
+        `System says there should be R${drawerCashZar.toFixed(2)} cash in the drawer for ${session.displayName}.`;
     }
 
     function statusBadgeClass(status) {
       if (status === "active") return "badge badge-active";
       if (status === "lapsed") return "badge badge-lapsed";
       return "badge badge-warn";
+    }
+
+    function closeDropdown() {
+      dropdownEl.classList.remove("open");
+      dropdownEl.innerHTML = "";
+    }
+
+    function renderDropdown(rawQuery) {
+      const q = rawQuery.trim();
+      if (!q) {
+        closeDropdown();
+        return;
+      }
+      const matches = searchMemberRecords(sampleMembers, q).slice(0, 5);
+      if (!matches.length) {
+        dropdownEl.innerHTML = `<li class="dropdown-item"><span class="dropdown-sub">No matching names or policies found.</span></li>`;
+        dropdownEl.classList.add("open");
+        return;
+      }
+
+      dropdownEl.innerHTML = matches.map((m, i) => `
+        <li class="dropdown-item" role="option" data-pick-idx="${i}">
+          <div>
+            <strong>${m.fullName}</strong>
+            <div class="dropdown-sub">${m.policyNumber} • ${m.packageName}</div>
+          </div>
+          <span class="${statusBadgeClass(m.status)}">${m.status}</span>
+        </li>
+      `).join("");
+      dropdownEl.classList.add("open");
+
+      dropdownEl.querySelectorAll("[data-pick-idx]").forEach((item) => {
+        item.addEventListener("click", () => {
+          const picked = matches[Number(item.dataset.pickIdx)];
+          lookupInput.value = picked.fullName;
+          closeDropdown();
+          renderResults([picked]);
+        });
+      });
     }
 
     function renderResults(list) {
@@ -343,7 +508,7 @@
           const amt = Number(resultsEl.querySelector(`[data-pay-amt="${idx}"]`).value || 0);
           const method = resultsEl.querySelector(`[data-pay-method="${idx}"]`).value;
           if (amt <= 0) {
-            showToast("Enter a valid payment amount greater than 0.");
+            showToast("Please enter an amount more than R0.");
             return;
           }
           if (method === "cash" && !cashupLocked) {
@@ -364,7 +529,7 @@
             paymentMethod: method.toUpperCase(),
             periodCovered: "2026-12"
           });
-          showToast(`Recorded R${amt.toFixed(2)} (${method}) under ${session.displayName} • Receipt ${rcpNo}.`);
+          showToast(`Saved R${amt.toFixed(2)} (${method}) for ${m.fullName} • Receipt ${rcpNo}.`);
         });
       });
     }
@@ -374,14 +539,35 @@
       renderResults(searchMemberRecords(sampleMembers, query));
     }
 
-    document.getElementById("search-btn").addEventListener("click", () => runLookup(lookupInput.value));
-    document.getElementById("clear-btn").addEventListener("click", () => runLookup(""));
+    lookupInput.addEventListener("input", () => {
+      renderDropdown(lookupInput.value);
+      renderResults(searchMemberRecords(sampleMembers, lookupInput.value));
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".search-box-wrap")) {
+        closeDropdown();
+      }
+    });
+
+    document.getElementById("search-btn").addEventListener("click", () => {
+      closeDropdown();
+      runLookup(lookupInput.value);
+    });
+    document.getElementById("clear-btn").addEventListener("click", () => {
+      closeDropdown();
+      runLookup("");
+    });
     lookupInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") runLookup(lookupInput.value);
+      if (e.key === "Enter") {
+        closeDropdown();
+        runLookup(lookupInput.value);
+      }
     });
 
     createBarcodeScanner({
       onScan: (code) => {
+        closeDropdown();
         runLookup(code);
         showToast(`Barcode scanned: ${code}`);
       }
@@ -391,21 +577,27 @@
       const counted = Number(document.getElementById("counted-cash-input").value);
       const reason = document.getElementById("variance-reason-input").value.trim();
       if (Number.isNaN(counted) || counted < 0) {
-        showToast("Enter the physically counted cash amount first.");
+        showToast("Please type how much cash you counted in the box first.");
         return;
       }
-      const variance = Number((counted - drawerCashZar).toFixed(2));
-      if (variance !== 0 && !reason) {
-        showToast(`Variance of R${variance.toFixed(2)} detected—enter a variance reason before submitting.`);
+      const diff = Number((counted - drawerCashZar).toFixed(2));
+      const diffLabel =
+        diff === 0
+          ? "Exact match (R0.00 difference)"
+          : diff > 0
+            ? `R${diff.toFixed(2)} extra cash (over)`
+            : `R${Math.abs(diff).toFixed(2)} missing cash (short)`;
+
+      if (diff !== 0 && !reason) {
+        showToast(`Cash does not match (${diffLabel}). Please write a short reason before saving.`);
         return;
       }
       cashupLocked = true;
       document.getElementById("kpi-cashup-status").textContent =
-        session.role === "admin" ? "APPROVED" : "SUBMITTED";
-      showToast(`Cash-up submitted by ${session.displayName}: Expected R${drawerCashZar.toFixed(2)}, Counted R${counted.toFixed(2)}, Variance R${variance.toFixed(2)}.`);
+        session.role === "admin" ? "APPROVED" : "SAVED";
+      showToast(`Cash count saved by ${session.displayName}: System R${drawerCashZar.toFixed(2)}, Counted R${counted.toFixed(2)} — ${diffLabel}.`);
     });
 
-    // Preview GSM-7 compliant reminder text in reminders queue
     const sampleSms = buildCompliantSms(
       "Grace Funeral: Pol GFS0001193 due soon. Contact branch to keep cover active.",
       { referenceId: "REM-01" }
