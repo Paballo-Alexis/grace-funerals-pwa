@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>About &amp; Terms — Grace Funeral Service</title>
-  <meta name="description" content="About Grace Funeral Service in Matatiele,regulatory details, branch hours, and full policy Terms & Conditions." />
+  <meta name="description" content="About Grace Funeral Service in Matatiele, branch hours, and full policy Terms & Conditions." />
   <meta name="theme-color" content="#1B3B82" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="stylesheet" href="./assets/css/tokens.css" />
@@ -23,13 +23,18 @@
     .floral-backdrop {
       position: fixed;
       inset: -24px;
-      z-index: -1;
+      z-index: 0;
       background:
-        radial-gradient(circle at 18% 12%, rgba(250, 248, 245, 0.82), rgba(250, 248, 245, 0.92)),
+        radial-gradient(circle at 22% 18%, rgba(250, 248, 245, 0.58), rgba(250, 248, 245, 0.78)),
         url("./assets/media/floral-backdrop.webp") left center / cover no-repeat;
-      filter: blur(18px);
-      opacity: 0.55;
+      filter: blur(12px);
+      opacity: 0.75;
       pointer-events: none;
+    }
+
+    header, main, footer {
+      position: relative;
+      z-index: 1;
     }
 
     .container { max-width: 1180px; margin: 0 auto; padding: 0 22px; }
@@ -320,12 +325,13 @@
 
     <div class="about-grid">
       <section class="mist-card about-box">
-        <h2>Our Parlour &amp; Regulatory Standing</h2>
-        <p class="muted">Grace Funeral Service (operated by Grace Group Trading (Pty) Ltd) provides both monthly funeral cover plans and full burial facilitation services from our administrative offices and mortuary facilities in Matatiele.</p>
+        <h2>Our Parlour &amp; Branch Information</h2>
+        <p class="muted">Grace Funeral Service provides both monthly funeral cover plans and full burial facilitation services from our administrative offices and mortuary facilities in Matatiele.</p>
         <ul class="info-list">
           <li><strong>Administrative Office:</strong> 98 High Street, Matatiele, 4730</li>
-          <li><strong>24/7 Family Assistance:</strong> Round-the-clock bereavement &amp; removal guidance on <strong>079 790 5124</strong> or <strong>083 247 0864</strong>.</li>
+          <li><strong>24/7 Family Assistance:</strong> Round-the-clock bereavement &amp; removal guidance on <strong>079 790 5124</strong>.</li>
           <li><strong>Branch Office Hours:</strong> Monday – Friday (08:00 – 17:00) · Saturday (08:00 – 14:00).</li>
+          <li><strong>Email Enquiries:</strong> nthakoana.sekese@gmail.com</li>
         </ul>
       </section>
 
@@ -352,7 +358,7 @@
 
         <article class="term-item">
           <h3>3. Archived Accounts &amp; Reinstatement</h3>
-          <p>Lapsed accounts archived for more than <strong>6 months</strong> are flagged for staff/admin review and may be permanently purged unless reinstated in accordance with underwriting rules.</p>
+          <p>Lapsed accounts archived for more than <strong>6 months</strong> are flagged for branch review and may be permanently closed unless reinstated.</p>
         </article>
 
         <article class="term-item">
@@ -362,7 +368,7 @@
 
         <article class="term-item">
           <h3>5. Client Portal &amp; Document Limits</h3>
-          <p>Policyholders sign in using their Member ID or registered cell number and PIN/passcode issued via SMS or verified by branch staff. Up to <strong>3 active documents</strong> may be stored per document category; deletion requests are reviewed by staff/admin under POPIA governance.</p>
+          <p>Policyholders sign in using their Member ID or registered cell number and PIN/passcode issued via SMS or verified by branch staff. Up to <strong>3 active documents</strong> may be stored per document category; deletion requests are reviewed by branch staff under POPIA governance.</p>
         </article>
 
         <article class="term-item">
@@ -377,12 +383,10 @@
     <div class="container footer-grid">
       <div>
         <strong style="color:var(--color-royal);">Grace Funeral Service</strong>
-        <div class="muted" style="font-size:0.84rem;">98 High Street, Matatiele, 4730 · </div>
+        <div class="muted" style="font-size:0.84rem;">98 High Street, Matatiele, 4730</div>
       </div>
       <div class="widget-row" aria-label="Quick contact widgets">
-        <a class="widget-chip" href="https://wa.me/27832470864" target="_blank" rel="noopener">WhatsApp (079 790 5124)</a>
         <a class="widget-chip" href="mailto:nthakoana.sekese@gmail.com">Email Us</a>
-        <a class="widget-chip" href="https://wa.me/27797905124?text=Hello%20Grace%20Funeral%20Service%2C%20please%20share%20your%20Facebook%20link." target="_blank" rel="noopener">Facebook via WhatsApp</a>
         <a class="widget-chip" href="#terms">Terms &amp; Conditions</a>
       </div>
     </div>
@@ -391,14 +395,10 @@
   <button type="button" class="wa-fab" id="wa-toggle" aria-expanded="false">WhatsApp Us</button>
   <div class="mist-card wa-popup" id="wa-popup" role="dialog" aria-label="WhatsApp Grace Funeral Service">
     <h3>Chat on WhatsApp</h3>
-    <p class="muted" style="font-size:0.84rem;">Choose a branch line below for cover enquiries, receipts, or urgent assistance:</p>
+    <p class="muted" style="font-size:0.84rem;">Message our official Matatiele branch WhatsApp line for cover enquiries, receipts, or urgent assistance:</p>
     <div class="wa-links">
       <a class="btn btn-primary" href="https://wa.me/27797905124?text=Hello%20Grace%20Funeral%20Service%2C%20I%20would%20like%20assistance." target="_blank" rel="noopener">
-        <span>083 247 0864</span>
-        <span class="arrow-badge">→</span>
-      </a>
-      <a class="btn btn-mist" href="https://wa.me/27832470864?text=Hello%20Grace%20Funeral%20Service%2C%20I%20would%20like%20assistance." target="_blank" rel="noopener">
-        <span>079 790 5124</span>
+        <span>WhatsApp 079 790 5124</span>
         <span class="arrow-badge">→</span>
       </a>
     </div>
