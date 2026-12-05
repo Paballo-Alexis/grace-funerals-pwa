@@ -1,1 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Media &amp; Upcoming Services — Grace Funeral Service</title>
+  <meta name="description" content="Upcoming funeral notices, memorial arrangements, and recent facilitation work by Grace Funeral Service in Matatiele." />
+  <meta name="theme-color" content="#1B3B82" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./assets/css/tokens.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-canvas);
+      color: var(--color-brown-ink);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      position: relative;
+      overflow-x: hidden;
+    }
 
+    .floral-backdrop {
+      position: fixed;
+      inset: -24px;
+      z-index: -1;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(250, 248, 245, 0.82), rgba(250, 248, 245, 0.92)),
+        url("./assets/media/floral-backdrop.webp") left center / cover no-repeat;
+      filter: blur(18px);
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 22px; }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      padding: 14px 0;
+      background: rgba(250, 248, 245, 0.78);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(229, 221, 211, 0.75);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--color-royal);
+    }
+    .brand img { height: 48px; width: auto; display: block; }
+    .brand-name {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--color-royal);
+    }
+    .brand-sub {
+      display: block;
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--color-brown-muted);
+    }
+
+    .nav-pill-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.76);
+      border: 1px solid rgba(229, 221, 211, 0.9);
+      box-shadow: 0 8px 24px rgba(44, 34, 30, 0.05);
+      flex-wrap: wrap;
+    }
+    .nav-pill-bar a {
+      padding: 7px 15px;
+      border-radius: var(--radius-pill);
+      text-decoration: none;
+      color: var(--color-brown-ink);
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+    .nav-pill-bar a:hover { color: var(--color-royal); background: rgba(27, 59, 130, 0.06); }
+    .nav-pill-bar a.active { background: var(--color-royal); color: #ffffff; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      border: 1px solid transparent;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--color-royal); color: #ffffff; }
+    .btn-mist {
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--color-brown-ink);
+      border-color: var(--border-warm);
+    }
+    .btn-gold {
+      background: var(--bg-gold-soft);
+      color: var(--color-brown-ink);
+      border-color: var(--color-gold);
+    }
+    .btn-sm { padding: 6px 12px; font-size: 0.8rem; }
+    .arrow-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      font-size: 0.85rem;
+    }
+
+    .mist-card {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.88) 0%, rgba(244, 240, 234, 0.78) 100%);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 26px;
+      box-shadow: 0 16px 40px rgba(44, 34, 30, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    .page-hero { padding: 40px 0 22px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+    .eyebrow {
+      font-size: 0.8rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--color-gold);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.1rem, 4vw, 3.2rem);
+      color: var(--color-royal);
+      font-weight: 600;
+      line-height: 1.12;
+      margin-bottom: 10px;
+    }
+    .muted { color: var(--color-brown-muted); font-size: 0.95rem; }
+
+    /* Staff upload drawer (shown when signed in as staff/admin) */
+    .staff-uploader {
+      padding: 24px;
+      margin-bottom: 24px;
+      display: none;
+    }
+    .staff-uploader.visible { display: block; }
+    .staff-uploader h2 {
+      font-family: var(--font-display);
+      font-size: 1.45rem;
+      color: var(--color-royal);
+      margin-bottom: 6px;
+    }
+    .upload-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: var(--radius-input);
+      border: 1px solid var(--border-warm);
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--color-brown-ink);
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .filter-chip {
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-warm);
+      background: rgba(255, 255, 255, 0.82);
+      color: var(--color-brown-ink);
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .filter-chip.active {
+      background: var(--color-royal);
+      color: #ffffff;
+      border-color: var(--color-royal);
+    }
+
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 20px;
+      margin-bottom: 36px;
+    }
+    .media-card {
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .media-card img {
+      width: 100%;
+      height: 210px;
+      object-fit: cover;
+      display: block;
+    }
+    .media-body { padding: 20px; display: flex; flex-direction: column; gap: 8px; }
+    .media-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--color-gold);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .media-body h3 {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      color: var(--color-royal);
+      font-weight: 600;
+    }
+    .expiry-pill {
+      display: inline-block;
+      font-size: 0.78rem;
+      color: var(--color-brown-muted);
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid var(--border-warm);
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      margin-top: 4px;
+    }
+
+    footer {
+      margin-top: 32px;
+      padding: 28px 0 44px;
+      border-top: 1px solid var(--border-warm);
+      background: rgba(250, 248, 245, 0.85);
+      backdrop-filter: blur(10px);
+    }
+    .footer-grid {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .widget-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .widget-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 15px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border-warm);
+      color: var(--color-royal);
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .wa-fab {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 40;
+      padding: 12px 18px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: #1f7a4c;
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 0.9rem;
+      box-shadow: 0 12px 28px rgba(31, 122, 76, 0.32);
+      cursor: pointer;
+    }
+    .wa-popup {
+      position: fixed;
+      right: 20px;
+      bottom: 74px;
+      z-index: 40;
+      width: min(330px, calc(100vw - 40px));
+      padding: 18px;
+      display: none;
+    }
+    .wa-popup.open { display: block; }
+    .wa-popup h3 { font-family: var(--font-display); font-size: 1.2rem; color: var(--color-royal); margin-bottom: 6px; }
+    .wa-links { display: grid; gap: 8px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="floral-backdrop" aria-hidden="true"></div>
+
+  <header>
+    <div class="container nav">
+      <a class="brand" href="./index.html">
+        <img src="./assets/media/brand-logo-primary.png" alt="Grace Funeral Service Logo" />
+        <div>
+          <span class="brand-name">Grace Funeral Service</span>
+          <span class="brand-sub">98 High Street · Matatiele</span>
+        </div>
+      </a>
+
+      <nav class="nav-pill-bar" aria-label="Primary navigation">
+        <a href="./index.html">Home</a>
+        <a href="./index.html#packages">Packages</a>
+        <a href="./media.html" class="active">Media</a>
+        <a href="./about.html">About</a>
+      </nav>
+
+      <a href="./login.html" class="btn btn-primary" id="header-auth-btn">
+        <span>Sign In</span>
+        <span class="arrow-badge">→</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-hero">
+      <div>
+        <div class="eyebrow">Services, Memorials &amp; Parlour Work</div>
+        <h1>Media &amp; Upcoming Notices</h1>
+        <p class="muted" style="max-width: 680px;">Updates on upcoming funeral services, memorials, and recent arrangements facilitated by Grace Funeral Service. Posts automatically expire and clear after 14 days.</p>
+      </div>
+      <div id="staff-mode-hint"></div>
+    </section>
+
+    <!-- Staff / Admin Media Upload Panel (automatically shown when logged in as staff/admin) -->
+    <section class="mist-card staff-uploader" id="staff-uploader">
+      <h2>Post Media or Upcoming Service Notice</h2>
+      <p class="muted" style="font-size:0.88rem;">Uploaded items remain visible for <strong>14 days</strong> and are automatically removed afterward without archive storage.</p>
+      <form id="media-upload-form">
+        <div class="upload-grid">
+          <input id="m-title" type="text" required placeholder="Title (e.g. Memorial Service — Matatiele)" />
+          <select id="m-category">
+            <option value="upcoming">Upcoming Funeral / Memorial</option>
+            <option value="facilitation">Recent Service Facilitation</option>
+          </select>
+          <input id="m-date" type="date" required />
+          <input id="m-photo" type="file" accept="image/*" />
+        </div>
+        <div style="margin-top: 12px; display: grid; gap: 10px;">
+          <textarea id="m-caption" rows="2" required placeholder="Service venue, time, or facilitation details..."></textarea>
+          <div>
+            <button type="submit" class="btn btn-primary">Publish Notice (14-Day Window)</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <div class="filter-bar" role="tablist" aria-label="Filter media">
+      <button type="button" class="filter-chip active" data-filter="all">All Active Posts</button>
+      <button type="button" class="filter-chip" data-filter="upcoming">Upcoming Services</button>
+      <button type="button" class="filter-chip" data-filter="facilitation">Our Facilitation Work</button>
+    </div>
+
+    <section class="media-grid" id="media-grid"></section>
+  </main>
+
+  <footer>
+    <div class="container footer-grid">
+      <div>
+        <strong style="color:var(--color-royal);">Grace Funeral Service</strong>
+        <div class="muted" style="font-size:0.84rem;">98 High Street, Matatiele, 4730 · Underwritten by SAFRICAN (FSP 13413)</div>
+      </div>
+      <div class="widget-row" aria-label="Quick contact widgets">
+        <a class="widget-chip" href="https://wa.me/27832470864" target="_blank" rel="noopener">WhatsApp (083 247 0864)</a>
+        <a class="widget-chip" href="mailto:nthakoana.sekese@gmail.com">Email Us</a>
+        <a class="widget-chip" href="https://wa.me/27797905124?text=Hello%20Grace%20Funeral%20Service%2C%20please%20share%20your%20Facebook%20link." target="_blank" rel="noopener">Facebook via WhatsApp</a>
+        <a class="widget-chip" href="./about.html#terms">Terms &amp; Conditions</a>
+      </div>
+    </div>
+  </footer>
+
+  <button type="button" class="wa-fab" id="wa-toggle" aria-expanded="false">WhatsApp Us</button>
+  <div class="mist-card wa-popup" id="wa-popup" role="dialog" aria-label="WhatsApp Grace Funeral Service">
+    <h3>Chat on WhatsApp</h3>
+    <p class="muted" style="font-size:0.84rem;">Choose a branch line below for cover enquiries, receipts, or urgent assistance:</p>
+    <div class="wa-links">
+      <a class="btn btn-primary" href="https://wa.me/27832470864?text=Hello%20Grace%20Funeral%20Service%2C%20I%20would%20like%20assistance." target="_blank" rel="noopener">
+        <span>083 247 0864</span>
+        <span class="arrow-badge">→</span>
+      </a>
+      <a class="btn btn-mist" href="https://wa.me/27797905124?text=Hello%20Grace%20Funeral%20Service%2C%20I%20would%20like%20assistance." target="_blank" rel="noopener">
+        <span>079 790 5124</span>
+        <span class="arrow-badge">→</span>
+      </a>
+    </div>
+  </div>
+
+  <script type="module">
+    import { getSession } from "./assets/js/auth-guard.js";
+
+    const FOURTEEN_DAYS_MS = 14 * 24 * 60 * 60 * 1000;
+    const STORAGE_KEY = "grace_funerals_media_posts_v1";
+
+    const session = getSession();
+    const isStaffOrAdmin = Boolean(session && (session.role === "staff" || session.role === "admin"));
+
+    if (isStaffOrAdmin) {
+      document.getElementById("staff-uploader").classList.add("visible");
+      document.getElementById("header-auth-btn").innerHTML = `<span>Staff Desk</span><span class="arrow-badge">→</span>`;
+      document.getElementById("header-auth-btn").href = "./staff/dashboard.html";
+      document.getElementById("staff-mode-hint").innerHTML =
+        `<span class="expiry-pill">Signed in as ${session.displayName} (${session.role})</span>`;
+    }
+
+    function defaultPosts() {
+      const now = Date.now();
+      return [
+        {
+          id: "seed-media-1",
+          category: "facilitation",
+          title: "Full Burial Setup — Frame Tent, Fleet & Dignified Cortege",
+          eventDate: new Date(now - 2 * 86400000).toISOString().slice(0, 10),
+          caption: "Full burial facilitation including coffin, fresh floral spray, hearse, family vehicles, and tent setup arranged by our Matatiele team.",
+          imageUrl: "./assets/media/about-parlour-exterior.webp",
+          createdAt: now - 2 * 86400000,
+          expiresAt: now + 12 * 86400000
+        },
+        {
+          id: "seed-media-2",
+          category: "upcoming",
+          title: "Weekend Bereavement & Family Support Notice",
+          eventDate: new Date(now + 2 * 86400000).toISOString().slice(0, 10),
+          caption: "Our Matatiele administrative office at 98 High Street is open Saturdays until 14:00, with 24/7 family and mortuary assistance available.",
+          imageUrl: "./assets/media/pkg-family-sanctuary-card.webp",
+          createdAt: now - 86400000,
+          expiresAt: now + 13 * 86400000
+        }
+      ];
+    }
+
+    function loadActivePosts() {
+      const now = Date.now();
+      let stored = [];
+      try {
+        stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      } catch {
+        stored = [];
+      }
+      const combined = stored.length ? stored : defaultPosts();
+      // Purge expired (> 14 days) items automatically without archiving
+      const activeOnly = combined.filter((item) => Number(item.expiresAt) > now);
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(activeOnly));
+      } catch {
+        // Ignore storage quota warnings
+      }
+      return activeOnly;
+    }
+
+    let posts = loadActivePosts();
+    let activeFilter = "all";
+    const gridEl = document.getElementById("media-grid");
+
+    function daysLeft(expiresAt) {
+      const diff = Math.max(0, Math.ceil((Number(expiresAt) - Date.now()) / 86400000));
+      return `${diff} day${diff === 1 ? "" : "s"} left`;
+    }
+
+    function renderMedia() {
+      const filtered = posts.filter((p) => activeFilter === "all" || p.category === activeFilter);
+      if (!filtered.length) {
+        gridEl.innerHTML = `<div class="mist-card" style="padding:24px;"><p class="muted">No active media notices in this category right now.</p></div>`;
+        return;
+      }
+
+      gridEl.innerHTML = filtered.map((p) => `
+        <article class="mist-card media-card">
+          <img src="${p.imageUrl}" alt="${p.title}" />
+          <div class="media-body">
+            <div class="media-meta">
+              <span>${p.category === "upcoming" ? "Upcoming Service" : "Facilitation Work"}</span>
+              <span>${p.eventDate}</span>
+            </div>
+            <h3>${p.title}</h3>
+            <p class="muted" style="font-size:0.9rem;">${p.caption}</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-top:4px;">
+              <span class="expiry-pill">Auto-removes in ${daysLeft(p.expiresAt)}</span>
+              ${
+                isStaffOrAdmin
+                  ? `<button type="button" class="btn btn-gold btn-sm" data-del-post="${p.id}">Remove Now</button>`
+                  : ""
+              }
+            </div>
+          </div>
+        </article>
+      `).join("");
+
+      gridEl.querySelectorAll("[data-del-post]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          posts = posts.filter((item) => item.id !== btn.dataset.delPost);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
+          renderMedia();
+        });
+      });
+    }
+
+    document.querySelectorAll(".filter-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll(".filter-chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        activeFilter = chip.dataset.filter;
+        renderMedia();
+      });
+    });
+
+    document.getElementById("media-upload-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!isStaffOrAdmin) return;
+
+      const title = document.getElementById("m-title").value.trim();
+      const category = document.getElementById("m-category").value;
+      const eventDate = document.getElementById("m-date").value;
+      const caption = document.getElementById("m-caption").value.trim();
+      const file = document.getElementById("m-photo").files?.[0];
+
+      const savePost = (imageUrl) => {
+        const now = Date.now();
+        posts.unshift({
+          id: `media-${now}`,
+          category,
+          title,
+          eventDate,
+          caption,
+          imageUrl,
+          createdAt: now,
+          expiresAt: now + FOURTEEN_DAYS_MS
+        });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
+        e.target.reset();
+        renderMedia();
+      };
+
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = () => savePost(String(reader.result));
+        reader.readAsDataURL(file);
+      } else {
+        savePost("./assets/media/about-parlour-exterior.webp");
+      }
+    });
+
+    const waToggle = document.getElementById("wa-toggle");
+    const waPopup = document.getElementById("wa-popup");
+    waToggle.addEventListener("click", () => {
+      const open = waPopup.classList.toggle("open");
+      waToggle.setAttribute("aria-expanded", String(open));
+    });
+
+    renderMedia();
+  </script>
+</body>
+</html>
