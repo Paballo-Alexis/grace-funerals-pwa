@@ -5,334 +5,336 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sign In — Grace Funeral Service</title>
   <meta name="theme-color" content="#1B3B82" />
-  <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="stylesheet" href="./assets/css/tokens.css" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       min-height: 100vh;
-      background: var(--bg-canvas);
+      background: #141b24;
       color: var(--color-brown-ink);
       font-family: var(--font-sans);
-      display: grid;
-      grid-template-columns: 1fr 1.05fr;
-    }
-    .visual-pane {
-      position: relative;
-      background: var(--bg-subtle) url("./assets/media/login-chapel-backdrop.webp") center/cover no-repeat;
       display: flex;
       flex-direction: column;
-      justify-content: flex-end;
-      padding: 36px;
-      border-right: 1px solid var(--border-warm);
-    }
-    .visual-pane::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, rgba(250, 248, 245, 0.12) 0%, rgba(19, 41, 92, 0.72) 100%);
-    }
-    .visual-caption {
+      justify-content: space-between;
       position: relative;
-      z-index: 1;
-      color: #ffffff;
-      max-width: 440px;
-    }
-    .visual-caption h2 {
-      font-family: var(--font-display);
-      font-size: 1.9rem;
-      line-height: 1.2;
-      margin-bottom: 10px;
-      font-weight: 600;
-    }
-    .visual-caption p {
-      font-size: 0.96rem;
-      opacity: 0.94;
+      overflow-x: hidden;
     }
 
-    .auth-pane {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 32px 20px;
+    /* Centerpiece backdrop image with soft atmospheric vignette */
+    .chapel-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(20, 27, 36, 0.25) 0%, rgba(20, 27, 36, 0.72) 100%),
+        url("./assets/media/login-chapel-backdrop.webp") center 30% / cover no-repeat;
     }
-    .auth-card {
-      width: 100%;
-      max-width: 440px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-warm);
-      border-radius: var(--radius-card);
-      padding: 28px;
-      box-shadow: var(--shadow-soft);
-    }
-    .top-bar {
+
+    header {
+      position: relative;
+      z-index: 2;
+      padding: 16px 22px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 20px;
+      flex-wrap: wrap;
     }
-    .logo-wrap img {
-      height: 44px;
-      width: auto;
-      display: block;
-    }
-    .back-link {
-      font-size: 0.88rem;
-      color: var(--color-royal);
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
       text-decoration: none;
-      font-weight: 600;
+      color: #ffffff;
+      background: rgba(250, 248, 245, 0.9);
+      backdrop-filter: blur(10px);
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255, 255, 255, 0.65);
     }
-    .eyebrow {
-      font-size: 0.78rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--color-gold);
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-    h1 {
+    .brand-link img { height: 32px; width: auto; display: block; }
+    .brand-link span {
       font-family: var(--font-display);
-      font-size: 1.7rem;
-      color: var(--color-royal);
-      margin-bottom: 6px;
       font-weight: 600;
+      color: var(--color-royal);
+      font-size: 1rem;
     }
-    .subtitle {
-      font-size: 0.92rem;
-      color: var(--color-brown-muted);
-      margin-bottom: 18px;
+    .back-pill {
+      text-decoration: none;
+      color: #ffffff;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.28);
     }
 
-    .mode-switch {
+    main {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: center;
+      padding: 20px 20px 36px;
+    }
+
+    .login-shell {
+      width: 100%;
+      max-width: 440px;
+      background: linear-gradient(155deg, rgba(250, 248, 245, 0.94) 0%, rgba(244, 240, 234, 0.88) 100%);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: 26px;
+      padding: 28px 26px 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    }
+
+    .login-top { text-align: center; margin-bottom: 18px; }
+    .login-top img { height: 48px; width: auto; margin: 0 auto 8px; display: block; }
+    .login-top h1 {
+      font-family: var(--font-display);
+      font-size: 1.65rem;
+      color: var(--color-royal);
+      font-weight: 600;
+    }
+    .muted { color: var(--color-brown-muted); font-size: 0.88rem; }
+
+    .role-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 6px;
-      padding: 4px;
+      background: rgba(27, 59, 130, 0.08);
+      padding: 5px;
       border-radius: var(--radius-pill);
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-warm);
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
-    .mode-btn {
-      padding: 9px 14px;
-      border-radius: var(--radius-pill);
+    .role-tab {
       border: none;
       background: transparent;
-      color: var(--color-brown-ink);
+      padding: 9px 12px;
+      border-radius: var(--radius-pill);
       font-weight: 600;
       font-size: 0.9rem;
+      color: var(--color-brown-ink);
       cursor: pointer;
     }
-    .mode-btn.active {
+    .role-tab.active {
       background: var(--color-royal);
       color: #ffffff;
+      box-shadow: 0 6px 16px rgba(27, 59, 130, 0.22);
     }
 
     .field { margin-bottom: 14px; }
-    label {
-      display: block;
-      font-size: 0.88rem;
-      font-weight: 600;
-      margin-bottom: 6px;
-    }
-    input, select {
+    label { display: block; font-size: 0.86rem; font-weight: 600; margin-bottom: 6px; color: var(--color-brown-ink); }
+    input {
       width: 100%;
-      padding: 11px 13px;
+      padding: 11px 14px;
       border-radius: var(--radius-input);
       border: 1px solid var(--border-warm);
-      background: var(--bg-canvas);
+      background: rgba(255, 255, 255, 0.92);
       color: var(--color-brown-ink);
       font-family: inherit;
-      font-size: 0.95rem;
+      font-size: 0.93rem;
     }
-    .btn-submit {
+
+    .submit-btn {
       width: 100%;
-      margin-top: 6px;
-      padding: 12px 20px;
+      padding: 12px 18px;
       border-radius: var(--radius-pill);
       border: none;
       background: var(--color-royal);
       color: #ffffff;
       font-weight: 600;
-      font-size: 0.96rem;
+      font-size: 0.95rem;
       cursor: pointer;
+      margin-top: 4px;
     }
-    .btn-submit:hover { background: var(--color-royal-dark); }
+    .submit-btn:hover { background: var(--color-royal-dark); }
 
-    .notice {
-      margin-top: 14px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      background: var(--bg-gold-soft);
-      border: 1px solid var(--color-gold);
-      font-size: 0.86rem;
-      color: var(--color-brown-ink);
-    }
-    .error-msg {
+    .helper-note {
       margin-top: 12px;
-      padding: 10px 14px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(247, 241, 227, 0.85);
+      border: 1px solid rgba(184, 146, 74, 0.45);
+      font-size: 0.8rem;
+      color: var(--color-brown-muted);
+    }
+
+    .error-msg {
+      margin-top: 10px;
+      padding: 9px 12px;
       border-radius: 12px;
-      background: #fef2f2;
-      border: 1px solid #fecaca;
+      background: #fee2e2;
       color: #991b1b;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       display: none;
     }
     .error-msg.show { display: block; }
 
-    @media (max-width: 860px) {
-      body { grid-template-columns: 1fr; }
-      .visual-pane { min-height: 210px; border-right: none; border-bottom: 1px solid var(--border-warm); }
+    .terms-footer {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-warm);
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--color-brown-muted);
+    }
+    .terms-footer a {
+      color: var(--color-royal);
+      font-weight: 600;
+      text-decoration: underline;
+    }
+
+    footer.page-foot {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 12px 20px 18px;
+      color: rgba(255, 255, 255, 0.82);
+      font-size: 0.8rem;
     }
   </style>
 </head>
 <body>
-  <aside class="visual-pane" aria-hidden="true">
-    <div class="visual-caption">
-      <div class="eyebrow" style="color: #f3d27a;">Grace Group Trading</div>
-      <h2>Dignified care, clear records, and peace of mind.</h2>
-      <p>Access policy details, waiting-period status, digital receipts, or branch operations in one calm workspace.</p>
-    </div>
-  </aside>
+  <div class="chapel-stage" aria-hidden="true"></div>
 
-  <main class="auth-pane">
-    <div class="auth-card">
-      <div class="top-bar">
-        <a class="logo-wrap" href="./index.html" aria-label="Back to home">
-          <img src="./assets/media/brand-logo-primary.png" alt="Grace Funeral Service Logo" />
-        </a>
-        <a class="back-link" href="./index.html">← Home</a>
+  <header>
+    <a class="brand-link" href="./index.html">
+      <img src="./assets/media/brand-logo-primary.png" alt="Grace Funeral Service" />
+      <span>Grace Funeral Service</span>
+    </a>
+    <a class="back-pill" href="./index.html">← Back to Home</a>
+  </header>
+
+  <main>
+    <div class="login-shell">
+      <div class="login-top">
+        <img src="./assets/media/brand-logo-primary.png" alt="Grace Funeral Service Logo" />
+        <h1>Grace Funeral Service</h1>
+        <p class="muted" id="login-subtitle">Client Portal Sign In</p>
       </div>
 
-      <div class="eyebrow" id="portal-eyebrow">Policyholder Portal</div>
-      <h1 id="portal-heading">Client Sign In</h1>
-      <p class="subtitle" id="portal-subtitle">View your policy status, dependants, barcode card, receipts, and appointments.</p>
-
-      <div class="mode-switch" role="tablist" aria-label="Sign-in role">
-        <button type="button" class="mode-btn active" id="tab-client" role="tab" aria-selected="true">Client</button>
-        <button type="button" class="mode-btn" id="tab-staff" role="tab" aria-selected="false">Staff / Admin</button>
+      <div class="role-tabs" role="tablist" aria-label="Account type">
+        <button type="button" class="role-tab active" id="tab-client" role="tab" aria-selected="true">Client</button>
+        <button type="button" class="role-tab" id="tab-staff" role="tab" aria-selected="false">Staff / Admin</button>
       </div>
 
-      <form id="login-form">
-        <!-- Client login fields -->
-        <div id="client-fields">
-          <div class="field">
-            <label for="client-identifier">Policy Number, Member ID (Mku), or Phone</label>
-            <input id="client-identifier" name="identifier" type="text" placeholder="e.g. GFS0001193 or +27739492199" />
-          </div>
-          <div class="field">
-            <label for="client-passcode">PIN / Access Passcode</label>
-            <input id="client-passcode" name="passcode" type="password" placeholder="Enter your passcode" />
-          </div>
+      <!-- Client Sign In -->
+      <form id="client-login-form">
+        <div class="field">
+          <label for="client-id-or-phone">Member ID or Cell Number</label>
+          <input id="client-id-or-phone" type="text" required placeholder="e.g. OSFS241449 or 083 247 0864" />
         </div>
-
-        <!-- Staff / Admin login fields -->
-        <div id="staff-fields" style="display: none;">
-          <div class="field">
-            <label for="staff-email">Staff Email or Username</label>
-            <input id="staff-email" name="email" type="email" placeholder="staff@gracegrouptrading.co.za" />
-          </div>
-          <div class="field">
-            <label for="staff-password">Password</label>
-            <input id="staff-password" name="password" type="password" placeholder="Enter password" />
-          </div>
-          <div class="field">
-            <label for="staff-role-preview">Demo / Preview Role (Before Live Auth API)</label>
-            <select id="staff-role-preview" name="role">
-              <option value="staff">Staff / Branch User</option>
-              <option value="admin">Admin / Parlour Owner</option>
-            </select>
-          </div>
+        <div class="field">
+          <label for="client-pin">PIN / Passcode</label>
+          <input id="client-pin" type="password" inputmode="numeric" required placeholder="Enter your SMS / branch PIN" />
         </div>
-
-        <button type="submit" class="btn-submit" id="submit-btn">Continue to Client Portal</button>
-        <div id="login-error" class="error-msg" role="alert"></div>
+        <button type="submit" class="submit-btn">Sign In to Client Portal</button>
+        <div class="helper-note">
+          New members receive a PIN by SMS on enrolment; existing members or those unsure of their PIN can contact our Matatiele staff/admin for assistance.
+        </div>
       </form>
 
-      <div class="notice">
-        <strong>POPIA &amp; Security Note:</strong> Role permissions and POPIA audit logging are enforced on the session/API layer—client accounts only access their own policy records, while staff and admin access is scoped by role.
+      <!-- Staff / Admin Sign In -->
+      <form id="staff-login-form" style="display:none;">
+        <div class="field">
+          <label for="staff-email">Staff / Admin Email or Username</label>
+          <input id="staff-email" type="text" required placeholder="staff@gracefuneral.co.za" />
+        </div>
+        <div class="field">
+          <label for="staff-password">Password / Passcode</label>
+          <input id="staff-password" type="password" required placeholder="Enter staff or admin password" />
+        </div>
+        <button type="submit" class="submit-btn">Sign In to Staff Desk</button>
+        <div class="helper-note">
+          Staff and admin accounts are created by an administrator and link your session to your branch and cash drawer.
+        </div>
+      </form>
+
+      <div id="login-error" class="error-msg" role="alert"></div>
+
+      <div class="terms-footer">
+        By signing in, you acknowledge our <a href="./about.html#terms">Terms &amp; Conditions</a> and POPIA privacy notice.
       </div>
     </div>
   </main>
 
+  <footer class="page-foot">
+    Grace Funeral Service · 98 High Street, Matatiele · SAFRICAN Underwritten (FSP 13413)
+  </footer>
+
   <script type="module">
-    import { createSession, getRoleHomePath } from "./assets/js/auth-guard.js";
+    import { setSession } from "./assets/js/auth-guard.js";
 
     const tabClient = document.getElementById("tab-client");
     const tabStaff = document.getElementById("tab-staff");
-    const clientFields = document.getElementById("client-fields");
-    const staffFields = document.getElementById("staff-fields");
-    const eyebrow = document.getElementById("portal-eyebrow");
-    const heading = document.getElementById("portal-heading");
-    const subtitle = document.getElementById("portal-subtitle");
-    const submitBtn = document.getElementById("submit-btn");
-    const form = document.getElementById("login-form");
-    const errorBox = document.getElementById("login-error");
+    const clientForm = document.getElementById("client-login-form");
+    const staffForm = document.getElementById("staff-login-form");
+    const subtitle = document.getElementById("login-subtitle");
+    const errBox = document.getElementById("login-error");
 
-    let mode = "client";
-
-    function setMode(nextMode) {
-      mode = nextMode;
-      errorBox.classList.remove("show");
-      errorBox.textContent = "";
-
-      const isClient = mode === "client";
-      tabClient.classList.toggle("active", isClient);
-      tabClient.setAttribute("aria-selected", String(isClient));
-      tabStaff.classList.toggle("active", !isClient);
-      tabStaff.setAttribute("aria-selected", String(!isClient));
-
-      clientFields.style.display = isClient ? "block" : "none";
-      staffFields.style.display = isClient ? "none" : "block";
-
-      eyebrow.textContent = isClient ? "Policyholder Portal" : "Operations & Admin Workspace";
-      heading.textContent = isClient ? "Client Sign In" : "Staff & Admin Sign In";
-      subtitle.textContent = isClient
-        ? "View your policy status, dependants, barcode card, receipts, and appointments."
-        : "Scan barcodes, manage registry/ledger/cash-ups/claims, and review POPIA & SMS logs.";
-      submitBtn.textContent = isClient ? "Continue to Client Portal" : "Continue to Staff Portal";
+    function showError(msg) {
+      errBox.textContent = msg;
+      errBox.classList.add("show");
     }
 
-    tabClient.addEventListener("click", () => setMode("client"));
-    tabStaff.addEventListener("click", () => setMode("staff"));
+    tabClient.addEventListener("click", () => {
+      errBox.classList.remove("show");
+      tabClient.classList.add("active");
+      tabStaff.classList.remove("active");
+      tabClient.setAttribute("aria-selected", "true");
+      tabStaff.setAttribute("aria-selected", "false");
+      clientForm.style.display = "block";
+      staffForm.style.display = "none";
+      subtitle.textContent = "Client Portal Sign In";
+    });
 
-    form.addEventListener("submit", (e) => {
+    tabStaff.addEventListener("click", () => {
+      errBox.classList.remove("show");
+      tabStaff.classList.add("active");
+      tabClient.classList.remove("active");
+      tabStaff.setAttribute("aria-selected", "true");
+      tabClient.setAttribute("aria-selected", "false");
+      staffForm.style.display = "block";
+      clientForm.style.display = "none";
+      subtitle.textContent = "Staff & Admin Sign In";
+    });
+
+    clientForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      errorBox.classList.remove("show");
-
-      if (mode === "client") {
-        const identifier = document.getElementById("client-identifier").value.trim();
-        const passcode = document.getElementById("client-passcode").value.trim();
-        if (!identifier || !passcode) {
-          errorBox.textContent = "Please enter your policy/member identifier and passcode.";
-          errorBox.classList.add("show");
-          return;
-        }
-        const session = createSession({
-          role: "client",
-          displayName: identifier,
-          identifier,
-          branchCode: "MATATIELE"
-        });
-        window.location.href = getRoleHomePath(session.role);
-      } else {
-        const email = document.getElementById("staff-email").value.trim();
-        const password = document.getElementById("staff-password").value.trim();
-        const selectedRole = document.getElementById("staff-role-preview").value;
-        if (!email || !password) {
-          errorBox.textContent = "Please enter your staff email and password.";
-          errorBox.classList.add("show");
-          return;
-        }
-        const session = createSession({
-          role: selectedRole,
-          displayName: email.split("@")[0],
-          email,
-          branchCode: "MATATIELE"
-        });
-        window.location.href = getRoleHomePath(session.role);
+      const idOrPhone = document.getElementById("client-id-or-phone").value.trim();
+      const pin = document.getElementById("client-pin").value.trim();
+      if (!idOrPhone || !pin) {
+        showError("Enter your Member ID or cell number and your PIN/passcode.");
+        return;
       }
+      setSession({
+        role: "client",
+        displayName: idOrPhone,
+        identifier: idOrPhone,
+        branchCode: "MATATIELE"
+      });
+      window.location.href = "./client/dashboard.html";
+    });
+
+    staffForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = document.getElementById("staff-email").value.trim();
+      const pw = document.getElementById("staff-password").value.trim();
+      if (!email || !pw) {
+        showError("Enter your staff or admin credentials.");
+        return;
+      }
+      const role = email.toLowerCase().includes("admin") ? "admin" : "staff";
+      setSession({
+        role,
+        displayName: email,
+        identifier: email,
+        branchCode: "MATATIELE"
+      });
+      window.location.href = "./staff/dashboard.html";
     });
   </script>
 </body>
