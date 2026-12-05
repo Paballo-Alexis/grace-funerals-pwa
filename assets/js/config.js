@@ -12,9 +12,9 @@ export const APP_CONFIG = Object.freeze({
     name: "Matatiele Branch",
     addressLine1: "98 High Street",
     addressLine2: "Matatiele, 4730",
-    phones: ["083 247 0864", "079 790 5124"],
-    whatsappPrimary: "27832470864",
-    whatsappSecondary: "27797905124",
+    phones: ["079 790 5124","083 247 0864"],
+    whatsappPrimary: "27797905124",
+    whatsappSecondary: "27832470864",
     email: "nthakoana.sekese@gmail.com",
     hours: {
       emergency: "24/7 Family Assistance",
