@@ -137,6 +137,16 @@
     .badge-warn { background: var(--bg-gold-soft); color: var(--color-brown-ink); border: 1px solid var(--color-gold); }
     .badge-lapsed { background: #fee2e2; color: #991b1b; }
 
+    .joining-notice {
+      margin-top: 8px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: var(--bg-gold-soft);
+      border: 1px solid var(--color-gold);
+      font-size: 0.83rem;
+      color: var(--color-brown-ink);
+    }
+
     .dep-box {
       margin-top: 12px;
       padding: 12px;
@@ -215,7 +225,7 @@
     }
 
     .quick-pay {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
       gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border-warm);
     }
     .queue-list { list-style: none; margin-top: 10px; display: grid; gap: 10px; }
@@ -274,7 +284,7 @@
     <div class="page-head">
       <div>
         <h1>Branch Operations &amp; Scan Desk</h1>
-        <p class="muted">Create member accounts, link family dependants, record payments, track claims, and build QR programs.</p>
+        <p class="muted">Create member accounts (with joining fee + monthly premium), link dependants, record payments, and track claims.</p>
       </div>
       <div style="display: flex; gap: 8px; flex-wrap: wrap;">
         <select id="paper-width-select" aria-label="Thermal paper width">
@@ -308,7 +318,7 @@
         <!-- New Member Account Creation -->
         <section class="card">
           <h2>Create New Member Account</h2>
-          <p class="muted">Add a new main member with automatic 6-month waiting period date and scannable account barcode.</p>
+          <p class="muted">Add a new main member with once-off joining fee, monthly premium, 6-month waiting date, and account barcode.</p>
           <form id="new-member-form">
             <div class="form-2col">
               <div>
@@ -324,12 +334,12 @@
                 <input id="nm-phone" type="tel" required placeholder="e.g. 079 790 5124" />
               </div>
               <div>
-                <label class="field-label" for="nm-package">Cover Plan &amp; Monthly Amount</label>
+                <label class="field-label" for="nm-package">Cover Plan, Monthly &amp; Joining Fee</label>
                 <select id="nm-package">
-                  <option value="Plan A Individual (<65)|170">Plan A Individual (&lt;65) — R170/mo</option>
-                  <option value="Plan A M&S (<65)|200">Plan A M&amp;S (&lt;65) — R200/mo</option>
-                  <option value="Plan B Family|130">Plan B Family — R130/mo</option>
-                  <option value="Plan C All Ages|100">Plan C All Ages — R100/mo</option>
+                  <option value="Plan A Individual (<65)|170|100">Plan A Individual (&lt;65) — R170/mo + R100 joining</option>
+                  <option value="Plan A M&S (<65)|200|100">Plan A M&amp;S (&lt;65) — R200/mo + R100 joining</option>
+                  <option value="Plan B Family|130|100">Plan B Family — R130/mo + R100 joining</option>
+                  <option value="Plan C All Ages|100|80">Plan C All Ages — R100/mo + R80 joining</option>
                 </select>
               </div>
             </div>
@@ -528,6 +538,8 @@
         phone: "+27739492199",
         packageName: "Plan A M&S Less than 65yrs",
         monthlyPremiumZar: 200,
+        joiningFeeZar: 100,
+        joiningFeePaid: true,
         status: "in_arrears",
         waitingPeriodEnd: "2027-05-23",
         dependants: [
@@ -550,6 +562,8 @@
         phone: "+27820000001",
         packageName: "Family Sanctuary",
         monthlyPremiumZar: 265,
+        joiningFeeZar: 100,
+        joiningFeePaid: true,
         status: "active",
         waitingPeriodEnd: "2025-11-01",
         dependants: [
@@ -579,6 +593,8 @@
         phone: "+27820000002",
         packageName: "Plan A Individual",
         monthlyPremiumZar: 170,
+        joiningFeeZar: 100,
+        joiningFeePaid: false,
         status: "active",
         waitingPeriodEnd: "2026-06-01",
         dependants: []
@@ -589,7 +605,12 @@
       try {
         const saved = JSON.parse(localStorage.getItem(MEMBERS_STORAGE_KEY) || "[]");
         const base = saved.length ? saved : [...initialMembers];
-        return base.map((m) => ({ ...m, dependants: Array.isArray(m.dependants) ? m.dependants : [] }));
+        return base.map((m) => ({
+          ...m,
+          joiningFeeZar: Number(m.joiningFeeZar ?? 100),
+          joiningFeePaid: m.joiningFeePaid !== undefined ? Boolean(m.joiningFeePaid) : true,
+          dependants: Array.isArray(m.dependants) ? m.dependants : []
+        }));
       } catch {
         return [...initialMembers];
       }
@@ -710,6 +731,17 @@
       }
 
       resultsEl.innerHTML = list.map((m, idx) => {
+        const needsJoiningFee = !m.joiningFeePaid && Number(m.joiningFeeZar) > 0;
+        const defaultPayAmount = needsJoiningFee
+          ? Number(m.joiningFeeZar) + Number(m.monthlyPremiumZar)
+          : Number(m.monthlyPremiumZar);
+
+        const joiningBannerHtml = needsJoiningFee
+          ? `<div class="joining-notice">
+               <strong>First Payment Due:</strong> R${Number(m.joiningFeeZar).toFixed(2)} Joining Fee + R${Number(m.monthlyPremiumZar).toFixed(2)} Monthly Premium = <strong>R${defaultPayAmount.toFixed(2)} Total</strong>
+             </div>`
+          : `<div class="muted" style="font-size:0.82rem; margin-top:4px;">Joining fee paid • Monthly premium: R${Number(m.monthlyPremiumZar).toFixed(2)}/mo</div>`;
+
         const depsHtml = m.dependants.length
           ? m.dependants.map((d) => `
               <li class="dep-row">
@@ -731,6 +763,8 @@
               </div>
               <span class="${statusBadgeClass(m.status)}">${m.status}</span>
             </div>
+
+            ${joiningBannerHtml}
 
             <div class="barcode-preview" aria-label="Account barcode for ${m.barcodeValue}">
               <svg data-barcode="${m.barcodeValue}"></svg>
@@ -757,7 +791,15 @@
 
             <!-- Quick Payment -->
             <div class="quick-pay">
-              <input type="number" step="0.01" min="1" value="${m.monthlyPremiumZar}" data-pay-amt="${idx}" aria-label="Payment amount" />
+              <select data-pay-type="${idx}" aria-label="What is being paid">
+                ${needsJoiningFee
+                  ? `<option value="joining_and_premium">Joining Fee + 1st Month (R${defaultPayAmount.toFixed(2)})</option>
+                     <option value="joining_only">Joining Fee Only (R${Number(m.joiningFeeZar).toFixed(2)})</option>
+                     <option value="monthly_premium">Monthly Premium Only (R${Number(m.monthlyPremiumZar).toFixed(2)})</option>`
+                  : `<option value="monthly_premium">Monthly Premium (R${Number(m.monthlyPremiumZar).toFixed(2)})</option>`
+                }
+              </select>
+              <input type="number" step="0.01" min="1" value="${defaultPayAmount}" data-pay-amt="${idx}" aria-label="Payment amount" />
               <select data-pay-method="${idx}" aria-label="Payment method">
                 <option value="cash">Cash (Drawer)</option>
                 <option value="eft">EFT</option>
@@ -770,6 +812,23 @@
       }).join("");
 
       renderBarcodesInView();
+
+      // Update payment amount input automatically if staff switches payment type dropdown
+      resultsEl.querySelectorAll("[data-pay-type]").forEach((sel) => {
+        sel.addEventListener("change", () => {
+          const idx = Number(sel.dataset.payType);
+          const m = list[idx];
+          const amtInput = resultsEl.querySelector(`[data-pay-amt="${idx}"]`);
+          if (!amtInput || !m) return;
+          if (sel.value === "joining_and_premium") {
+            amtInput.value = Number(m.joiningFeeZar) + Number(m.monthlyPremiumZar);
+          } else if (sel.value === "joining_only") {
+            amtInput.value = Number(m.joiningFeeZar);
+          } else {
+            amtInput.value = Number(m.monthlyPremiumZar);
+          }
+        });
+      });
 
       // Add dependant handler
       resultsEl.querySelectorAll("[data-add-dep-form]").forEach((form) => {
@@ -843,6 +902,7 @@
         btn.addEventListener("click", () => {
           const idx = Number(btn.dataset.recordPay);
           const m = list[idx];
+          const payType = resultsEl.querySelector(`[data-pay-type="${idx}"]`).value;
           const amt = Number(resultsEl.querySelector(`[data-pay-amt="${idx}"]`).value || 0);
           const method = resultsEl.querySelector(`[data-pay-method="${idx}"]`).value;
           if (amt <= 0) {
@@ -853,6 +913,18 @@
             drawerCashZar += amt;
             updateCashKpis();
           }
+          if (payType === "joining_and_premium" || payType === "joining_only") {
+            m.joiningFeePaid = true;
+            saveMembers();
+          }
+
+          const payLabel =
+            payType === "joining_and_premium"
+              ? "Joining Fee + 1st Month Premium"
+              : payType === "joining_only"
+                ? "Joining Fee"
+                : "Monthly Premium";
+
           const rcpNo = `RCP-${Date.now().toString().slice(-5)}`;
           printThermalSlip({
             widthMm: Number(paperSelect.value),
@@ -865,9 +937,10 @@
             receiptNumber: rcpNo,
             amountZar: amt,
             paymentMethod: method.toUpperCase(),
-            periodCovered: "2026-12"
+            periodCovered: payLabel
           });
-          showToast(`Saved R${amt.toFixed(2)} (${method}) for ${m.fullName} • Receipt ${rcpNo}.`);
+          renderResults(searchMemberRecords(members, lookupInput.value));
+          showToast(`Saved R${amt.toFixed(2)} (${payLabel} • ${method}) for ${m.fullName} • Receipt ${rcpNo}.`);
         });
       });
     }
@@ -1005,14 +1078,15 @@
       showToast(`Opened claim ${claimNumber} for ${deceasedName}.`);
     });
 
-    // New member creation
+    // New member creation (with joining fee + monthly premium)
     document.getElementById("new-member-form").addEventListener("submit", (e) => {
       e.preventDefault();
       const fullName = document.getElementById("nm-name").value.trim();
       const idOrPassport = document.getElementById("nm-id").value.trim();
       const phone = document.getElementById("nm-phone").value.trim();
-      const [packageName, monthlyStr] = document.getElementById("nm-package").value.split("|");
+      const [packageName, monthlyStr, joiningStr] = document.getElementById("nm-package").value.split("|");
       const monthlyPremiumZar = Number(monthlyStr || 170);
+      const joiningFeeZar = Number(joiningStr || 100);
 
       const suffix = String(Date.now()).slice(-6);
       const clientId = `OSFS${suffix}`;
@@ -1032,6 +1106,8 @@
         phone,
         packageName,
         monthlyPremiumZar,
+        joiningFeeZar,
+        joiningFeePaid: false,
         status: "active",
         waitingPeriodEnd,
         dependants: []
@@ -1043,10 +1119,11 @@
       e.target.reset();
       lookupInput.value = fullName;
       renderResults([created]);
-      showToast(`Created account for ${fullName} (${policyNumber} • Barcode ${clientId}).`);
+      showToast(
+        `Created account for ${fullName} (${policyNumber}). First payment due: R${joiningFeeZar.toFixed(2)} joining fee + R${monthlyPremiumZar.toFixed(2)} premium = R${(joiningFeeZar + monthlyPremiumZar).toFixed(2)}.`
+      );
     });
 
-    // Helper: compress uploaded photo into data URL
     function readAndResizePhoto(file) {
       return new Promise((resolve) => {
         if (!file) {
