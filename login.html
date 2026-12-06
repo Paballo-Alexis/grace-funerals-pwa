@@ -279,13 +279,13 @@
       }
 
       function saveSessionEverywhere(sessionObj) {
-        const serialized = JSON.stringify(sessionObj);
-        for (const key of ["grace_funerals_session_v1", "grace_funerals_session", "gfs_session", "auth_session"]) {
-          try { sessionStorage.setItem(key, serialized); } catch {}
-          try { localStorage.setItem(key, serialized); } catch {}
-        }
+       const serialized = JSON.stringify(sessionObj);
+       for (const key of ["grace_funerals_session_v1", "grace_funerals_session", "gfs_session", "auth_session"]) {
+         try { sessionStorage.setItem(key, serialized); } catch {}
+         try { localStorage.setItem(key, serialized); } catch {}
+       }
       }
-
+      
       tabClient.addEventListener("click", function () {
         errBox.classList.remove("show");
         tabClient.classList.add("active");
