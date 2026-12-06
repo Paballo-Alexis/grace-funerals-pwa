@@ -1,7 +1,7 @@
 // sw.js
 // Service worker for Grace Funeral Service PWA (offline shell & asset caching).
 
-const CACHE_NAME = "grace-funerals-v2";
+const CACHE_NAME = "grace-funerals-v3";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
