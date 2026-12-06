@@ -9,9 +9,9 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background: var(--bg-canvas);
-      color: var(--color-brown-ink);
-      font-family: var(--font-sans);
+      background: var(--bg-canvas, #FAF8F5);
+      color: var(--color-brown-ink, #2C221E);
+      font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
       line-height: 1.55;
       min-height: 100vh;
       display: flex;
@@ -23,39 +23,39 @@
       padding: 14px 0;
       background: rgba(250, 248, 245, 0.94);
       backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border-warm);
+      border-bottom: 1px solid var(--border-warm, #E6DEC8);
     }
     .nav {
       display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
     }
     .brand {
       display: flex; align-items: center; gap: 10px;
-      text-decoration: none; color: var(--color-royal);
+      text-decoration: none; color: var(--color-royal, #1B3B82);
     }
     .brand img { height: 40px; width: auto; display: block; }
-    .brand-name { font-family: var(--font-display); font-size: 1.15rem; font-weight: 600; }
+    .brand-name { font-family: var(--font-display, Georgia, serif); font-size: 1.15rem; font-weight: 600; }
 
     .hero-chapel {
       position: relative;
-      min-height: 440px;
+      min-height: 460px;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 40px 20px;
       background:
-        linear-gradient(180deg, rgba(20, 32, 64, 0.42), rgba(44, 34, 30, 0.62)),
+        linear-gradient(180deg, rgba(20, 32, 64, 0.45), rgba(44, 34, 30, 0.65)),
         url("./assets/media/about-parlour-exterior.webp") center / cover no-repeat;
     }
 
     .auth-card {
       width: 100%;
       max-width: 440px;
-      background: rgba(255, 255, 255, 0.95);
+      background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(12px);
       border: 1px solid rgba(255, 255, 255, 0.95);
       border-radius: 26px;
       padding: 28px 24px;
-      box-shadow: 0 20px 48px rgba(20, 24, 38, 0.24);
+      box-shadow: 0 20px 48px rgba(20, 24, 38, 0.25);
     }
 
     .tabs {
@@ -63,37 +63,37 @@
       grid-template-columns: 1fr 1fr;
       gap: 6px;
       padding: 5px;
-      background: var(--bg-subtle);
-      border-radius: var(--radius-pill);
-      border: 1px solid var(--border-warm);
+      background: var(--bg-subtle, #F3EFE6);
+      border-radius: 999px;
+      border: 1px solid var(--border-warm, #E6DEC8);
       margin-bottom: 18px;
     }
     .tab-btn {
       padding: 9px 12px;
       border: none;
-      border-radius: var(--radius-pill);
+      border-radius: 999px;
       background: transparent;
-      color: var(--color-brown-muted);
+      color: var(--color-brown-muted, #6E5D53);
       font-weight: 700;
       font-size: 0.88rem;
       cursor: pointer;
     }
     .tab-btn.active {
-      background: var(--color-royal);
+      background: var(--color-royal, #1B3B82);
       color: #ffffff;
     }
 
     h1 {
-      font-family: var(--font-display);
+      font-family: var(--font-display, Georgia, serif);
       font-size: 1.55rem;
-      color: var(--color-royal);
+      color: var(--color-royal, #1B3B82);
       font-weight: 600;
       text-align: center;
       margin-bottom: 4px;
     }
     .sub {
       text-align: center;
-      color: var(--color-brown-muted);
+      color: var(--color-brown-muted, #6E5D53);
       font-size: 0.88rem;
       margin-bottom: 18px;
     }
@@ -103,16 +103,16 @@
       display: block;
       font-size: 0.82rem;
       font-weight: 600;
-      color: var(--color-brown-muted);
+      color: var(--color-brown-muted, #6E5D53);
       margin-bottom: 5px;
     }
     input {
       width: 100%;
       padding: 11px 13px;
-      border-radius: var(--radius-input);
-      border: 1px solid var(--border-warm);
-      background: var(--bg-canvas);
-      color: var(--color-brown-ink);
+      border-radius: 12px;
+      border: 1px solid var(--border-warm, #E6DEC8);
+      background: var(--bg-canvas, #FAF8F5);
+      color: var(--color-brown-ink, #2C221E);
       font-size: 0.95rem;
       font-family: inherit;
     }
@@ -121,21 +121,21 @@
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
       width: 100%;
       padding: 12px 18px;
-      border-radius: var(--radius-pill);
+      border-radius: 999px;
       border: 1px solid transparent;
       font-weight: 700;
       font-size: 0.94rem;
       cursor: pointer;
       text-decoration: none;
     }
-    .btn-primary { background: var(--color-royal); color: #ffffff; }
+    .btn-primary { background: var(--color-royal, #1B3B82); color: #ffffff; }
     .btn-outline {
       width: auto;
       padding: 7px 14px;
       font-size: 0.84rem;
-      background: var(--bg-surface);
-      color: var(--color-royal);
-      border-color: var(--border-warm);
+      background: var(--bg-surface, #FFFFFF);
+      color: var(--color-royal, #1B3B82);
+      border-color: var(--border-warm, #E6DEC8);
     }
 
     .error-msg {
@@ -153,10 +153,10 @@
       margin-top: 14px;
       padding: 10px 12px;
       border-radius: 12px;
-      background: var(--bg-gold-soft);
-      border: 1px solid var(--color-gold);
+      background: var(--bg-gold-soft, #FDF6E2);
+      border: 1px solid var(--color-gold, #C59B27);
       font-size: 0.8rem;
-      color: var(--color-brown-ink);
+      color: var(--color-brown-ink, #2C221E);
     }
 
     footer {
@@ -164,11 +164,11 @@
       padding: 20px;
       text-align: center;
       font-size: 0.82rem;
-      color: var(--color-brown-muted);
-      border-top: 1px solid var(--border-warm);
-      background: var(--bg-surface);
+      color: var(--color-brown-muted, #6E5D53);
+      border-top: 1px solid var(--border-warm, #E6DEC8);
+      background: var(--bg-surface, #FFFFFF);
     }
-    footer a { color: var(--color-royal); text-decoration: none; font-weight: 600; }
+    footer a { color: var(--color-royal, #1B3B82); text-decoration: none; font-weight: 600; }
   </style>
 </head>
 <body>
@@ -189,7 +189,6 @@
         <button type="button" class="tab-btn" id="tab-staff" role="tab" aria-selected="false">Staff / Admin</button>
       </div>
 
-      <!-- Client Sign-In Form -->
       <form id="client-login-form">
         <h1>Member Policy Portal</h1>
         <p class="sub">Sign in with your Member ID or Cell Number and your SMS PIN.</p>
@@ -207,14 +206,13 @@
         <button type="submit" class="btn btn-primary" id="client-submit-btn">Open My Policy</button>
       </form>
 
-      <!-- Staff / Admin Sign-In Form -->
       <form id="staff-login-form" style="display:none;">
         <h1>Staff &amp; Admin Desk</h1>
         <p class="sub">Authorized branch personnel only.</p>
 
         <div class="field">
           <label for="staff-username">Staff Username</label>
-          <input id="staff-username" type="text" required placeholder="e.g. matatiele.desk or admin" />
+          <input id="staff-username" type="text" required placeholder="e.g. admin or staff" />
         </div>
 
         <div class="field">
@@ -238,10 +236,8 @@
     <a href="./index.html#terms">Terms, Conditions &amp; POPIA Privacy</a>
   </footer>
 
-  <script type="module">
-    import { saveSession } from "./assets/js/auth-guard.js";
-    import { isSupabaseReady, findMemberForLoginCloud } from "./assets/js/cloud-store.js";
-
+  <script>
+    const SESSION_KEY = "grace_funerals_session_v1";
     const MEMBERS_STORAGE_KEY = "grace_funerals_members_v1";
 
     const tabClient = document.getElementById("tab-client");
@@ -261,6 +257,15 @@
       errorEl.classList.remove("show");
     }
 
+    function writeSession(payload) {
+      const record = {
+        ...payload,
+        createdAt: Date.now()
+      };
+      try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(record)); } catch {}
+      try { localStorage.setItem(SESSION_KEY, JSON.stringify(record)); } catch {}
+    }
+
     tabClient.addEventListener("click", () => {
       clearError();
       tabClient.classList.add("active");
@@ -276,7 +281,7 @@
       tabClient.classList.remove("active");
       staffForm.style.display = "block";
       clientForm.style.display = "none";
-      hintEl.innerHTML = 'Preview accounts: <strong>admin</strong> / <code>grace2026</code> (Owner) or <strong>staff</strong> / <code>branch2026</code> (Counter).';
+      hintEl.innerHTML = 'Preview accounts: <strong>admin</strong> / <code>grace2026</code> or <strong>staff</strong> / <code>branch2026</code>.';
     });
 
     function findLocalMember(identifier) {
@@ -297,6 +302,16 @@
       }
     }
 
+    async function findCloudMember(identifier) {
+      try {
+        const store = await import("./assets/js/cloud-store.js");
+        if (typeof store.findMemberForLoginCloud === "function" && store.isSupabaseReady()) {
+          return await store.findMemberForLoginCloud(identifier);
+        }
+      } catch {}
+      return null;
+    }
+
     clientForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       clearError();
@@ -314,22 +329,17 @@
       submitBtn.textContent = "Checking Policy...";
 
       try {
-        let member = null;
-        if (isSupabaseReady()) {
-          try {
-            member = await findMemberForLoginCloud(identifier);
-          } catch {}
-        }
+        let member = await findCloudMember(identifier);
         if (!member) {
           member = findLocalMember(identifier);
         }
 
         if (!member) {
-          showError("We could not find a policy matching that Member ID or Cell Number. Please check with 079 790 5124.");
+          showError("No policy matched that Member ID or Cell Number yet. Check with 079 790 5124 or look it up on the Staff Desk.");
           return;
         }
 
-        saveSession({
+        writeSession({
           role: "client",
           displayName: member.fullName,
           clientId: member.clientId,
@@ -353,7 +363,7 @@
       const pass = document.getElementById("staff-pass").value.trim();
 
       if ((user === "admin" || user === "owner") && pass === "grace2026") {
-        saveSession({
+        writeSession({
           role: "admin",
           displayName: "Nthakoana Sekese",
           branchCode: "MATATIELE"
@@ -363,7 +373,7 @@
       }
 
       if ((user === "staff" || user === "matatiele.desk") && pass === "branch2026") {
-        saveSession({
+        writeSession({
           role: "staff",
           displayName: "Matatiele Branch Desk",
           branchCode: "MATATIELE"
