@@ -24,8 +24,8 @@
       inset: -24px;
       z-index: 0;
       background:
-       radial-gradient(circle at 22% 18%, rgba(250, 248, 245, 0.32), rgba(250, 248, 245, 0.58)),
-       url("./assets/media/floral-backdrop.webp") left center / cover no-repeat;
+        radial-gradient(circle at 22% 18%, rgba(250, 248, 245, 0.32), rgba(250, 248, 245, 0.58)),
+        url("./assets/media/floral-backdrop.webp") left center / cover no-repeat;
       filter: blur(9px);
       opacity: 0.92;
       pointer-events: none;
@@ -114,17 +114,6 @@
       text-decoration: none;
     }
     .btn-primary { background: var(--color-royal); color: #ffffff; }
-    .btn-mist {
-      background: rgba(255, 255, 255, 0.85);
-      color: var(--color-brown-ink);
-      border-color: var(--border-warm);
-    }
-    .btn-gold {
-      background: var(--bg-gold-soft);
-      color: var(--color-brown-ink);
-      border-color: var(--color-gold);
-    }
-    .btn-sm { padding: 6px 12px; font-size: 0.8rem; }
     .arrow-badge {
       display: inline-flex;
       align-items: center;
@@ -144,7 +133,7 @@
       box-shadow: 0 16px 40px rgba(44, 34, 30, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95);
     }
 
-    .page-hero { padding: 40px 0 22px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+    .page-hero { padding: 40px 0 22px; }
     .eyebrow {
       font-size: 0.8rem;
       letter-spacing: 0.2em;
@@ -162,36 +151,6 @@
       margin-bottom: 10px;
     }
     .muted { color: var(--color-brown-muted); font-size: 0.95rem; }
-
-    /* Staff upload drawer (shown when signed in as staff/admin) */
-    .staff-uploader {
-      padding: 24px;
-      margin-bottom: 24px;
-      display: none;
-    }
-    .staff-uploader.visible { display: block; }
-    .staff-uploader h2 {
-      font-family: var(--font-display);
-      font-size: 1.45rem;
-      color: var(--color-royal);
-      margin-bottom: 6px;
-    }
-    .upload-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 12px;
-      margin-top: 12px;
-    }
-    input, select, textarea {
-      width: 100%;
-      padding: 10px 13px;
-      border-radius: var(--radius-input);
-      border: 1px solid var(--border-warm);
-      background: rgba(255, 255, 255, 0.92);
-      color: var(--color-brown-ink);
-      font-family: inherit;
-      font-size: 0.9rem;
-    }
 
     .filter-bar {
       display: flex;
@@ -340,7 +299,7 @@
         <a href="./about.html">About</a>
       </nav>
 
-      <a href="./login.html" class="btn btn-primary" id="header-auth-btn">
+      <a href="./login.html" class="btn btn-primary">
         <span>Sign In</span>
         <span class="arrow-badge">→</span>
       </a>
@@ -349,35 +308,9 @@
 
   <main class="container">
     <section class="page-hero">
-      <div>
-        <div class="eyebrow">Services, Memorials &amp; Parlour Work</div>
-        <h1>Media &amp; Upcoming Notices</h1>
-        <p class="muted" style="max-width: 680px;">Updates on upcoming funeral services, memorials, and recent arrangements facilitated by Grace Funeral Service. Posts automatically expire and clear after 14 days.</p>
-      </div>
-      <div id="staff-mode-hint"></div>
-    </section>
-
-    <!-- Staff / Admin Media Upload Panel (automatically shown when logged in as staff/admin) -->
-    <section class="mist-card staff-uploader" id="staff-uploader">
-      <h2>Post Media or Upcoming Service Notice</h2>
-      <p class="muted" style="font-size:0.88rem;">Uploaded items remain visible for <strong>14 days</strong> and are automatically removed afterward without archive storage.</p>
-      <form id="media-upload-form">
-        <div class="upload-grid">
-          <input id="m-title" type="text" required placeholder="Title (e.g. Memorial Service — Matatiele)" />
-          <select id="m-category">
-            <option value="upcoming">Upcoming Funeral / Memorial</option>
-            <option value="facilitation">Recent Service Facilitation</option>
-          </select>
-          <input id="m-date" type="date" required />
-          <input id="m-photo" type="file" accept="image/*" />
-        </div>
-        <div style="margin-top: 12px; display: grid; gap: 10px;">
-          <textarea id="m-caption" rows="2" required placeholder="Service venue, time, or facilitation details..."></textarea>
-          <div>
-            <button type="submit" class="btn btn-primary">Publish Notice (14-Day Window)</button>
-          </div>
-        </div>
-      </form>
+      <div class="eyebrow">Services, Memorials &amp; Parlour Work</div>
+      <h1>Media &amp; Upcoming Notices</h1>
+      <p class="muted" style="max-width: 680px;">Updates on upcoming funeral services, memorials, and recent arrangements facilitated by Grace Funeral Service. Notices are published by branch staff and automatically expire after 14 days.</p>
     </section>
 
     <div class="filter-bar" role="tablist" aria-label="Filter media">
@@ -415,32 +348,7 @@
   </div>
 
   <script type="module">
-    const FOURTEEN_DAYS_MS = 14 * 24 * 60 * 60 * 1000;
     const STORAGE_KEY = "grace_funerals_media_posts_v1";
-
-    function readCurrentSession() {
-      for (const key of ["grace_funerals_session", "gfs_session", "auth_session"]) {
-        try {
-          const raw = sessionStorage.getItem(key) || localStorage.getItem(key);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed && parsed.role) return parsed;
-          }
-        } catch {}
-      }
-      return null;
-    }
-
-    const session = readCurrentSession();
-    const isStaffOrAdmin = Boolean(session && (session.role === "staff" || session.role === "admin"));
-
-    if (isStaffOrAdmin) {
-      document.getElementById("staff-uploader").classList.add("visible");
-      document.getElementById("header-auth-btn").innerHTML = `<span>Staff Desk</span><span class="arrow-badge">→</span>`;
-      document.getElementById("header-auth-btn").href = "./staff/dashboard.html";
-      document.getElementById("staff-mode-hint").innerHTML =
-        `<span class="expiry-pill">Signed in as ${session.displayName || session.identifier} (${session.role})</span>`;
-    }
 
     function defaultPosts() {
       const now = Date.now();
@@ -484,7 +392,7 @@
       return activeOnly;
     }
 
-    let posts = loadActivePosts();
+    const posts = loadActivePosts();
     let activeFilter = "all";
     const gridEl = document.getElementById("media-grid");
 
@@ -510,25 +418,12 @@
             </div>
             <h3>${p.title}</h3>
             <p class="muted" style="font-size:0.9rem;">${p.caption}</p>
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-top:4px;">
+            <div>
               <span class="expiry-pill">Auto-removes in ${daysLeft(p.expiresAt)}</span>
-              ${
-                isStaffOrAdmin
-                  ? `<button type="button" class="btn btn-gold btn-sm" data-del-post="${p.id}">Remove Now</button>`
-                  : ""
-              }
             </div>
           </div>
         </article>
       `).join("");
-
-      gridEl.querySelectorAll("[data-del-post]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          posts = posts.filter((item) => item.id !== btn.dataset.delPost);
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
-          renderMedia();
-        });
-      });
     }
 
     document.querySelectorAll(".filter-chip").forEach((chip) => {
@@ -538,42 +433,6 @@
         activeFilter = chip.dataset.filter;
         renderMedia();
       });
-    });
-
-    document.getElementById("media-upload-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      if (!isStaffOrAdmin) return;
-
-      const title = document.getElementById("m-title").value.trim();
-      const category = document.getElementById("m-category").value;
-      const eventDate = document.getElementById("m-date").value;
-      const caption = document.getElementById("m-caption").value.trim();
-      const file = document.getElementById("m-photo").files?.[0];
-
-      const savePost = (imageUrl) => {
-        const now = Date.now();
-        posts.unshift({
-          id: `media-${now}`,
-          category,
-          title,
-          eventDate,
-          caption,
-          imageUrl,
-          createdAt: now,
-          expiresAt: now + FOURTEEN_DAYS_MS
-        });
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
-        e.target.reset();
-        renderMedia();
-      };
-
-      if (file) {
-        const reader = new FileReader();
-        reader.onload = () => savePost(String(reader.result));
-        reader.readAsDataURL(file);
-      } else {
-        savePost("./assets/media/about-parlour-exterior.webp");
-      }
     });
 
     const waToggle = document.getElementById("wa-toggle");
