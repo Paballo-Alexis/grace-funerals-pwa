@@ -25,7 +25,6 @@ export function toGsm7PlainText(input = "") {
     .replace(/[‘’]/g, "'")
     .replace(/•/g, "-");
 
-  // Remove any character outside the GSM-7 set (including emojis/Unicode)
   let cleaned = "";
   for (const ch of text) {
     if (GSM7_REGEX.test(ch)) {
@@ -90,6 +89,13 @@ export function normalizeZaMsisdn(phone = "") {
   if (digits.startsWith("27") && digits.length === 11) return `+${digits}`;
   if (digits.startsWith("0") && digits.length === 10) return `+27${digits.slice(1)}`;
   return phone.trim();
+}
+
+/**
+ * Checks whether an inbound SMS body is a STOP opt-out request.
+ */
+export function isStopOptOutReply(inboundText = "") {
+  return String(inboundText).trim().toUpperCase() === "STOP";
 }
 
 /**
