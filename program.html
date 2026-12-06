@@ -193,84 +193,98 @@
     Facilitated with Dignity by Grace Funeral Service · 98 High Street, Matatiele · 079 790 5124
   </footer>
 
-  <script>
-    (function () {
-      const STORAGE_KEY = "grace_funerals_media_posts_v1";
-      const root = document.getElementById("program-root");
-      const params = new URLSearchParams(window.location.search);
-      const requestedCode = (params.get("code") || "").trim().toUpperCase();
+  <script type="module">
+    import { isSupabaseReady, fetchProgramByCodeCloud } from "./assets/js/cloud-store.js";
 
-      function loadAllValidPosts() {
-        const now = Date.now();
-        try {
-          const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-          return list.filter((item) => Number(item.expiresAt) > now);
-        } catch {
-          return [];
-        }
+    const STORAGE_KEY = "grace_funerals_media_posts_v1";
+    const root = document.getElementById("program-root");
+    const params = new URLSearchParams(window.location.search);
+    const requestedCode = (params.get("code") || "").trim().toUpperCase();
+
+    function loadLocalMatch(code) {
+      const now = Date.now();
+      try {
+        const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        return list.find(
+          (p) =>
+            Number(p.expiresAt) > now &&
+            (String(p.programCode || "").trim().toUpperCase() === code ||
+              String(p.id || "").trim().toUpperCase() === code)
+        ) || null;
+      } catch {
+        return null;
       }
+    }
 
-      function renderGate(errorMsg = "") {
-        root.innerHTML = `
-          <section class="mist-card code-gate">
-            <div class="eyebrow">Digital Funeral Program</div>
-            <h1 style="font-size:1.65rem;">Enter Program Code</h1>
-            <p class="subtitle">Scan the QR code on the printed service booklet or type the family's program code below.</p>
-            <form id="gate-form">
-              <input id="gate-code-input" type="text" required placeholder="e.g. GFS-2026" value="${requestedCode}" />
-              <button type="submit" class="btn btn-primary" style="width:100%;">Open Service Program</button>
-            </form>
-            ${errorMsg ? `<p style="color:#991b1b; margin-top:10px; font-size:0.88rem;">${errorMsg}</p>` : ""}
-          </section>
-        `;
-        document.getElementById("gate-form").addEventListener("submit", (e) => {
-          e.preventDefault();
-          const code = document.getElementById("gate-code-input").value.trim().toUpperCase();
-          if (!code) return;
-          window.location.search = `?code=${encodeURIComponent(code)}`;
-        });
-      }
+    function renderGate(errorMsg = "") {
+      root.innerHTML = `
+        <section class="mist-card code-gate">
+          <div class="eyebrow">Digital Funeral Program</div>
+          <h1 style="font-size:1.65rem;">Enter Program Code</h1>
+          <p class="subtitle">Scan the QR code on the printed service booklet or type the family's program code below.</p>
+          <form id="gate-form">
+            <input id="gate-code-input" type="text" required placeholder="e.g. GFS-05110" value="${requestedCode}" />
+            <button type="submit" class="btn btn-primary" style="width:100%;">Open Service Program</button>
+          </form>
+          ${errorMsg ? `<p style="color:#991b1b; margin-top:10px; font-size:0.88rem;">${errorMsg}</p>` : ""}
+        </section>
+      `;
+      document.getElementById("gate-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const code = document.getElementById("gate-code-input").value.trim().toUpperCase();
+        if (!code) return;
+        window.location.search = `?code=${encodeURIComponent(code)}`;
+      });
+    }
 
-      function renderProgram(item) {
-        const photoHtml = item.imageUrl
-          ? `<img class="tribute-photo" src="${item.imageUrl}" alt="${item.title}" />`
-          : "";
-        const videoHtml = item.videoUrl
-          ? `<div class="no-print" style="text-align:center; margin:14px 0;">
-               <a class="btn btn-primary" href="${item.videoUrl}" target="_blank" rel="noopener">Watch Tribute / Livestream Video</a>
-             </div>`
-          : "";
-        const orderHtml = item.programOrder
-          ? `<h2 class="section-title">Order of Service</h2>
-             <div class="program-lines">${item.programOrder}</div>`
-          : "";
+    function renderProgram(item) {
+      const photoHtml = item.imageUrl
+        ? `<img class="tribute-photo" src="${item.imageUrl}" alt="${item.title}" />`
+        : "";
+      const videoHtml = item.videoUrl
+        ? `<div class="no-print" style="text-align:center; margin:14px 0;">
+             <a class="btn btn-primary" href="${item.videoUrl}" target="_blank" rel="noopener">Watch Tribute / Livestream Video</a>
+           </div>`
+        : "";
+      const orderHtml = item.programOrder
+        ? `<h2 class="section-title">Order of Service</h2>
+           <div class="program-lines">${item.programOrder}</div>`
+        : "";
 
-        root.innerHTML = `
-          <article class="mist-card">
-            <div class="eyebrow">In Loving Memory · Digital Program</div>
-            <h1>${item.title}</h1>
-            <p class="subtitle">${item.caption || ""}</p>
-            ${photoHtml}
-            ${videoHtml}
-            <div class="meta-strip">
-              <div><strong>Service Date</strong>${item.eventDate || "Confirmed with Family"}</div>
-              <div><strong>Venue / Cemetery</strong>${item.venue || "Matatiele"}</div>
-              <div><strong>Program Code</strong>${item.programCode || "GFS-PROGRAM"}</div>
-            </div>
-            ${orderHtml}
-          </article>
-        `;
-      }
+      root.innerHTML = `
+        <article class="mist-card">
+          <div class="eyebrow">In Loving Memory · Digital Program</div>
+          <h1>${item.title}</h1>
+          <p class="subtitle">${item.caption || ""}</p>
+          ${photoHtml}
+          ${videoHtml}
+          <div class="meta-strip">
+            <div><strong>Service Date</strong>${item.eventDate || "Confirmed with Family"}</div>
+            <div><strong>Venue / Cemetery</strong>${item.venue || "Matatiele"}</div>
+            <div><strong>Program Code</strong>${item.programCode || "GFS-PROGRAM"}</div>
+          </div>
+          ${orderHtml}
+        </article>
+      `;
+    }
 
-      const posts = loadAllValidPosts();
+    async function initProgramView() {
       if (!requestedCode) {
         renderGate();
         return;
       }
 
-      const match = posts.find(
-        (p) => String(p.programCode || "").trim().toUpperCase() === requestedCode || String(p.id || "").toUpperCase() === requestedCode
-      );
+      root.innerHTML = `<section class="mist-card code-gate"><p class="subtitle">Loading funeral program...</p></section>`;
+
+      let match = null;
+      if (isSupabaseReady()) {
+        try {
+          match = await fetchProgramByCodeCloud(requestedCode);
+        } catch {}
+      }
+      if (!match) {
+        match = loadLocalMatch(requestedCode);
+      }
 
       if (!match) {
         renderGate("We couldn't find an active program for that code. Please check the code on the printed booklet.");
@@ -278,7 +292,9 @@
       }
 
       renderProgram(match);
-    })();
+    }
+
+    initProgramView();
   </script>
 </body>
 </html>
