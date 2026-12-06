@@ -83,7 +83,15 @@
       color: var(--color-brown-ink, #2C221E); font-family: inherit; font-size: 0.9rem;
     }
 
-    .list-clean { list-style: none; display: grid; gap: 10px; margin-top: 12px; }
+    .list-clean {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
     .list-row {
       padding: 12px 14px; border-radius: 12px;
       background: var(--bg-canvas, #FAF8F5); border: 1px solid var(--border-warm, #E6DEC8);
