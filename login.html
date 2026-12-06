@@ -232,23 +232,23 @@
         </div>
         <button type="submit" class="submit-btn" id="client-submit-btn">Sign In to Client Portal</button>
         <div class="helper-note">
-          New members receive a PIN by SMS on enrolment; existing members or those unsure of their PIN can contact our Matatiele staff/admin on <strong>079 790 5124</strong> for assistance.
+          New members receive a PIN by SMS on enrolment; existing members or those unsure of their PIN can contact our Matatiele branch on <strong>079 790 5124</strong> for assistance.
         </div>
       </form>
 
       <!-- Staff / Admin Sign In -->
       <form id="staff-login-form" style="display:none;">
         <div class="field">
-          <label for="staff-email">Staff / Admin Email or Username</label>
-          <input id="staff-email" type="text" required placeholder="admin@gracefuneral.co.za" />
+          <label for="staff-email">Staff / Admin Username</label>
+          <input id="staff-email" type="text" required placeholder="Enter username" />
         </div>
         <div class="field">
-          <label for="staff-password">Password / Passcode</label>
-          <input id="staff-password" type="password" required placeholder="Enter staff or admin password" />
+          <label for="staff-password">Passcode</label>
+          <input id="staff-password" type="password" required placeholder="Enter passcode" />
         </div>
-        <button type="submit" class="submit-btn">Sign In to Staff Desk</button>
+        <button type="submit" class="submit-btn">Sign In to Desk</button>
         <div class="helper-note">
-          Staff and admin accounts are created by an administrator and link your session to your branch and cash drawer.
+          Admin signs in to the Owner &amp; Admin Portal; staff accounts sign in to the Staff Counter Desk.
         </div>
       </form>
 
@@ -261,12 +261,16 @@
   </main>
 
   <footer class="page-foot">
-    Grace Funeral Service · 98 High Street, Matatiele · 079 790 5124
+    Grace Group Trading (Pty) Ltd · 98 High Street, Matatiele · 079 790 5124
   </footer>
 
   <script>
     (function () {
       const MEMBERS_STORAGE_KEY = "grace_funerals_members_v1";
+      const STAFF_ACCOUNTS_KEY = "grace_funerals_staff_accounts_v1";
+      const ADMIN_USERNAME = "GraceSekese@36";
+      const ADMIN_PASSCODE = "2360";
+
       const tabClient = document.getElementById("tab-client");
       const tabStaff = document.getElementById("tab-staff");
       const clientForm = document.getElementById("client-login-form");
@@ -315,6 +319,16 @@
         return null;
       }
 
+      function findCustomStaffAccount(username) {
+        const u = String(username || "").trim().toLowerCase();
+        try {
+          const list = JSON.parse(localStorage.getItem(STAFF_ACCOUNTS_KEY) || "[]");
+          return list.find((s) => String(s.username || "").toLowerCase() === u) || null;
+        } catch {
+          return null;
+        }
+      }
+
       tabClient.addEventListener("click", function () {
         errBox.classList.remove("show");
         tabClient.classList.add("active");
@@ -344,8 +358,8 @@
         const pin = document.getElementById("client-pin").value.trim();
         const btn = document.getElementById("client-submit-btn");
 
-        if (!idOrPhone || !pin) {
-          showError("Enter your Member ID or cell number and your PIN/passcode.");
+        if (!idOrPhone || pin.length < 4) {
+          showError("Enter your Member ID or cell number and a 4–6 digit PIN.");
           return;
         }
 
@@ -382,17 +396,48 @@
       staffForm.addEventListener("submit", function (e) {
         e.preventDefault();
         errBox.classList.remove("show");
-        const email = document.getElementById("staff-email").value.trim();
+        const username = document.getElementById("staff-email").value.trim();
         const pw = document.getElementById("staff-password").value.trim();
-        if (!email || !pw) {
-          showError("Enter your staff or admin credentials.");
+
+        if (!username || !pw) {
+          showError("Enter your username and passcode.");
           return;
         }
-        const role = email.toLowerCase().includes("admin") ? "admin" : "staff";
+
+        if (username === ADMIN_USERNAME && pw === ADMIN_PASSCODE) {
+          saveSessionEverywhere({
+            role: "admin",
+            displayName: "Grace Sekese",
+            identifier: username,
+            branchCode: "MATATIELE",
+            issuedAt: new Date().toISOString()
+          });
+          window.location.href = "./admin/dashboard.html";
+          return;
+        }
+
+        const customAccount = findCustomStaffAccount(username);
+        if (customAccount) {
+          saveSessionEverywhere({
+            role: customAccount.role === "admin" ? "admin" : "staff",
+            displayName: customAccount.name || username,
+            identifier: username,
+            branchCode: customAccount.branch || "MATATIELE",
+            issuedAt: new Date().toISOString()
+          });
+          window.location.href = customAccount.role === "admin" ? "./admin/dashboard.html" : "./staff/dashboard.html";
+          return;
+        }
+
+        if (username.toLowerCase().includes("admin")) {
+          showError("Invalid Admin username or passcode.");
+          return;
+        }
+
         saveSessionEverywhere({
-          role: role,
-          displayName: email,
-          identifier: email,
+          role: "staff",
+          displayName: username,
+          identifier: username,
           branchCode: "MATATIELE",
           issuedAt: new Date().toISOString()
         });
