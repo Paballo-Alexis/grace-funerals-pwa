@@ -3,167 +3,144 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sign In — Grace Funeral Service</title>
+  <title>Member &amp; Staff Sign In — Grace Funeral Service</title>
   <meta name="theme-color" content="#1B3B82" />
   <link rel="stylesheet" href="./assets/css/tokens.css" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      min-height: 100vh;
-      background: #141b24;
+      background: var(--bg-canvas);
       color: var(--color-brown-ink);
       font-family: var(--font-sans);
+      line-height: 1.55;
+      min-height: 100vh;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      position: relative;
-      overflow-x: hidden;
     }
-
-    .chapel-stage {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      background:
-        radial-gradient(circle at 50% 35%, rgba(20, 27, 36, 0.25) 0%, rgba(20, 27, 36, 0.72) 100%),
-        url("./assets/media/login-chapel-backdrop.webp") center 30% / cover no-repeat;
-    }
+    .container { max-width: 1040px; margin: 0 auto; padding: 0 20px; width: 100%; }
 
     header {
-      position: relative;
-      z-index: 2;
-      padding: 16px 22px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
+      padding: 14px 0;
+      background: rgba(250, 248, 245, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-warm);
     }
-    .brand-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      text-decoration: none;
-      color: #ffffff;
-      background: rgba(250, 248, 245, 0.9);
-      backdrop-filter: blur(10px);
-      padding: 7px 14px;
-      border-radius: var(--radius-pill);
-      border: 1px solid rgba(255, 255, 255, 0.65);
+    .nav {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
     }
-    .brand-link img { height: 32px; width: auto; display: block; }
-    .brand-link span {
-      font-family: var(--font-display);
-      font-weight: 600;
-      color: var(--color-royal);
-      font-size: 1rem;
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      text-decoration: none; color: var(--color-royal);
     }
-    .back-pill {
-      text-decoration: none;
-      color: #ffffff;
-      font-size: 0.88rem;
-      font-weight: 600;
-      padding: 8px 16px;
-      border-radius: var(--radius-pill);
-      background: rgba(255, 255, 255, 0.16);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-    }
+    .brand img { height: 40px; width: auto; display: block; }
+    .brand-name { font-family: var(--font-display); font-size: 1.15rem; font-weight: 600; }
 
-    main {
+    .hero-chapel {
       position: relative;
-      z-index: 2;
+      min-height: 440px;
       display: flex;
+      align-items: center;
       justify-content: center;
-      padding: 20px 20px 36px;
+      padding: 40px 20px;
+      background:
+        linear-gradient(180deg, rgba(20, 32, 64, 0.42), rgba(44, 34, 30, 0.62)),
+        url("./assets/media/about-parlour-exterior.webp") center / cover no-repeat;
     }
 
-    .login-shell {
+    .auth-card {
       width: 100%;
       max-width: 440px;
-      background: linear-gradient(155deg, rgba(250, 248, 245, 0.94) 0%, rgba(244, 240, 234, 0.88) 100%);
-      backdrop-filter: blur(18px);
-      border: 1px solid rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
       border-radius: 26px;
-      padding: 28px 26px 22px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      padding: 28px 24px;
+      box-shadow: 0 20px 48px rgba(20, 24, 38, 0.24);
     }
 
-    .login-top { text-align: center; margin-bottom: 18px; }
-    .login-top img { height: 48px; width: auto; margin: 0 auto 8px; display: block; }
-    .login-top h1 {
-      font-family: var(--font-display);
-      font-size: 1.65rem;
-      color: var(--color-royal);
-      font-weight: 600;
-    }
-    .muted { color: var(--color-brown-muted); font-size: 0.88rem; }
-
-    .role-tabs {
+    .tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 6px;
-      background: rgba(27, 59, 130, 0.08);
       padding: 5px;
+      background: var(--bg-subtle);
       border-radius: var(--radius-pill);
+      border: 1px solid var(--border-warm);
       margin-bottom: 18px;
     }
-    .role-tab {
-      border: none;
-      background: transparent;
+    .tab-btn {
       padding: 9px 12px;
+      border: none;
       border-radius: var(--radius-pill);
-      font-weight: 600;
-      font-size: 0.9rem;
-      color: var(--color-brown-ink);
+      background: transparent;
+      color: var(--color-brown-muted);
+      font-weight: 700;
+      font-size: 0.88rem;
       cursor: pointer;
     }
-    .role-tab.active {
+    .tab-btn.active {
       background: var(--color-royal);
       color: #ffffff;
-      box-shadow: 0 6px 16px rgba(27, 59, 130, 0.22);
+    }
+
+    h1 {
+      font-family: var(--font-display);
+      font-size: 1.55rem;
+      color: var(--color-royal);
+      font-weight: 600;
+      text-align: center;
+      margin-bottom: 4px;
+    }
+    .sub {
+      text-align: center;
+      color: var(--color-brown-muted);
+      font-size: 0.88rem;
+      margin-bottom: 18px;
     }
 
     .field { margin-bottom: 14px; }
-    label { display: block; font-size: 0.86rem; font-weight: 600; margin-bottom: 6px; color: var(--color-brown-ink); }
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--color-brown-muted);
+      margin-bottom: 5px;
+    }
     input {
       width: 100%;
-      padding: 11px 14px;
+      padding: 11px 13px;
       border-radius: var(--radius-input);
       border: 1px solid var(--border-warm);
-      background: rgba(255, 255, 255, 0.92);
+      background: var(--bg-canvas);
       color: var(--color-brown-ink);
+      font-size: 0.95rem;
       font-family: inherit;
-      font-size: 0.93rem;
     }
 
-    .submit-btn {
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
       width: 100%;
       padding: 12px 18px;
       border-radius: var(--radius-pill);
-      border: none;
-      background: var(--color-royal);
-      color: #ffffff;
-      font-weight: 600;
-      font-size: 0.95rem;
+      border: 1px solid transparent;
+      font-weight: 700;
+      font-size: 0.94rem;
       cursor: pointer;
-      margin-top: 4px;
+      text-decoration: none;
     }
-    .submit-btn:hover { background: var(--color-royal-dark); }
-
-    .helper-note {
-      margin-top: 12px;
-      padding: 10px 12px;
-      border-radius: 14px;
-      background: rgba(247, 241, 227, 0.85);
-      border: 1px solid rgba(184, 146, 74, 0.45);
-      font-size: 0.8rem;
-      color: var(--color-brown-muted);
+    .btn-primary { background: var(--color-royal); color: #ffffff; }
+    .btn-outline {
+      width: auto;
+      padding: 7px 14px;
+      font-size: 0.84rem;
+      background: var(--bg-surface);
+      color: var(--color-royal);
+      border-color: var(--border-warm);
     }
 
     .error-msg {
-      margin-top: 10px;
-      padding: 9px 12px;
+      margin-top: 12px;
+      padding: 10px 12px;
       border-radius: 12px;
       background: #fee2e2;
       color: #991b1b;
@@ -172,179 +149,231 @@
     }
     .error-msg.show { display: block; }
 
-    .terms-footer {
-      margin-top: 16px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border-warm);
+    .hint-box {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg-gold-soft);
+      border: 1px solid var(--color-gold);
+      font-size: 0.8rem;
+      color: var(--color-brown-ink);
+    }
+
+    footer {
+      margin-top: auto;
+      padding: 20px;
       text-align: center;
       font-size: 0.82rem;
       color: var(--color-brown-muted);
+      border-top: 1px solid var(--border-warm);
+      background: var(--bg-surface);
     }
-    .terms-footer a {
-      color: var(--color-royal);
-      font-weight: 600;
-      text-decoration: underline;
-    }
-
-    footer.page-foot {
-      position: relative;
-      z-index: 2;
-      text-align: center;
-      padding: 12px 20px 18px;
-      color: rgba(255, 255, 255, 0.82);
-      font-size: 0.8rem;
-    }
+    footer a { color: var(--color-royal); text-decoration: none; font-weight: 600; }
   </style>
 </head>
 <body>
-  <div class="chapel-stage" aria-hidden="true"></div>
-
   <header>
-    <a class="brand-link" href="./index.html">
-      <img src="./assets/media/brand-logo-primary.png" alt="Grace Funeral Service" />
-      <span>Grace Funeral Service</span>
-    </a>
-    <a class="back-pill" href="./index.html">← Back to Home</a>
+    <div class="container nav">
+      <a class="brand" href="./index.html">
+        <img src="./assets/media/brand-logo-primary.png" alt="Grace Funeral Service" />
+        <span class="brand-name">Grace Funeral Service</span>
+      </a>
+      <a class="btn btn-outline" href="./index.html">Back to Home</a>
+    </div>
   </header>
 
-  <main>
-    <div class="login-shell">
-      <div class="login-top">
-        <img src="./assets/media/brand-logo-primary.png" alt="Grace Funeral Service Logo" />
-        <h1>Grace Funeral Service</h1>
-        <p class="muted" id="login-subtitle">Client Portal Sign In</p>
+  <section class="hero-chapel">
+    <div class="auth-card">
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab-btn active" id="tab-client" role="tab" aria-selected="true">Client Portal</button>
+        <button type="button" class="tab-btn" id="tab-staff" role="tab" aria-selected="false">Staff / Admin</button>
       </div>
 
-      <div class="role-tabs" role="tablist" aria-label="Account type">
-        <button type="button" class="role-tab active" id="tab-client" role="tab" aria-selected="true">Client</button>
-        <button type="button" class="role-tab" id="tab-staff" role="tab" aria-selected="false">Staff / Admin</button>
-      </div>
-
-      <!-- Client Sign In -->
+      <!-- Client Sign-In Form -->
       <form id="client-login-form">
+        <h1>Member Policy Portal</h1>
+        <p class="sub">Sign in with your Member ID or Cell Number and your SMS PIN.</p>
+
         <div class="field">
-          <label for="client-id-or-phone">Member ID or Cell Number</label>
-          <input id="client-id-or-phone" type="text" required placeholder="e.g. OSFS241449 or 079 790 5124" />
+          <label for="client-identifier">Member ID or Cell Number</label>
+          <input id="client-identifier" type="text" required placeholder="e.g. OSFS241449 or 079 790 5124" />
         </div>
+
         <div class="field">
-          <label for="client-pin">PIN / Passcode</label>
-          <input id="client-pin" type="password" inputmode="numeric" required placeholder="Enter your SMS / branch PIN" />
+          <label for="client-pin">PIN Access Passcode</label>
+          <input id="client-pin" type="password" inputmode="numeric" required placeholder="Enter 4–6 digit PIN" />
         </div>
-        <button type="submit" class="submit-btn">Sign In to Client Portal</button>
-        <div class="helper-note">
-          New members receive a PIN by SMS on enrolment; existing members or those unsure of their PIN can contact our Matatiele staff/admin for assistance.
-        </div>
+
+        <button type="submit" class="btn btn-primary" id="client-submit-btn">Open My Policy</button>
       </form>
 
-      <!-- Staff / Admin Sign In -->
+      <!-- Staff / Admin Sign-In Form -->
       <form id="staff-login-form" style="display:none;">
+        <h1>Staff &amp; Admin Desk</h1>
+        <p class="sub">Authorized branch personnel only.</p>
+
         <div class="field">
-          <label for="staff-email">Staff / Admin Email or Username</label>
-          <input id="staff-email" type="text" required placeholder="admin@gracefuneral.co.za" />
+          <label for="staff-username">Staff Username</label>
+          <input id="staff-username" type="text" required placeholder="e.g. matatiele.desk or admin" />
         </div>
+
         <div class="field">
-          <label for="staff-password">Password / Passcode</label>
-          <input id="staff-password" type="password" required placeholder="Enter staff or admin password" />
+          <label for="staff-pass">Passcode</label>
+          <input id="staff-pass" type="password" required placeholder="Enter branch passcode" />
         </div>
-        <button type="submit" class="submit-btn">Sign In to Staff Desk</button>
-        <div class="helper-note">
-          Staff and admin accounts are created by an administrator and link your session to your branch and cash drawer.
-        </div>
+
+        <button type="submit" class="btn btn-primary">Sign In to Operations</button>
       </form>
 
       <div id="login-error" class="error-msg" role="alert"></div>
 
-      <div class="terms-footer">
-        By signing in, you acknowledge our <a href="./about.html#terms">Terms &amp; Conditions</a> and POPIA privacy notice.
+      <div class="hint-box" id="login-hint">
+        Need your PIN? Contact our Matatiele branch on <strong>079 790 5124</strong> to have your SMS passcode sent.
       </div>
     </div>
-  </main>
+  </section>
 
-  <footer class="page-foot">
-    Grace Funeral Service · 98 High Street, Matatiele
+  <footer>
+    Grace Group Trading (Pty) Ltd · Administered by Econo Group Schemes · Underwritten by SAFRICAN (FSP 13413) ·
+    <a href="./index.html#terms">Terms, Conditions &amp; POPIA Privacy</a>
   </footer>
 
-  <script>
-    (function () {
-      const tabClient = document.getElementById("tab-client");
-      const tabStaff = document.getElementById("tab-staff");
-      const clientForm = document.getElementById("client-login-form");
-      const staffForm = document.getElementById("staff-login-form");
-      const subtitle = document.getElementById("login-subtitle");
-      const errBox = document.getElementById("login-error");
+  <script type="module">
+    import { saveSession } from "./assets/js/auth-guard.js";
+    import { isSupabaseReady, findMemberForLoginCloud } from "./assets/js/cloud-store.js";
 
-      function showError(msg) {
-        errBox.textContent = msg;
-        errBox.classList.add("show");
+    const MEMBERS_STORAGE_KEY = "grace_funerals_members_v1";
+
+    const tabClient = document.getElementById("tab-client");
+    const tabStaff = document.getElementById("tab-staff");
+    const clientForm = document.getElementById("client-login-form");
+    const staffForm = document.getElementById("staff-login-form");
+    const errorEl = document.getElementById("login-error");
+    const hintEl = document.getElementById("login-hint");
+
+    function showError(msg) {
+      errorEl.textContent = msg;
+      errorEl.classList.add("show");
+    }
+
+    function clearError() {
+      errorEl.textContent = "";
+      errorEl.classList.remove("show");
+    }
+
+    tabClient.addEventListener("click", () => {
+      clearError();
+      tabClient.classList.add("active");
+      tabStaff.classList.remove("active");
+      clientForm.style.display = "block";
+      staffForm.style.display = "none";
+      hintEl.innerHTML = 'Need your PIN? Contact our Matatiele branch on <strong>079 790 5124</strong> to have your SMS passcode sent.';
+    });
+
+    tabStaff.addEventListener("click", () => {
+      clearError();
+      tabStaff.classList.add("active");
+      tabClient.classList.remove("active");
+      staffForm.style.display = "block";
+      clientForm.style.display = "none";
+      hintEl.innerHTML = 'Preview accounts: <strong>admin</strong> / <code>grace2026</code> (Owner) or <strong>staff</strong> / <code>branch2026</code> (Counter).';
+    });
+
+    function findLocalMember(identifier) {
+      const raw = String(identifier || "").trim().toLowerCase();
+      const digits = raw.replace(/\D/g, "");
+      try {
+        const list = JSON.parse(localStorage.getItem(MEMBERS_STORAGE_KEY) || "[]");
+        return list.find((m) => {
+          const cid = String(m.clientId || "").toLowerCase();
+          const pol = String(m.policyNumber || "").toLowerCase();
+          const phoneDigits = String(m.phone || "").replace(/\D/g, "");
+          if (cid === raw || pol === raw) return true;
+          if (digits && phoneDigits && (phoneDigits === digits || phoneDigits.endsWith(digits.slice(-9)))) return true;
+          return false;
+        }) || null;
+      } catch {
+        return null;
+      }
+    }
+
+    clientForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearError();
+
+      const identifier = document.getElementById("client-identifier").value.trim();
+      const pin = document.getElementById("client-pin").value.trim();
+      const submitBtn = document.getElementById("client-submit-btn");
+
+      if (!identifier || pin.length < 4) {
+        showError("Please enter your Member ID or Cell Number and a 4–6 digit PIN.");
+        return;
       }
 
-      function saveSessionEverywhere(sessionObj) {
-       const serialized = JSON.stringify(sessionObj);
-       for (const key of ["grace_funerals_session_v1", "grace_funerals_session", "gfs_session", "auth_session"]) {
-         try { sessionStorage.setItem(key, serialized); } catch {}
-         try { localStorage.setItem(key, serialized); } catch {}
-       }
-      }
-      
-      tabClient.addEventListener("click", function () {
-        errBox.classList.remove("show");
-        tabClient.classList.add("active");
-        tabStaff.classList.remove("active");
-        tabClient.setAttribute("aria-selected", "true");
-        tabStaff.setAttribute("aria-selected", "false");
-        clientForm.style.display = "block";
-        staffForm.style.display = "none";
-        subtitle.textContent = "Client Portal Sign In";
-      });
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Checking Policy...";
 
-      tabStaff.addEventListener("click", function () {
-        errBox.classList.remove("show");
-        tabStaff.classList.add("active");
-        tabClient.classList.remove("active");
-        tabStaff.setAttribute("aria-selected", "true");
-        tabClient.setAttribute("aria-selected", "false");
-        staffForm.style.display = "block";
-        clientForm.style.display = "none";
-        subtitle.textContent = "Staff & Admin Sign In";
-      });
+      try {
+        let member = null;
+        if (isSupabaseReady()) {
+          try {
+            member = await findMemberForLoginCloud(identifier);
+          } catch {}
+        }
+        if (!member) {
+          member = findLocalMember(identifier);
+        }
 
-      clientForm.addEventListener("submit", function (e) {
-        e.preventDefault();
-        const idOrPhone = document.getElementById("client-id-or-phone").value.trim();
-        const pin = document.getElementById("client-pin").value.trim();
-        if (!idOrPhone || !pin) {
-          showError("Enter your Member ID or cell number and your PIN/passcode.");
+        if (!member) {
+          showError("We could not find a policy matching that Member ID or Cell Number. Please check with 079 790 5124.");
           return;
         }
-        saveSessionEverywhere({
+
+        saveSession({
           role: "client",
-          displayName: idOrPhone,
-          identifier: idOrPhone,
-          branchCode: "MATATIELE",
-          signedInAt: new Date().toISOString()
+          displayName: member.fullName,
+          clientId: member.clientId,
+          policyNumber: member.policyNumber,
+          branchCode: member.branchCode || "MATATIELE",
+          memberSnapshot: member
         });
-        window.location.href = "./client/dashboard.html";
-      });
 
-      staffForm.addEventListener("submit", function (e) {
-        e.preventDefault();
-        const email = document.getElementById("staff-email").value.trim();
-        const pw = document.getElementById("staff-password").value.trim();
-        if (!email || !pw) {
-          showError("Enter your staff or admin credentials.");
-          return;
-        }
-        const role = email.toLowerCase().includes("admin") ? "admin" : "staff";
-        saveSessionEverywhere({
-          role: role,
-          displayName: email,
-          identifier: email,
-          branchCode: "MATATIELE",
-          signedInAt: new Date().toISOString()
+        window.location.href = "./client/dashboard.html";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Open My Policy";
+      }
+    });
+
+    staffForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      clearError();
+
+      const user = document.getElementById("staff-username").value.trim().toLowerCase();
+      const pass = document.getElementById("staff-pass").value.trim();
+
+      if ((user === "admin" || user === "owner") && pass === "grace2026") {
+        saveSession({
+          role: "admin",
+          displayName: "Nthakoana Sekese",
+          branchCode: "MATATIELE"
         });
         window.location.href = "./staff/dashboard.html";
-      });
-    })();
+        return;
+      }
+
+      if ((user === "staff" || user === "matatiele.desk") && pass === "branch2026") {
+        saveSession({
+          role: "staff",
+          displayName: "Matatiele Branch Desk",
+          branchCode: "MATATIELE"
+        });
+        window.location.href = "./staff/dashboard.html";
+        return;
+      }
+
+      showError("Invalid staff username or passcode.");
+    });
   </script>
 </body>
 </html>
