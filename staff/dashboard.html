@@ -375,12 +375,20 @@
         <!-- Claims Desk -->
         <section class="card">
           <h2>Funeral Claims Desk</h2>
-          <p class="muted">Log a bereavement claim for a main member or linked dependant. The desk automatically checks waiting periods and payment status.</p>
+          <p class="muted">Type a member's name, ID, or policy number to select the policy, then pick who passed away and log the claim.</p>
           <form id="new-claim-form">
             <div class="form-2col">
-              <div>
-                <label class="field-label" for="cl-policy">Select Policy / Main Member</label>
-                <select id="cl-policy" required></select>
+              <div class="search-box-wrap">
+                <label class="field-label" for="cl-policy-search">Search Policy / Main Member</label>
+                <input
+                  id="cl-policy-search"
+                  type="search"
+                  autocomplete="off"
+                  required
+                  placeholder="Type name, ID, or policy #..."
+                />
+                <input id="cl-policy-id" type="hidden" />
+                <ul class="dropdown-list" id="cl-policy-dropdown" role="listbox" aria-label="Matching policies"></ul>
               </div>
               <div>
                 <label class="field-label" for="cl-person">Who Passed Away?</label>
@@ -964,7 +972,9 @@
       });
     }
 
-    const clPolicySelect = document.getElementById("cl-policy");
+    const clPolicySearch = document.getElementById("cl-policy-search");
+    const clPolicyIdInput = document.getElementById("cl-policy-id");
+    const clPolicyDropdown = document.getElementById("cl-policy-dropdown");
     const clPersonSelect = document.getElementById("cl-person");
     const claimsListEl = document.getElementById("claims-list");
 
@@ -993,19 +1003,45 @@
       clPersonSelect.innerHTML = options.join("");
     }
 
-    function refreshClaimSelectors() {
-      const prev = clPolicySelect.value;
-      clPolicySelect.innerHTML = members
-        .map((m) => `<option value="${m.clientId}">${m.policyNumber} — ${m.fullName}</option>`)
-        .join("");
-      if (prev && members.some((m) => m.clientId === prev)) {
-        clPolicySelect.value = prev;
-      }
-      refreshClaimPeopleForPolicy(clPolicySelect.value);
+    function selectClaimMember(member) {
+      if (!member) return;
+      clPolicyIdInput.value = member.clientId;
+      clPolicySearch.value = `${member.policyNumber} — ${member.fullName}`;
+      clPolicyDropdown.classList.remove("open");
+      refreshClaimPeopleForPolicy(member.clientId);
     }
 
-    clPolicySelect.addEventListener("change", () => {
-      refreshClaimPeopleForPolicy(clPolicySelect.value);
+    function refreshClaimSelectors() {
+      const current = members.find((m) => m.clientId === clPolicyIdInput.value) || members[0];
+      if (current) selectClaimMember(current);
+    }
+
+    clPolicySearch.addEventListener("input", () => {
+      clPolicyIdInput.value = "";
+      const matches = searchMemberRecords(members, clPolicySearch.value).slice(0, 6);
+      if (!matches.length) {
+        clPolicyDropdown.innerHTML = `<li class="dropdown-item"><span class="dropdown-sub">No matching member found.</span></li>`;
+        clPolicyDropdown.classList.add("open");
+        return;
+      }
+      clPolicyDropdown.innerHTML = matches.map((m, i) => `
+        <li class="dropdown-item" data-cl-pick="${i}">
+          <div>
+            <strong>${m.fullName}</strong>
+            <div class="dropdown-sub">${m.policyNumber} • ${m.dependants.length} dependant(s)</div>
+          </div>
+        </li>
+      `).join("");
+      clPolicyDropdown.classList.add("open");
+      clPolicyDropdown.querySelectorAll("[data-cl-pick]").forEach((li) => {
+        li.addEventListener("click", () => selectClaimMember(matches[Number(li.dataset.clPick)]));
+      });
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest("#new-claim-form .search-box-wrap")) {
+        clPolicyDropdown.classList.remove("open");
+      }
     });
 
     function renderClaims() {
@@ -1066,8 +1102,14 @@
 
     document.getElementById("new-claim-form").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const member = members.find((m) => m.clientId === clPolicySelect.value);
-      if (!member) return;
+      const member =
+        members.find((m) => m.clientId === clPolicyIdInput.value) ||
+        searchMemberRecords(members, clPolicySearch.value)[0];
+      if (!member) {
+        showToast("Please choose a matching member from the search list first.");
+        return;
+      }
+      selectClaimMember(member);
 
       const [, deceasedName, waitingEnd] = clPersonSelect.value.split("|");
       const dateOfDeath = document.getElementById("cl-dod").value;
