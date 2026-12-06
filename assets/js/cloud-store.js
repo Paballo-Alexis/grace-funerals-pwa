@@ -2,7 +2,7 @@ export const SUPABASE_CONFIG = {
   url: "https://lruesfcfituexpmgpmru.supabase.co",
   // Paste your Supabase Project Settings -> API -> anon / publishable key below
   // (Never put a service_role secret key in browser code)
-  anonKey: ""
+  anonKey: "sb_publishable_cRPs6bAOb0mkN2GWcRQtug_ydpVkOYF"
 };
 
 const PHOTO_BUCKET = "program-photos";
