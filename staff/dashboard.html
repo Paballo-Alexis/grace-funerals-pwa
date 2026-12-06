@@ -6,6 +6,7 @@
   <title>Staff Operations Dashboard — Grace Funeral Service</title>
   <meta name="theme-color" content="#1B3B82" />
   <link rel="stylesheet" href="../assets/css/tokens.css" />
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -73,7 +74,7 @@
 
     .search-box-wrap { position: relative; flex: 1; min-width: 220px; }
     .search-row { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; align-items: flex-start; }
-    input, select {
+    input, select, textarea {
       width: 100%;
       padding: 10px 12px; border-radius: var(--radius-input);
       border: 1px solid var(--border-warm); background: var(--bg-canvas);
@@ -82,12 +83,10 @@
     .search-row > input, .search-row > select, .search-row > button { width: auto; }
     .search-box-wrap input { width: 100%; }
 
-    /* Live suggestion dropdown (top 5 matches) */
     .dropdown-list {
       position: absolute;
       top: calc(100% + 4px);
-      left: 0;
-      right: 0;
+      left: 0; right: 0;
       z-index: 35;
       background: var(--bg-surface);
       border: 1px solid var(--color-royal);
@@ -103,17 +102,14 @@
       padding: 10px 14px;
       border-bottom: 1px solid var(--border-warm);
       cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
       font-size: 0.88rem;
     }
     .dropdown-item:last-child { border-bottom: none; }
     .dropdown-item:hover { background: var(--bg-subtle); }
     .dropdown-sub { font-size: 0.78rem; color: var(--color-brown-muted); }
 
-    .cashup-fields {
+    .form-2col {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 10px;
@@ -140,6 +136,23 @@
     .badge-active { background: #dcfce7; color: #166534; }
     .badge-warn { background: var(--bg-gold-soft); color: var(--color-brown-ink); border: 1px solid var(--color-gold); }
     .badge-lapsed { background: #fee2e2; color: #991b1b; }
+
+    .barcode-preview {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1px dashed var(--border-warm);
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .barcode-preview svg {
+      max-width: 240px;
+      height: 52px;
+      display: block;
+    }
 
     .quick-pay {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
@@ -181,7 +194,7 @@
     <div class="page-head">
       <div>
         <h1>Branch Operations &amp; Scan Desk</h1>
-        <p class="muted">Type any name or policy number to pick from quick matches, scan a barcode, and record payments.</p>
+        <p class="muted">Create new member accounts, search or scan a barcode, record payments, and publish media notices.</p>
       </div>
       <div style="display: flex; gap: 8px; flex-wrap: wrap;">
         <select id="paper-width-select" aria-label="Thermal paper width">
@@ -212,9 +225,44 @@
 
     <div class="main-grid">
       <div>
+        <!-- New Member Account Creation -->
+        <section class="card">
+          <h2>Create New Member Account</h2>
+          <p class="muted">Add a new policyholder with automatic 6-month waiting period date and scannable account barcode.</p>
+          <form id="new-member-form">
+            <div class="form-2col">
+              <div>
+                <label class="field-label" for="nm-name">Full Name</label>
+                <input id="nm-name" type="text" required placeholder="e.g. Nthakoana Sekese" />
+              </div>
+              <div>
+                <label class="field-label" for="nm-id">ID / Passport Number</label>
+                <input id="nm-id" type="text" required placeholder="e.g. 9001015009081" />
+              </div>
+              <div>
+                <label class="field-label" for="nm-phone">Cell / WhatsApp Number</label>
+                <input id="nm-phone" type="tel" required placeholder="e.g. 079 790 5124" />
+              </div>
+              <div>
+                <label class="field-label" for="nm-package">Cover Plan &amp; Monthly Amount</label>
+                <select id="nm-package">
+                  <option value="Plan A Individual (<65)|170">Plan A Individual (&lt;65) — R170/mo</option>
+                  <option value="Plan A M&S (<65)|200">Plan A M&amp;S (&lt;65) — R200/mo</option>
+                  <option value="Plan B Family|130">Plan B Family — R130/mo</option>
+                  <option value="Plan C All Ages|100">Plan C All Ages — R100/mo</option>
+                </select>
+              </div>
+            </div>
+            <div style="margin-top: 12px;">
+              <button type="submit" class="btn btn-primary">Create Account &amp; Generate Barcode</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Barcode Scan & Member Lookup -->
         <section class="card">
           <h2>Find Member or Scan Barcode</h2>
-          <p class="muted">Type a name (big or small letters), ID, or policy number to see up to 5 matching people and tap to open.</p>
+          <p class="muted">Type a name (big or small letters), ID, or policy number to pick from up to 5 quick matches.</p>
           <div class="search-row">
             <div class="search-box-wrap">
               <input
@@ -222,7 +270,7 @@
                 type="search"
                 autocomplete="off"
                 data-barcode-target="true"
-                placeholder="Type name (e.g. M), ID, or policy # (e.g. GFS0001193)..."
+                placeholder="Type name (e.g. m), ID, or policy # (e.g. GFS0001193)..."
               />
               <ul class="dropdown-list" id="lookup-dropdown" role="listbox" aria-label="Matching members"></ul>
             </div>
@@ -233,10 +281,11 @@
           <div id="action-toast" class="toast" role="status" aria-live="polite"></div>
         </section>
 
+        <!-- End-of-Day Cash Count -->
         <section class="card">
           <h2>End-of-Day Cash Count</h2>
           <p class="muted" id="cashup-operator-note">Count all notes and coins in the cash box and compare with the system total.</p>
-          <div class="cashup-fields">
+          <div class="form-2col">
             <div>
               <label class="field-label" for="counted-cash-input">Cash Counted by Hand (R)</label>
               <input id="counted-cash-input" type="number" step="0.01" min="0" placeholder="e.g. 665.00" />
@@ -254,6 +303,23 @@
       </div>
 
       <aside>
+        <!-- Staff-Only Media Notices -->
+        <section class="card">
+          <h2>Post Media Notice (Staff Only)</h2>
+          <p class="muted">Publishes to the public Media page and automatically clears after 14 days.</p>
+          <form id="staff-media-form" style="display:grid; gap:10px; margin-top:10px;">
+            <input id="sm-title" type="text" required placeholder="Notice title (e.g. Memorial Service)" />
+            <select id="sm-category">
+              <option value="upcoming">Upcoming Service</option>
+              <option value="facilitation">Facilitation Work</option>
+            </select>
+            <input id="sm-date" type="date" required />
+            <textarea id="sm-caption" rows="2" required placeholder="Venue, date/time, or service details..."></textarea>
+            <button type="submit" class="btn btn-primary btn-sm">Publish to Media Page</button>
+          </form>
+          <ul class="queue-list" id="staff-media-list"></ul>
+        </section>
+
         <section class="card">
           <h2>Payment Reminders (SMS)</h2>
           <p class="muted">Short plain-text reminders with automatic opt-out support.</p>
@@ -294,7 +360,11 @@
       clearSession(true, "../login.html");
     });
 
-    const sampleMembers = [
+    const MEMBERS_STORAGE_KEY = "grace_funerals_members_v1";
+    const MEDIA_STORAGE_KEY = "grace_funerals_media_posts_v1";
+    const FOURTEEN_DAYS_MS = 14 * 24 * 60 * 60 * 1000;
+
+    const initialMembers = [
       {
         clientId: "OSFS241449",
         barcodeValue: "OSFS241449",
@@ -359,35 +429,19 @@
         monthlyPremiumZar: 100,
         status: "in_arrears",
         waitingPeriodEnd: "2026-08-10"
-      },
-      {
-        clientId: "DEMO-OSFS-0005",
-        barcodeValue: "DEMO-OSFS-0005",
-        mku: "DEMO-OSFS-0005",
-        policyNumber: "DEMO-GF-0005",
-        fullName: "Motlatsi Sekese",
-        idOrPassport: "8805055009085",
-        phone: "+27820000005",
-        packageName: "Plan A Single Parent",
-        monthlyPremiumZar: 180,
-        status: "active",
-        waitingPeriodEnd: "2026-05-01"
-      },
-      {
-        clientId: "DEMO-OSFS-0006",
-        barcodeValue: "DEMO-OSFS-0006",
-        mku: "DEMO-OSFS-0006",
-        policyNumber: "DEMO-GF-0006",
-        fullName: "Masego Mahlangu",
-        idOrPassport: "9406065009086",
-        phone: "+27820000006",
-        packageName: "Plan A Individual",
-        monthlyPremiumZar: 170,
-        status: "active",
-        waitingPeriodEnd: "2026-07-20"
       }
     ];
 
+    function loadMembers() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(MEMBERS_STORAGE_KEY) || "[]");
+        return saved.length ? saved : [...initialMembers];
+      } catch {
+        return [...initialMembers];
+      }
+    }
+
+    let members = loadMembers();
     let drawerCashZar = 0;
     let cashupLocked = false;
     const toastEl = document.getElementById("action-toast");
@@ -413,6 +467,33 @@
       return "badge badge-warn";
     }
 
+    function renderBarcodesInView() {
+      document.querySelectorAll("svg[data-barcode]").forEach((svg) => {
+        const code = String(svg.dataset.barcode || "").trim();
+        if (!code) return;
+        if (window.JsBarcode) {
+          try {
+            window.JsBarcode(svg, code, {
+              format: "CODE128",
+              displayValue: true,
+              fontSize: 12,
+              height: 36,
+              margin: 2
+            });
+            return;
+          } catch {}
+        }
+        // Fallback visual bars if offline before CDN loads
+        let bars = "";
+        for (let i = 0; i < code.length; i++) {
+          const w = (code.charCodeAt(i) % 3) + 1;
+          bars += `<rect x="${i * 8}" y="4" width="${w}" height="28" fill="#1b3b82" />`;
+        }
+        svg.setAttribute("viewBox", `0 0 ${Math.max(120, code.length * 8 + 10)} 46`);
+        svg.innerHTML = `${bars}<text x="4" y="43" font-size="10" font-family="monospace">${code}</text>`;
+      });
+    }
+
     function closeDropdown() {
       dropdownEl.classList.remove("open");
       dropdownEl.innerHTML = "";
@@ -424,7 +505,7 @@
         closeDropdown();
         return;
       }
-      const matches = searchMemberRecords(sampleMembers, q).slice(0, 5);
+      const matches = searchMemberRecords(members, q).slice(0, 5);
       if (!matches.length) {
         dropdownEl.innerHTML = `<li class="dropdown-item"><span class="dropdown-sub">No matching names or policies found.</span></li>`;
         dropdownEl.classList.add("open");
@@ -467,6 +548,9 @@
             </div>
             <span class="${statusBadgeClass(m.status)}">${m.status}</span>
           </div>
+          <div class="barcode-preview" aria-label="Account barcode for ${m.barcodeValue}">
+            <svg data-barcode="${m.barcodeValue}"></svg>
+          </div>
           <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
             <button type="button" class="btn btn-outline btn-sm" data-print-slip="${idx}">Print Barcode Slip</button>
           </div>
@@ -482,9 +566,13 @@
         </div>
       `).join("");
 
+      renderBarcodesInView();
+
       resultsEl.querySelectorAll("[data-print-slip]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const m = list[Number(btn.dataset.printSlip)];
+          const slipEl = resultsEl.querySelectorAll(".member-item")[Number(btn.dataset.printSlip)]?.querySelector("svg[data-barcode]");
+          const barcodeMarkup = slipEl ? slipEl.outerHTML : `<div>${m.barcodeValue}</div>`;
           printThermalSlip({
             widthMm: Number(paperSelect.value),
             slipType: "member_card",
@@ -493,11 +581,12 @@
             fullName: m.fullName,
             policyNumber: m.policyNumber,
             barcodeValue: m.barcodeValue,
+            barcodeMarkup,
             packageName: m.packageName,
             policyStatus: m.status,
             waitingPeriodEnd: m.waitingPeriodEnd
           });
-          showToast(`Printed ${paperSelect.value}mm barcode slip for ${m.fullName}.`);
+          showToast(`Printed ${paperSelect.value}mm barcode slip (${m.barcodeValue}) for ${m.fullName}.`);
         });
       });
 
@@ -534,14 +623,116 @@
       });
     }
 
+    // Create new member account
+    document.getElementById("new-member-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fullName = document.getElementById("nm-name").value.trim();
+      const idOrPassport = document.getElementById("nm-id").value.trim();
+      const phone = document.getElementById("nm-phone").value.trim();
+      const [packageName, monthlyStr] = document.getElementById("nm-package").value.split("|");
+      const monthlyPremiumZar = Number(monthlyStr || 170);
+
+      const suffix = String(Date.now()).slice(-6);
+      const clientId = `OSFS${suffix}`;
+      const policyNumber = `GFS${suffix}`;
+
+      const waitingDate = new Date();
+      waitingDate.setMonth(waitingDate.getMonth() + 6);
+      const waitingPeriodEnd = waitingDate.toISOString().slice(0, 10);
+
+      const created = {
+        clientId,
+        barcodeValue: clientId,
+        mku: clientId,
+        policyNumber,
+        fullName,
+        idOrPassport,
+        phone,
+        packageName,
+        monthlyPremiumZar,
+        status: "active",
+        waitingPeriodEnd
+      };
+
+      members.unshift(created);
+      try { localStorage.setItem(MEMBERS_STORAGE_KEY, JSON.stringify(members)); } catch {}
+      e.target.reset();
+      lookupInput.value = fullName;
+      renderResults([created]);
+      showToast(`Created account for ${fullName} (${policyNumber} • Barcode ${clientId}).`);
+    });
+
+    // Staff-only media publishing (14-day window)
+    function loadActiveMedia() {
+      const now = Date.now();
+      let list = [];
+      try { list = JSON.parse(localStorage.getItem(MEDIA_STORAGE_KEY) || "[]"); } catch {}
+      const active = list.filter((item) => Number(item.expiresAt) > now);
+      try { localStorage.setItem(MEDIA_STORAGE_KEY, JSON.stringify(active)); } catch {}
+      return active;
+    }
+
+    let staffMediaList = loadActiveMedia();
+    const staffMediaListEl = document.getElementById("staff-media-list");
+
+    function renderStaffMediaList() {
+      if (!staffMediaList.length) {
+        staffMediaListEl.innerHTML = `<li class="queue-item"><span class="muted">No active media notices right now.</span></li>`;
+        return;
+      }
+      staffMediaListEl.innerHTML = staffMediaList.map((item) => `
+        <li class="queue-item">
+          <strong>${item.title}</strong>
+          <div class="muted" style="font-size:0.8rem;">${item.eventDate} • ${item.category}</div>
+          <div style="margin-top:6px;">
+            <button type="button" class="btn btn-outline btn-sm" data-remove-media="${item.id}">Remove Notice</button>
+          </div>
+        </li>
+      `).join("");
+
+      staffMediaListEl.querySelectorAll("[data-remove-media]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          staffMediaList = staffMediaList.filter((m) => m.id !== btn.dataset.removeMedia);
+          try { localStorage.setItem(MEDIA_STORAGE_KEY, JSON.stringify(staffMediaList)); } catch {}
+          renderStaffMediaList();
+          showToast("Removed media notice.");
+        });
+      });
+    }
+
+    document.getElementById("staff-media-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const now = Date.now();
+      const title = document.getElementById("sm-title").value.trim();
+      const category = document.getElementById("sm-category").value;
+      const eventDate = document.getElementById("sm-date").value;
+      const caption = document.getElementById("sm-caption").value.trim();
+
+      staffMediaList.unshift({
+        id: `media-${now}`,
+        category,
+        title,
+        eventDate,
+        caption,
+        imageUrl: category === "upcoming" ? "./assets/media/pkg-family-sanctuary-card.webp" : "./assets/media/about-parlour-exterior.webp",
+        createdAt: now,
+        expiresAt: now + FOURTEEN_DAYS_MS
+      });
+
+      try { localStorage.setItem(MEDIA_STORAGE_KEY, JSON.stringify(staffMediaList)); } catch {}
+      e.target.reset();
+      renderStaffMediaList();
+      showToast(`Published "${title}" to the Media page for 14 days.`);
+    });
+
     function runLookup(query) {
       lookupInput.value = query;
-      renderResults(searchMemberRecords(sampleMembers, query));
+      renderResults(searchMemberRecords(members, query));
     }
 
     lookupInput.addEventListener("input", () => {
       renderDropdown(lookupInput.value);
-      renderResults(searchMemberRecords(sampleMembers, lookupInput.value));
+      renderResults(searchMemberRecords(members, lookupInput.value));
     });
 
     document.addEventListener("click", (e) => {
@@ -610,7 +801,8 @@
     `;
 
     updateCashKpis();
-    renderResults(sampleMembers);
+    renderResults(members);
+    renderStaffMediaList();
   </script>
 </body>
 </html>
