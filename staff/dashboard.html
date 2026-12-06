@@ -154,6 +154,24 @@
       display: block;
     }
 
+    .qr-box {
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px solid var(--border-warm);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .qr-box img {
+      width: 96px;
+      height: 96px;
+      border-radius: 8px;
+      border: 1px solid var(--border-warm);
+    }
+
     .quick-pay {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
       gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border-warm);
@@ -194,7 +212,7 @@
     <div class="page-head">
       <div>
         <h1>Branch Operations &amp; Scan Desk</h1>
-        <p class="muted">Create new member accounts, search or scan a barcode, record payments, and publish media notices.</p>
+        <p class="muted">Create member accounts, search or scan a barcode, record payments, and build digital QR programs.</p>
       </div>
       <div style="display: flex; gap: 8px; flex-wrap: wrap;">
         <select id="paper-width-select" aria-label="Thermal paper width">
@@ -303,19 +321,54 @@
       </div>
 
       <aside>
-        <!-- Staff-Only Media Notices -->
+        <!-- Staff-Only Media & Digital QR Program Builder -->
         <section class="card">
-          <h2>Post Media Notice (Staff Only)</h2>
-          <p class="muted">Publishes to the public Media page and automatically clears after 14 days.</p>
+          <h2>Post Media / Digital QR Program</h2>
+          <p class="muted">Upload a poster/tribute photo, add an optional video link, and generate a QR program code (auto-clears after 14 days).</p>
           <form id="staff-media-form" style="display:grid; gap:10px; margin-top:10px;">
-            <input id="sm-title" type="text" required placeholder="Notice title (e.g. Memorial Service)" />
-            <select id="sm-category">
-              <option value="upcoming">Upcoming Service</option>
-              <option value="facilitation">Facilitation Work</option>
-            </select>
-            <input id="sm-date" type="date" required />
-            <textarea id="sm-caption" rows="2" required placeholder="Venue, date/time, or service details..."></textarea>
-            <button type="submit" class="btn btn-primary btn-sm">Publish to Media Page</button>
+            <div>
+              <label class="field-label" for="sm-title">Full Name / Service Title</label>
+              <input id="sm-title" type="text" required placeholder="e.g. Memorial Service — Late Mrs. M. Mokoena" />
+            </div>
+            <div>
+              <label class="field-label" for="sm-visibility">Who Can See This?</label>
+              <select id="sm-visibility">
+                <option value="qr_only">QR Code Program Only (Hidden from Public Media Page)</option>
+                <option value="public">Public Media Page + QR Code Program</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="sm-category">Category</label>
+              <select id="sm-category">
+                <option value="upcoming">Upcoming Service / Program</option>
+                <option value="facilitation">Facilitation Work</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="sm-date">Service Date</label>
+              <input id="sm-date" type="date" required />
+            </div>
+            <div>
+              <label class="field-label" for="sm-venue">Church / Home / Cemetery Venue</label>
+              <input id="sm-venue" type="text" placeholder="e.g. Matatiele Town Hall & Cemetery" />
+            </div>
+            <div>
+              <label class="field-label" for="sm-photo">Upload Poster / Tribute Photo (Optional)</label>
+              <input id="sm-photo" type="file" accept="image/*" />
+            </div>
+            <div>
+              <label class="field-label" for="sm-video">Tribute / Livestream Video Link (Optional)</label>
+              <input id="sm-video" type="url" placeholder="https://youtube.com/... or Facebook video link" />
+            </div>
+            <div>
+              <label class="field-label" for="sm-caption">Short Notice / Obituary Note</label>
+              <textarea id="sm-caption" rows="2" required placeholder="Service times, cortege departure, or tribute summary..."></textarea>
+            </div>
+            <div>
+              <label class="field-label" for="sm-program-order">Order of Service (For Digital Program Page)</label>
+              <textarea id="sm-program-order" rows="4" placeholder="1. Opening Prayer & Hymn&#10;2. Scripture Reading&#10;3. Obituary & Tributes&#10;4. Sermon & Committal"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Publish &amp; Generate QR Code</button>
           </form>
           <ul class="queue-list" id="staff-media-list"></ul>
         </section>
@@ -483,7 +536,6 @@
             return;
           } catch {}
         }
-        // Fallback visual bars if offline before CDN loads
         let bars = "";
         for (let i = 0; i < code.length; i++) {
           const w = (code.charCodeAt(i) % 3) + 1;
@@ -623,7 +675,6 @@
       });
     }
 
-    // Create new member account
     document.getElementById("new-member-form").addEventListener("submit", (e) => {
       e.preventDefault();
       const fullName = document.getElementById("nm-name").value.trim();
@@ -662,7 +713,34 @@
       showToast(`Created account for ${fullName} (${policyNumber} • Barcode ${clientId}).`);
     });
 
-    // Staff-only media publishing (14-day window)
+    // Helper: compress uploaded photo into data URL so localStorage handles it smoothly
+    function readAndResizePhoto(file) {
+      return new Promise((resolve) => {
+        if (!file) {
+          resolve("");
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 720;
+            const scale = img.width > maxW ? maxW / img.width : 1;
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.78));
+          };
+          img.onerror = () => resolve("");
+          img.src = reader.result;
+        };
+        reader.onerror = () => resolve("");
+        reader.readAsDataURL(file);
+      });
+    }
+
     function loadActiveMedia() {
       const now = Date.now();
       let list = [];
@@ -675,54 +753,96 @@
     let staffMediaList = loadActiveMedia();
     const staffMediaListEl = document.getElementById("staff-media-list");
 
+    function buildProgramUrl(programCode) {
+      const base = new URL("../program.html", window.location.href);
+      base.searchParams.set("code", programCode);
+      return base.toString();
+    }
+
     function renderStaffMediaList() {
       if (!staffMediaList.length) {
-        staffMediaListEl.innerHTML = `<li class="queue-item"><span class="muted">No active media notices right now.</span></li>`;
+        staffMediaListEl.innerHTML = `<li class="queue-item"><span class="muted">No active media notices or QR programs right now.</span></li>`;
         return;
       }
-      staffMediaListEl.innerHTML = staffMediaList.map((item) => `
-        <li class="queue-item">
-          <strong>${item.title}</strong>
-          <div class="muted" style="font-size:0.8rem;">${item.eventDate} • ${item.category}</div>
-          <div style="margin-top:6px;">
-            <button type="button" class="btn btn-outline btn-sm" data-remove-media="${item.id}">Remove Notice</button>
-          </div>
-        </li>
-      `).join("");
+      staffMediaListEl.innerHTML = staffMediaList.map((item) => {
+        const progUrl = buildProgramUrl(item.programCode || item.id);
+        const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(progUrl)}`;
+        return `
+          <li class="queue-item">
+            <strong>${item.title}</strong>
+            <div class="muted" style="font-size:0.8rem;">
+              ${item.eventDate} • ${item.visibility === "qr_only" ? "QR Program Only" : "Public + QR"} • Code: <strong>${item.programCode || item.id}</strong>
+            </div>
+            <div class="qr-box">
+              <img src="${qrImgUrl}" alt="QR code for ${item.title}" />
+              <div style="font-size:0.8rem; flex:1; min-width:140px;">
+                <div>Save or print this QR code onto the printed funeral booklet.</div>
+                <div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;">
+                  <a class="btn btn-outline btn-sm" href="${progUrl}" target="_blank" rel="noopener">Open Program</a>
+                  <button type="button" class="btn btn-outline btn-sm" data-remove-media="${item.id}">Remove</button>
+                </div>
+              </div>
+            </div>
+          </li>
+        `;
+      }).join("");
 
       staffMediaListEl.querySelectorAll("[data-remove-media]").forEach((btn) => {
         btn.addEventListener("click", () => {
           staffMediaList = staffMediaList.filter((m) => m.id !== btn.dataset.removeMedia);
           try { localStorage.setItem(MEDIA_STORAGE_KEY, JSON.stringify(staffMediaList)); } catch {}
           renderStaffMediaList();
-          showToast("Removed media notice.");
+          showToast("Removed media / program entry.");
         });
       });
     }
 
-    document.getElementById("staff-media-form").addEventListener("submit", (e) => {
+    document.getElementById("staff-media-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const now = Date.now();
       const title = document.getElementById("sm-title").value.trim();
+      const visibility = document.getElementById("sm-visibility").value;
       const category = document.getElementById("sm-category").value;
       const eventDate = document.getElementById("sm-date").value;
+      const venue = document.getElementById("sm-venue").value.trim();
+      const videoUrl = document.getElementById("sm-video").value.trim();
       const caption = document.getElementById("sm-caption").value.trim();
+      const programOrder = document.getElementById("sm-program-order").value.trim();
+      const photoFile = document.getElementById("sm-photo").files[0];
+
+      const uploadedDataUrl = await readAndResizePhoto(photoFile);
+      const fallbackImg = category === "upcoming"
+        ? "./assets/media/pkg-family-sanctuary-card.webp"
+        : "./assets/media/about-parlour-exterior.webp";
+
+      const programCode = `GFS-${String(now).slice(-5)}`;
 
       staffMediaList.unshift({
         id: `media-${now}`,
+        programCode,
+        visibility,
         category,
         title,
         eventDate,
+        venue,
+        videoUrl,
         caption,
-        imageUrl: category === "upcoming" ? "./assets/media/pkg-family-sanctuary-card.webp" : "./assets/media/about-parlour-exterior.webp",
+        programOrder,
+        imageUrl: uploadedDataUrl || fallbackImg,
         createdAt: now,
         expiresAt: now + FOURTEEN_DAYS_MS
       });
 
-      try { localStorage.setItem(MEDIA_STORAGE_KEY, JSON.stringify(staffMediaList)); } catch {}
+      try {
+        localStorage.setItem(MEDIA_STORAGE_KEY, JSON.stringify(staffMediaList));
+      } catch {
+        showToast("Storage is full—try a smaller photo or remove an older notice.");
+        return;
+      }
+
       e.target.reset();
       renderStaffMediaList();
-      showToast(`Published "${title}" to the Media page for 14 days.`);
+      showToast(`Created digital program (${programCode}) with QR code for "${title}".`);
     });
 
     function runLookup(query) {
