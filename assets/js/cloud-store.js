@@ -1,14 +1,18 @@
 export const SUPABASE_CONFIG = {
   url: "https://lruesfcfituexpmgpmru.supabase.co",
   // Paste your Supabase Project Settings -> API -> anon / publishable key below
-  // (Never put a service_role secret key in browser code)
+  // (Never put a service_role or secret key in browser code)
   anonKey: "sb_publishable_cRPs6bAOb0mkN2GWcRQtug_ydpVkOYF"
 };
 
 const PHOTO_BUCKET = "program-photos";
 
 export function isSupabaseReady() {
-  return Boolean(SUPABASE_CONFIG.url && SUPABASE_CONFIG.anonKey);
+  return Boolean(
+    SUPABASE_CONFIG.url &&
+      SUPABASE_CONFIG.anonKey &&
+      !SUPABASE_CONFIG.anonKey.includes("PASTE_YOUR_")
+  );
 }
 
 async function sbRequest(path, { method = "GET", body = null, prefer = "return=representation" } = {}) {
@@ -94,6 +98,60 @@ export async function fetchMembersWithDependantsFromCloud() {
   }));
 }
 
+export async function findMemberForLoginCloud(identifier) {
+  if (!isSupabaseReady()) return null;
+  const raw = String(identifier || "").trim();
+  if (!raw) return null;
+
+  const digits = raw.replace(/\D/g, "");
+  const phoneVariants = new Set([raw]);
+  if (digits.startsWith("0") && digits.length === 10) {
+    phoneVariants.add(`+27${digits.slice(1)}`);
+  } else if (digits.startsWith("27") && digits.length === 11) {
+    phoneVariants.add(`0${digits.slice(2)}`);
+    phoneVariants.add(`+${digits}`);
+  }
+
+  const orFilters = [
+    `client_id.ilike.${encodeURIComponent(raw)}`,
+    `policy_number.ilike.${encodeURIComponent(raw)}`,
+    `id_or_passport.eq.${encodeURIComponent(raw)}`
+  ];
+  phoneVariants.forEach((p) => {
+    orFilters.push(`phone.eq.${encodeURIComponent(p)}`);
+  });
+
+  const rows = await sbRequest(`members?or=(${orFilters.join(",")})&limit=1`);
+  if (!rows || !rows.length) return null;
+  const r = rows[0];
+
+  const depRows = await sbRequest(
+    `dependants?member_client_id=eq.${encodeURIComponent(r.client_id)}&order=created_at.asc`
+  );
+
+  return {
+    clientId: r.client_id,
+    policyNumber: r.policy_number,
+    fullName: r.full_name,
+    idOrPassport: r.id_or_passport,
+    phone: r.phone,
+    branchCode: r.branch_code || "MATATIELE",
+    packageName: r.package_name,
+    monthlyPremiumZar: Number(r.monthly_premium_zar || 0),
+    joiningFeeZar: Number(r.joining_fee_zar || 0),
+    joiningFeePaid: Boolean(r.joining_fee_paid),
+    status: r.status || "active",
+    waitingPeriodEnd: r.waiting_period_end || "",
+    dependants: (depRows || []).map((d) => ({
+      depId: d.dep_id,
+      fullName: d.full_name,
+      relation: d.relation,
+      idOrDob: d.id_or_dob,
+      waitingPeriodEnd: d.waiting_period_end || ""
+    }))
+  };
+}
+
 export async function syncMemberToCloud(member) {
   if (!isSupabaseReady()) return;
   await sbRequest("members?on_conflict=client_id", {
@@ -174,6 +232,24 @@ export async function fetchClaimsFromCloud() {
   }));
 }
 
+export async function fetchClaimsByPolicyCloud(policyNumber) {
+  if (!isSupabaseReady() || !policyNumber) return [];
+  const rows = await sbRequest(
+    `claims?policy_number=eq.${encodeURIComponent(policyNumber)}&order=created_at.desc`
+  );
+  return (rows || []).map((r) => ({
+    claimNumber: r.claim_number,
+    policyNumber: r.policy_number,
+    deceasedName: r.deceased_name,
+    dateOfDeath: r.date_of_death,
+    causeType: r.cause_type,
+    claimant: r.claimant,
+    flags: Array.isArray(r.flags) ? r.flags : [],
+    stage: r.stage || "submitted",
+    createdAt: r.created_at
+  }));
+}
+
 export async function upsertClaimCloud(claim) {
   if (!isSupabaseReady()) return;
   await sbRequest("claims?on_conflict=claim_number", {
@@ -211,6 +287,33 @@ export async function fetchMediaProgramsFromCloud() {
     createdAt: Number(r.created_at || now),
     expiresAt: Number(r.expires_at || now + 14 * 86400000)
   }));
+}
+
+export async function fetchProgramByCodeCloud(programCode) {
+  if (!isSupabaseReady()) return null;
+  const code = String(programCode || "").trim().toUpperCase();
+  if (!code) return null;
+  const now = Date.now();
+  const rows = await sbRequest(
+    `media_programs?program_code=ilike.${encodeURIComponent(code)}&expires_at=gt.${now}&limit=1`
+  );
+  if (!rows || !rows.length) return null;
+  const r = rows[0];
+  return {
+    id: r.id,
+    programCode: r.program_code,
+    visibility: r.visibility || "qr_only",
+    category: r.category || "upcoming",
+    title: r.title,
+    eventDate: r.event_date || "",
+    venue: r.venue || "",
+    videoUrl: r.video_url || "",
+    caption: r.caption || "",
+    programOrder: r.program_order || "",
+    imageUrl: r.image_url || "",
+    createdAt: Number(r.created_at || now),
+    expiresAt: Number(r.expires_at || now + 14 * 86400000)
+  };
 }
 
 export async function upsertMediaProgramCloud(item) {
