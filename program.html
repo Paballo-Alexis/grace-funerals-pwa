@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Funeral Service Program — Grace Funeral Service</title>
+  <meta name="theme-color" content="#1B3B82" />
+  <link rel="stylesheet" href="./assets/css/tokens.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-canvas);
+      color: var(--color-brown-ink);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      position: relative;
+      overflow-x: hidden;
+    }
+    .floral-backdrop {
+      position: fixed;
+      inset: -24px;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 22% 18%, rgba(250, 248, 245, 0.32), rgba(250, 248, 245, 0.62)),
+        url("./assets/media/floral-backdrop.webp") left center / cover no-repeat;
+      filter: blur(9px);
+      opacity: 0.92;
+      pointer-events: none;
+    }
+    header, main, footer { position: relative; z-index: 1; }
+    .container { max-width: 820px; margin: 0 auto; padding: 0 20px; }
+
+    header {
+      padding: 14px 0;
+      background: rgba(250, 248, 245, 0.84);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-warm);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--color-royal);
+    }
+    .brand img { height: 40px; width: auto; display: block; }
+    .brand-name { font-family: var(--font-display); font-size: 1.12rem; font-weight: 600; }
+
+    .mist-card {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.92) 0%, rgba(244, 240, 234, 0.86) 100%);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      border-radius: 26px;
+      padding: 28px 24px;
+      box-shadow: 0 16px 40px rgba(44, 34, 30, 0.08);
+      margin: 26px 0;
+    }
+
+    .eyebrow {
+      font-size: 0.78rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-gold);
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 6px;
+    }
+    h1 {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 4vw, 2.5rem);
+      color: var(--color-royal);
+      text-align: center;
+      font-weight: 600;
+      line-height: 1.18;
+    }
+    .subtitle {
+      text-align: center;
+      color: var(--color-brown-muted);
+      font-size: 0.95rem;
+      margin-top: 6px;
+    }
+
+    .tribute-photo {
+      width: min(260px, 75vw);
+      height: 290px;
+      object-fit: cover;
+      border-radius: 20px;
+      border: 3px solid var(--color-gold);
+      box-shadow: 0 14px 30px rgba(44, 34, 30, 0.14);
+      margin: 20px auto;
+      display: block;
+    }
+
+    .meta-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin: 18px 0;
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid var(--border-warm);
+      font-size: 0.9rem;
+    }
+    .meta-strip strong { display: block; font-size: 0.76rem; text-transform: uppercase; color: var(--color-gold); letter-spacing: 0.06em; }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      color: var(--color-royal);
+      margin: 20px 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border-warm);
+    }
+    .program-lines {
+      white-space: pre-line;
+      font-size: 0.96rem;
+      color: var(--color-brown-ink);
+      background: rgba(255, 255, 255, 0.7);
+      padding: 16px;
+      border-radius: 16px;
+      border: 1px solid var(--border-warm);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      border: 1px solid transparent;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--color-royal); color: #fff; }
+    .btn-outline { background: rgba(255, 255, 255, 0.9); color: var(--color-royal); border-color: var(--border-warm); }
+
+    .code-gate {
+      max-width: 420px;
+      margin: 40px auto;
+      text-align: center;
+    }
+    .code-gate input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: var(--radius-input);
+      border: 1px solid var(--border-warm);
+      margin: 12px 0;
+      font-size: 1rem;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: var(--color-brown-muted);
+      font-size: 0.84rem;
+    }
+
+    @media print {
+      .floral-backdrop, header, .no-print { display: none !important; }
+      .mist-card { box-shadow: none; border: none; background: #fff; margin: 0; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="floral-backdrop" aria-hidden="true"></div>
+
+  <header class="no-print">
+    <div class="container nav">
+      <a class="brand" href="./index.html">
+        <img src="./assets/media/brand-logo-primary.png" alt="Grace Funeral Service" />
+        <span class="brand-name">Grace Funeral Service</span>
+      </a>
+      <button type="button" class="btn btn-outline" onclick="window.print()">Print / Save Program</button>
+    </div>
+  </header>
+
+  <main class="container" id="program-root"></main>
+
+  <footer>
+    Facilitated with Dignity by Grace Funeral Service · 98 High Street, Matatiele · 079 790 5124
+  </footer>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "grace_funerals_media_posts_v1";
+      const root = document.getElementById("program-root");
+      const params = new URLSearchParams(window.location.search);
+      const requestedCode = (params.get("code") || "").trim().toUpperCase();
+
+      function loadAllValidPosts() {
+        const now = Date.now();
+        try {
+          const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+          return list.filter((item) => Number(item.expiresAt) > now);
+        } catch {
+          return [];
+        }
+      }
+
+      function renderGate(errorMsg = "") {
+        root.innerHTML = `
+          <section class="mist-card code-gate">
+            <div class="eyebrow">Digital Funeral Program</div>
+            <h1 style="font-size:1.65rem;">Enter Program Code</h1>
+            <p class="subtitle">Scan the QR code on the printed service booklet or type the family's program code below.</p>
+            <form id="gate-form">
+              <input id="gate-code-input" type="text" required placeholder="e.g. GFS-2026" value="${requestedCode}" />
+              <button type="submit" class="btn btn-primary" style="width:100%;">Open Service Program</button>
+            </form>
+            ${errorMsg ? `<p style="color:#991b1b; margin-top:10px; font-size:0.88rem;">${errorMsg}</p>` : ""}
+          </section>
+        `;
+        document.getElementById("gate-form").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const code = document.getElementById("gate-code-input").value.trim().toUpperCase();
+          if (!code) return;
+          window.location.search = `?code=${encodeURIComponent(code)}`;
+        });
+      }
+
+      function renderProgram(item) {
+        const photoHtml = item.imageUrl
+          ? `<img class="tribute-photo" src="${item.imageUrl}" alt="${item.title}" />`
+          : "";
+        const videoHtml = item.videoUrl
+          ? `<div class="no-print" style="text-align:center; margin:14px 0;">
+               <a class="btn btn-primary" href="${item.videoUrl}" target="_blank" rel="noopener">Watch Tribute / Livestream Video</a>
+             </div>`
+          : "";
+        const orderHtml = item.programOrder
+          ? `<h2 class="section-title">Order of Service</h2>
+             <div class="program-lines">${item.programOrder}</div>`
+          : "";
+
+        root.innerHTML = `
+          <article class="mist-card">
+            <div class="eyebrow">In Loving Memory · Digital Program</div>
+            <h1>${item.title}</h1>
+            <p class="subtitle">${item.caption || ""}</p>
+            ${photoHtml}
+            ${videoHtml}
+            <div class="meta-strip">
+              <div><strong>Service Date</strong>${item.eventDate || "Confirmed with Family"}</div>
+              <div><strong>Venue / Cemetery</strong>${item.venue || "Matatiele"}</div>
+              <div><strong>Program Code</strong>${item.programCode || "GFS-PROGRAM"}</div>
+            </div>
+            ${orderHtml}
+          </article>
+        `;
+      }
+
+      const posts = loadAllValidPosts();
+      if (!requestedCode) {
+        renderGate();
+        return;
+      }
+
+      const match = posts.find(
+        (p) => String(p.programCode || "").trim().toUpperCase() === requestedCode || String(p.id || "").toUpperCase() === requestedCode
+      );
+
+      if (!match) {
+        renderGate("We couldn't find an active program for that code. Please check the code on the printed booklet.");
+        return;
+      }
+
+      renderProgram(match);
+    })();
+  </script>
+</body>
+</html>
