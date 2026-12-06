@@ -275,6 +275,7 @@
       </div>
       <div class="nav-actions">
         <span class="staff-pill" id="staff-session-info">Loading session...</span>
+        <span class="staff-pill" id="cloud-status-pill" style="background:var(--bg-subtle);border-color:var(--border-warm);">Checking Cloud...</span>
         <button type="button" class="btn btn-outline btn-sm" id="logout-btn">Sign Out</button>
       </div>
     </div>
@@ -509,6 +510,22 @@
     import { createBarcodeScanner, searchMemberRecords } from "../assets/js/barcode-scanner.js";
     import { printThermalSlip } from "../assets/js/thermal-print.js";
     import { buildCompliantSms } from "../assets/js/sms-helper.js";
+    import {
+      isSupabaseReady,
+      uploadProgramPhoto,
+      fetchMembersWithDependantsFromCloud,
+      syncMemberToCloud,
+      syncDependantToCloud,
+      deleteDependantFromCloud,
+      recordLedgerEntryCloud,
+      recordCashupCloud,
+      fetchClaimsFromCloud,
+      upsertClaimCloud,
+      fetchMediaProgramsFromCloud,
+      upsertMediaProgramCloud,
+      deleteMediaProgramFromCloud,
+      writeAuditLogCloud
+    } from "../assets/js/cloud-store.js";
 
     const session = requireRole(["staff", "admin"], { loginPath: "../login.html" });
     if (!session) throw new Error("Redirecting unauthenticated user");
@@ -517,6 +534,9 @@
       `${session.displayName} (${session.role.toUpperCase()}) • ${session.branchCode}`;
     document.getElementById("cashup-operator-note").textContent =
       `Cash box handled by ${session.displayName} (${session.role}) at ${session.branchCode}.`;
+
+    const cloudPillEl = document.getElementById("cloud-status-pill");
+    cloudPillEl.textContent = isSupabaseReady() ? "Supabase Connected" : "Local Cache Only";
 
     document.getElementById("logout-btn").addEventListener("click", () => {
       clearSession(true, "../login.html");
@@ -551,76 +571,34 @@
             waitingPeriodEnd: "2027-05-23"
           }
         ]
-      },
-      {
-        clientId: "DEMO-OSFS-0001",
-        barcodeValue: "DEMO-OSFS-0001",
-        mku: "DEMO-OSFS-0001",
-        policyNumber: "DEMO-GF-0001",
-        fullName: "Thabo Demo Mokoena",
-        idOrPassport: "8001015009087",
-        phone: "+27820000001",
-        packageName: "Family Sanctuary",
-        monthlyPremiumZar: 265,
-        joiningFeeZar: 100,
-        joiningFeePaid: true,
-        status: "active",
-        waitingPeriodEnd: "2025-11-01",
-        dependants: [
-          {
-            depId: "DEP-201",
-            fullName: "Lerato Mokoena",
-            relation: "Spouse",
-            idOrDob: "8204150009081",
-            waitingPeriodEnd: "2025-11-01"
-          },
-          {
-            depId: "DEP-202",
-            fullName: "Kabelo Mokoena",
-            relation: "Child",
-            idOrDob: "2014-06-19",
-            waitingPeriodEnd: "2025-11-01"
-          }
-        ]
-      },
-      {
-        clientId: "DEMO-OSFS-0002",
-        barcodeValue: "DEMO-OSFS-0002",
-        mku: "DEMO-OSFS-0002",
-        policyNumber: "DEMO-GF-0002",
-        fullName: "Mpho Nkosi",
-        idOrPassport: "8502025009082",
-        phone: "+27820000002",
-        packageName: "Plan A Individual",
-        monthlyPremiumZar: 170,
-        joiningFeeZar: 100,
-        joiningFeePaid: false,
-        status: "active",
-        waitingPeriodEnd: "2026-06-01",
-        dependants: []
       }
     ];
 
-    function loadMembers() {
+    function normalizeMembers(rawList) {
+      return (rawList || []).map((m) => ({
+        ...m,
+        barcodeValue: m.barcodeValue || m.clientId,
+        mku: m.mku || m.clientId,
+        joiningFeeZar: Number(m.joiningFeeZar ?? 100),
+        joiningFeePaid: m.joiningFeePaid !== undefined ? Boolean(m.joiningFeePaid) : true,
+        dependants: Array.isArray(m.dependants) ? m.dependants : []
+      }));
+    }
+
+    function loadLocalMembers() {
       try {
         const saved = JSON.parse(localStorage.getItem(MEMBERS_STORAGE_KEY) || "[]");
-        const base = saved.length ? saved : [...initialMembers];
-        return base.map((m) => ({
-          ...m,
-          joiningFeeZar: Number(m.joiningFeeZar ?? 100),
-          joiningFeePaid: m.joiningFeePaid !== undefined ? Boolean(m.joiningFeePaid) : true,
-          dependants: Array.isArray(m.dependants) ? m.dependants : []
-        }));
+        return normalizeMembers(saved.length ? saved : initialMembers);
       } catch {
-        return [...initialMembers];
+        return normalizeMembers(initialMembers);
       }
     }
 
-    function saveMembers() {
+    function saveLocalMembers() {
       try { localStorage.setItem(MEMBERS_STORAGE_KEY, JSON.stringify(members)); } catch {}
     }
 
-    function loadClaims() {
+    function loadLocalClaims() {
       try {
         return JSON.parse(localStorage.getItem(CLAIMS_STORAGE_KEY) || "[]");
       } catch {
@@ -628,12 +606,12 @@
       }
     }
 
-    function saveClaims() {
+    function saveLocalClaims() {
       try { localStorage.setItem(CLAIMS_STORAGE_KEY, JSON.stringify(claims)); } catch {}
     }
 
-    let members = loadMembers();
-    let claims = loadClaims();
+    let members = loadLocalMembers();
+    let claims = loadLocalClaims();
     let drawerCashZar = 0;
     let cashupLocked = false;
     const toastEl = document.getElementById("action-toast");
@@ -645,6 +623,18 @@
     function showToast(msg) {
       toastEl.textContent = msg;
       toastEl.classList.add("show");
+    }
+
+    function logAudit(action, entityType, entityId, details = {}) {
+      writeAuditLogCloud({
+        actorName: session.displayName,
+        actorRole: session.role,
+        branchCode: session.branchCode,
+        action,
+        entityType,
+        entityId,
+        details
+      });
     }
 
     function updateCashKpis() {
@@ -773,7 +763,6 @@
               <button type="button" class="btn btn-outline btn-sm" data-print-slip="${idx}">Print Barcode Slip</button>
             </div>
 
-            <!-- Linked Family Dependants -->
             <div class="dep-box">
               <div class="dep-box-title">Family Dependants on This Policy (${m.dependants.length})</div>
               <ul class="dep-list">${depsHtml}</ul>
@@ -789,7 +778,6 @@
               </form>
             </div>
 
-            <!-- Quick Payment -->
             <div class="quick-pay">
               <select data-pay-type="${idx}" aria-label="What is being paid">
                 ${needsJoiningFee
@@ -813,7 +801,6 @@
 
       renderBarcodesInView();
 
-      // Update payment amount input automatically if staff switches payment type dropdown
       resultsEl.querySelectorAll("[data-pay-type]").forEach((sel) => {
         sel.addEventListener("change", () => {
           const idx = Number(sel.dataset.payType);
@@ -830,9 +817,8 @@
         });
       });
 
-      // Add dependant handler
       resultsEl.querySelectorAll("[data-add-dep-form]").forEach((form) => {
-        form.addEventListener("submit", (e) => {
+        form.addEventListener("submit", async (e) => {
           e.preventDefault();
           const clientId = form.dataset.addDepForm;
           const member = members.find((item) => item.clientId === clientId);
@@ -847,32 +833,46 @@
           const waitDate = new Date();
           waitDate.setMonth(waitDate.getMonth() + 6);
 
-          member.dependants.push({
+          const newDep = {
             depId: `DEP-${String(Date.now()).slice(-5)}`,
             fullName: depName,
             relation: depRelation,
             idOrDob: depIdDob,
             waitingPeriodEnd: waitDate.toISOString().slice(0, 10)
-          });
+          };
 
-          saveMembers();
+          member.dependants.push(newDep);
+          saveLocalMembers();
           refreshClaimSelectors();
           renderResults(searchMemberRecords(members, lookupInput.value));
-          showToast(`Linked ${depName} (${depRelation}) to ${member.fullName}'s policy.`);
+
+          try {
+            await syncDependantToCloud(member.clientId, newDep);
+            logAudit("CREATE", "dependant", newDep.depId, { policyNumber: member.policyNumber, relation: depRelation });
+            showToast(`Linked ${depName} (${depRelation}) to ${member.fullName}'s policy (saved to cloud).`);
+          } catch (err) {
+            showToast(`Linked ${depName} locally; cloud sync pending (${err.message}).`);
+          }
         });
       });
 
-      // Remove dependant handler
       resultsEl.querySelectorAll("[data-remove-dep]").forEach((btn) => {
-        btn.addEventListener("click", () => {
+        btn.addEventListener("click", async () => {
           const [clientId, depId] = btn.dataset.removeDep.split("|");
           const member = members.find((item) => item.clientId === clientId);
           if (!member) return;
           member.dependants = member.dependants.filter((d) => d.depId !== depId);
-          saveMembers();
+          saveLocalMembers();
           refreshClaimSelectors();
           renderResults(searchMemberRecords(members, lookupInput.value));
-          showToast("Removed dependant from policy.");
+
+          try {
+            await deleteDependantFromCloud(depId);
+            logAudit("DELETE", "dependant", depId, { policyNumber: member.policyNumber });
+            showToast("Removed dependant from policy.");
+          } catch (err) {
+            showToast(`Removed locally; cloud sync pending (${err.message}).`);
+          }
         });
       });
 
@@ -899,7 +899,7 @@
       });
 
       resultsEl.querySelectorAll("[data-record-pay]").forEach((btn) => {
-        btn.addEventListener("click", () => {
+        btn.addEventListener("click", async () => {
           const idx = Number(btn.dataset.recordPay);
           const m = list[idx];
           const payType = resultsEl.querySelector(`[data-pay-type="${idx}"]`).value;
@@ -915,8 +915,8 @@
           }
           if (payType === "joining_and_premium" || payType === "joining_only") {
             m.joiningFeePaid = true;
-            saveMembers();
           }
+          saveLocalMembers();
 
           const payLabel =
             payType === "joining_and_premium"
@@ -940,12 +940,30 @@
             periodCovered: payLabel
           });
           renderResults(searchMemberRecords(members, lookupInput.value));
-          showToast(`Saved R${amt.toFixed(2)} (${payLabel} • ${method}) for ${m.fullName} • Receipt ${rcpNo}.`);
+
+          try {
+            await recordLedgerEntryCloud({
+              receipt_number: rcpNo,
+              policy_number: m.policyNumber,
+              payment_type: payType,
+              amount_zar: amt,
+              payment_method: method,
+              period_covered: payLabel,
+              recorded_by: session.displayName,
+              branch_code: session.branchCode
+            });
+            if (m.joiningFeePaid) {
+              await syncMemberToCloud(m);
+            }
+            logAudit("CREATE", "ledger_entry", rcpNo, { policyNumber: m.policyNumber, amountZar: amt, method, payType });
+            showToast(`Saved R${amt.toFixed(2)} (${payLabel} • ${method}) for ${m.fullName} • Receipt ${rcpNo}.`);
+          } catch (err) {
+            showToast(`Receipt ${rcpNo} printed locally; cloud sync pending (${err.message}).`);
+          }
         });
       });
     }
 
-    // Claims Desk Logic
     const clPolicySelect = document.getElementById("cl-policy");
     const clPersonSelect = document.getElementById("cl-person");
     const claimsListEl = document.getElementById("claims-list");
@@ -1029,18 +1047,24 @@
       }).join("");
 
       claimsListEl.querySelectorAll("[data-claim-stage]").forEach((sel) => {
-        sel.addEventListener("change", () => {
+        sel.addEventListener("change", async () => {
           const claim = claims.find((item) => item.claimNumber === sel.dataset.claimStage);
           if (!claim) return;
           claim.stage = sel.value;
-          saveClaims();
+          saveLocalClaims();
           renderClaims();
-          showToast(`Updated ${claim.claimNumber} stage.`);
+          try {
+            await upsertClaimCloud(claim);
+            logAudit("UPDATE", "claim", claim.claimNumber, { stage: claim.stage });
+            showToast(`Updated ${claim.claimNumber} stage to ${claim.stage}.`);
+          } catch (err) {
+            showToast(`Updated locally; cloud sync pending (${err.message}).`);
+          }
         });
       });
     }
 
-    document.getElementById("new-claim-form").addEventListener("submit", (e) => {
+    document.getElementById("new-claim-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const member = members.find((m) => m.clientId === clPolicySelect.value);
       if (!member) return;
@@ -1058,9 +1082,8 @@
         flags.push(`Natural death is before 6-month waiting end (${waitingEnd})`);
       }
 
-      const claimNumber = `CLM-${String(Date.now()).slice(-5)}`;
-      claims.unshift({
-        claimNumber,
+      const newClaim = {
+        claimNumber: `CLM-${String(Date.now()).slice(-5)}`,
         policyNumber: member.policyNumber,
         deceasedName,
         dateOfDeath,
@@ -1069,17 +1092,24 @@
         flags,
         stage: "submitted",
         createdAt: new Date().toISOString()
-      });
+      };
 
-      saveClaims();
+      claims.unshift(newClaim);
+      saveLocalClaims();
       e.target.reset();
       refreshClaimSelectors();
       renderClaims();
-      showToast(`Opened claim ${claimNumber} for ${deceasedName}.`);
+
+      try {
+        await upsertClaimCloud(newClaim);
+        logAudit("CREATE", "claim", newClaim.claimNumber, { policyNumber: member.policyNumber, deceasedName });
+        showToast(`Opened claim ${newClaim.claimNumber} for ${deceasedName} (saved to cloud).`);
+      } catch (err) {
+        showToast(`Opened claim locally; cloud sync pending (${err.message}).`);
+      }
     });
 
-    // New member creation (with joining fee + monthly premium)
-    document.getElementById("new-member-form").addEventListener("submit", (e) => {
+    document.getElementById("new-member-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const fullName = document.getElementById("nm-name").value.trim();
       const idOrPassport = document.getElementById("nm-id").value.trim();
@@ -1104,6 +1134,7 @@
         fullName,
         idOrPassport,
         phone,
+        branchCode: session.branchCode,
         packageName,
         monthlyPremiumZar,
         joiningFeeZar,
@@ -1114,14 +1145,21 @@
       };
 
       members.unshift(created);
-      saveMembers();
+      saveLocalMembers();
       refreshClaimSelectors();
       e.target.reset();
       lookupInput.value = fullName;
       renderResults([created]);
-      showToast(
-        `Created account for ${fullName} (${policyNumber}). First payment due: R${joiningFeeZar.toFixed(2)} joining fee + R${monthlyPremiumZar.toFixed(2)} premium = R${(joiningFeeZar + monthlyPremiumZar).toFixed(2)}.`
-      );
+
+      try {
+        await syncMemberToCloud(created);
+        logAudit("CREATE", "policy", policyNumber, { clientId, packageName, joiningFeeZar, monthlyPremiumZar });
+        showToast(
+          `Created ${fullName} (${policyNumber}) in cloud. Due today: R${(joiningFeeZar + monthlyPremiumZar).toFixed(2)}.`
+        );
+      } catch (err) {
+        showToast(`Created ${fullName} locally; cloud sync pending (${err.message}).`);
+      }
     });
 
     function readAndResizePhoto(file) {
@@ -1151,7 +1189,7 @@
       });
     }
 
-    function loadActiveMedia() {
+    function loadLocalMedia() {
       const now = Date.now();
       let list = [];
       try { list = JSON.parse(localStorage.getItem(MEDIA_STORAGE_KEY) || "[]"); } catch {}
@@ -1160,7 +1198,11 @@
       return active;
     }
 
-    let staffMediaList = loadActiveMedia();
+    function saveLocalMedia() {
+      try { localStorage.setItem(MEDIA_STORAGE_KEY, JSON.stringify(staffMediaList)); } catch {}
+    }
+
+    let staffMediaList = loadLocalMedia();
     const staffMediaListEl = document.getElementById("staff-media-list");
 
     function buildProgramUrl(programCode) {
@@ -1198,11 +1240,18 @@
       }).join("");
 
       staffMediaListEl.querySelectorAll("[data-remove-media]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          staffMediaList = staffMediaList.filter((m) => m.id !== btn.dataset.removeMedia);
-          try { localStorage.setItem(MEDIA_STORAGE_KEY, JSON.stringify(staffMediaList)); } catch {}
+        btn.addEventListener("click", async () => {
+          const targetId = btn.dataset.removeMedia;
+          staffMediaList = staffMediaList.filter((m) => m.id !== targetId);
+          saveLocalMedia();
           renderStaffMediaList();
-          showToast("Removed media / program entry.");
+          try {
+            await deleteMediaProgramFromCloud(targetId);
+            logAudit("DELETE", "media_program", targetId);
+            showToast("Removed media / program entry.");
+          } catch (err) {
+            showToast(`Removed locally; cloud sync pending (${err.message}).`);
+          }
         });
       });
     }
@@ -1219,15 +1268,24 @@
       const caption = document.getElementById("sm-caption").value.trim();
       const programOrder = document.getElementById("sm-program-order").value.trim();
       const photoFile = document.getElementById("sm-photo").files[0];
+      const programCode = `GFS-${String(now).slice(-5)}`;
 
-      const uploadedDataUrl = await readAndResizePhoto(photoFile);
       const fallbackImg = category === "upcoming"
         ? "./assets/media/pkg-family-sanctuary-card.webp"
         : "./assets/media/about-parlour-exterior.webp";
 
-      const programCode = `GFS-${String(now).slice(-5)}`;
+      let finalImageUrl = fallbackImg;
+      if (photoFile && isSupabaseReady()) {
+        try {
+          finalImageUrl = await uploadProgramPhoto(photoFile, programCode);
+        } catch {
+          finalImageUrl = await readAndResizePhoto(photoFile) || fallbackImg;
+        }
+      } else if (photoFile) {
+        finalImageUrl = await readAndResizePhoto(photoFile) || fallbackImg;
+      }
 
-      staffMediaList.unshift({
+      const newProgram = {
         id: `media-${now}`,
         programCode,
         visibility,
@@ -1238,21 +1296,23 @@
         videoUrl,
         caption,
         programOrder,
-        imageUrl: uploadedDataUrl || fallbackImg,
+        imageUrl: finalImageUrl,
         createdAt: now,
         expiresAt: now + FOURTEEN_DAYS_MS
-      });
+      };
 
-      try {
-        localStorage.setItem(MEDIA_STORAGE_KEY, JSON.stringify(staffMediaList));
-      } catch {
-        showToast("Storage is full—try a smaller photo or remove an older notice.");
-        return;
-      }
-
+      staffMediaList.unshift(newProgram);
+      saveLocalMedia();
       e.target.reset();
       renderStaffMediaList();
-      showToast(`Created digital program (${programCode}) with QR code for "${title}".`);
+
+      try {
+        await upsertMediaProgramCloud(newProgram);
+        logAudit("CREATE", "media_program", programCode, { visibility, category, title });
+        showToast(`Created digital program (${programCode}) with QR code for "${title}".`);
+      } catch (err) {
+        showToast(`Created program locally; cloud sync pending (${err.message}).`);
+      }
     });
 
     function runLookup(query) {
@@ -1294,7 +1354,7 @@
       }
     });
 
-    document.getElementById("submit-cashup-btn").addEventListener("click", () => {
+    document.getElementById("submit-cashup-btn").addEventListener("click", async () => {
       const counted = Number(document.getElementById("counted-cash-input").value);
       const reason = document.getElementById("variance-reason-input").value.trim();
       if (Number.isNaN(counted) || counted < 0) {
@@ -1314,8 +1374,26 @@
         return;
       }
       cashupLocked = true;
-      document.getElementById("kpi-cashup-status").textContent =
-        session.role === "admin" ? "APPROVED" : "SAVED";
+      const statusVal = session.role === "admin" ? "approved" : "saved";
+      document.getElementById("kpi-cashup-status").textContent = statusVal.toUpperCase();
+
+      try {
+        await recordCashupCloud({
+          branch_code: session.branchCode,
+          operator_name: session.displayName,
+          expected_cash_zar: drawerCashZar,
+          counted_cash_zar: counted,
+          variance_zar: diff,
+          variance_reason: reason || null,
+          status: statusVal
+        });
+        logAudit("CREATE", "cashup", `${session.branchCode}-${new Date().toISOString().slice(0, 10)}`, {
+          expected: drawerCashZar,
+          counted,
+          variance: diff
+        });
+      } catch {}
+
       showToast(`Cash count saved by ${session.displayName}: System R${drawerCashZar.toFixed(2)}, Counted R${counted.toFixed(2)} — ${diffLabel}.`);
     });
 
@@ -1330,11 +1408,42 @@
       </li>
     `;
 
+    async function hydrateFromCloud() {
+      if (!isSupabaseReady()) return;
+      try {
+        const [cloudMembers, cloudClaims, cloudMedia] = await Promise.all([
+          fetchMembersWithDependantsFromCloud(),
+          fetchClaimsFromCloud(),
+          fetchMediaProgramsFromCloud()
+        ]);
+
+        if (Array.isArray(cloudMembers) && cloudMembers.length) {
+          members = normalizeMembers(cloudMembers);
+          saveLocalMembers();
+          refreshClaimSelectors();
+          renderResults(searchMemberRecords(members, lookupInput.value));
+        }
+        if (Array.isArray(cloudClaims) && cloudClaims.length) {
+          claims = cloudClaims;
+          saveLocalClaims();
+          renderClaims();
+        }
+        if (Array.isArray(cloudMedia) && cloudMedia.length) {
+          staffMediaList = cloudMedia;
+          saveLocalMedia();
+          renderStaffMediaList();
+        }
+      } catch {
+        cloudPillEl.textContent = "Cloud Fallback (Local)";
+      }
+    }
+
     updateCashKpis();
     refreshClaimSelectors();
     renderResults(members);
     renderClaims();
     renderStaffMediaList();
+    hydrateFromCloud();
   </script>
 </body>
 </html>
