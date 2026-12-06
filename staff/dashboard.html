@@ -137,6 +137,48 @@
     .badge-warn { background: var(--bg-gold-soft); color: var(--color-brown-ink); border: 1px solid var(--color-gold); }
     .badge-lapsed { background: #fee2e2; color: #991b1b; }
 
+    .dep-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1px solid var(--border-warm);
+    }
+    .dep-box-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--color-royal);
+      margin-bottom: 6px;
+    }
+    .dep-list {
+      list-style: none;
+      display: grid;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .dep-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-warm);
+    }
+    .dep-add-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 8px;
+      align-items: center;
+    }
+    .dep-add-grid input, .dep-add-grid select {
+      padding: 7px 10px;
+      font-size: 0.84rem;
+    }
+
     .barcode-preview {
       margin-top: 10px;
       padding: 10px 12px;
@@ -182,6 +224,26 @@
       background: var(--bg-canvas); border: 1px solid var(--border-warm);
       font-size: 0.88rem;
     }
+    .flag-pill {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: #fee2e2;
+      color: #991b1b;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .ok-pill {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: #dcfce7;
+      color: #166534;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
     .toast {
       margin-top: 12px; padding: 10px 14px; border-radius: 12px;
       background: var(--bg-gold-soft); border: 1px solid var(--color-gold);
@@ -212,7 +274,7 @@
     <div class="page-head">
       <div>
         <h1>Branch Operations &amp; Scan Desk</h1>
-        <p class="muted">Create member accounts, search or scan a barcode, record payments, and build digital QR programs.</p>
+        <p class="muted">Create member accounts, link family dependants, record payments, track claims, and build QR programs.</p>
       </div>
       <div style="display: flex; gap: 8px; flex-wrap: wrap;">
         <select id="paper-width-select" aria-label="Thermal paper width">
@@ -232,12 +294,12 @@
         <div class="val" id="kpi-cashup-status" style="font-size: 1.15rem;">OPEN SHIFT</div>
       </div>
       <div class="kpi">
-        <div class="label">Records Needing Check</div>
-        <div class="val" id="kpi-review-count">11 Flagged</div>
+        <div class="label">Open Funeral Claims</div>
+        <div class="val" id="kpi-open-claims">0 Active</div>
       </div>
       <div class="kpi">
-        <div class="label">Old Unpaid (&gt;6m)</div>
-        <div class="val" id="kpi-archive-flag">1 Record</div>
+        <div class="label">Records Needing Check</div>
+        <div class="val" id="kpi-review-count">11 Flagged</div>
       </div>
     </section>
 
@@ -246,7 +308,7 @@
         <!-- New Member Account Creation -->
         <section class="card">
           <h2>Create New Member Account</h2>
-          <p class="muted">Add a new policyholder with automatic 6-month waiting period date and scannable account barcode.</p>
+          <p class="muted">Add a new main member with automatic 6-month waiting period date and scannable account barcode.</p>
           <form id="new-member-form">
             <div class="form-2col">
               <div>
@@ -277,10 +339,10 @@
           </form>
         </section>
 
-        <!-- Barcode Scan & Member Lookup -->
+        <!-- Barcode Scan, Member Lookup & Dependant Linking -->
         <section class="card">
-          <h2>Find Member or Scan Barcode</h2>
-          <p class="muted">Type a name (big or small letters), ID, or policy number to pick from up to 5 quick matches.</p>
+          <h2>Find Member, Link Family &amp; Record Payment</h2>
+          <p class="muted">Type a name (big or small letters), ID, or policy number to view family dependants, add new dependants, or take a payment.</p>
           <div class="search-row">
             <div class="search-box-wrap">
               <input
@@ -297,6 +359,43 @@
           </div>
           <div id="lookup-results"></div>
           <div id="action-toast" class="toast" role="status" aria-live="polite"></div>
+        </section>
+
+        <!-- Claims Desk -->
+        <section class="card">
+          <h2>Funeral Claims Desk</h2>
+          <p class="muted">Log a bereavement claim for a main member or linked dependant. The desk automatically checks waiting periods and payment status.</p>
+          <form id="new-claim-form">
+            <div class="form-2col">
+              <div>
+                <label class="field-label" for="cl-policy">Select Policy / Main Member</label>
+                <select id="cl-policy" required></select>
+              </div>
+              <div>
+                <label class="field-label" for="cl-person">Who Passed Away?</label>
+                <select id="cl-person" required></select>
+              </div>
+              <div>
+                <label class="field-label" for="cl-dod">Date of Death</label>
+                <input id="cl-dod" type="date" required />
+              </div>
+              <div>
+                <label class="field-label" for="cl-cause">Cause of Death</label>
+                <select id="cl-cause">
+                  <option value="natural">Natural Death</option>
+                  <option value="accidental">Accidental Death</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="cl-claimant">Family Contact Name &amp; Phone</label>
+                <input id="cl-claimant" type="text" required placeholder="e.g. Lerato Mokoena (079 790 5124)" />
+              </div>
+              <div>
+                <button type="submit" class="btn btn-primary" style="width:100%;">Open Funeral Claim</button>
+              </div>
+            </div>
+          </form>
+          <ul class="queue-list" id="claims-list"></ul>
         </section>
 
         <!-- End-of-Day Cash Count -->
@@ -414,6 +513,7 @@
     });
 
     const MEMBERS_STORAGE_KEY = "grace_funerals_members_v1";
+    const CLAIMS_STORAGE_KEY = "grace_funerals_claims_v1";
     const MEDIA_STORAGE_KEY = "grace_funerals_media_posts_v1";
     const FOURTEEN_DAYS_MS = 14 * 24 * 60 * 60 * 1000;
 
@@ -429,7 +529,16 @@
         packageName: "Plan A M&S Less than 65yrs",
         monthlyPremiumZar: 200,
         status: "in_arrears",
-        waitingPeriodEnd: "2027-05-23"
+        waitingPeriodEnd: "2027-05-23",
+        dependants: [
+          {
+            depId: "DEP-101",
+            fullName: "Matseliso Fulumane",
+            relation: "Spouse",
+            idOrDob: "8308120000084",
+            waitingPeriodEnd: "2027-05-23"
+          }
+        ]
       },
       {
         clientId: "DEMO-OSFS-0001",
@@ -442,7 +551,23 @@
         packageName: "Family Sanctuary",
         monthlyPremiumZar: 265,
         status: "active",
-        waitingPeriodEnd: "2025-11-01"
+        waitingPeriodEnd: "2025-11-01",
+        dependants: [
+          {
+            depId: "DEP-201",
+            fullName: "Lerato Mokoena",
+            relation: "Spouse",
+            idOrDob: "8204150009081",
+            waitingPeriodEnd: "2025-11-01"
+          },
+          {
+            depId: "DEP-202",
+            fullName: "Kabelo Mokoena",
+            relation: "Child",
+            idOrDob: "2014-06-19",
+            waitingPeriodEnd: "2025-11-01"
+          }
+        ]
       },
       {
         clientId: "DEMO-OSFS-0002",
@@ -455,46 +580,39 @@
         packageName: "Plan A Individual",
         monthlyPremiumZar: 170,
         status: "active",
-        waitingPeriodEnd: "2026-06-01"
-      },
-      {
-        clientId: "DEMO-OSFS-0003",
-        barcodeValue: "DEMO-OSFS-0003",
-        mku: "DEMO-OSFS-0003",
-        policyNumber: "DEMO-GF-0003",
-        fullName: "Mandla Dlamini",
-        idOrPassport: "7903035009083",
-        phone: "+27820000003",
-        packageName: "Plan B Family",
-        monthlyPremiumZar: 130,
-        status: "active",
-        waitingPeriodEnd: "2026-04-15"
-      },
-      {
-        clientId: "DEMO-OSFS-0004",
-        barcodeValue: "DEMO-OSFS-0004",
-        mku: "DEMO-OSFS-0004",
-        policyNumber: "DEMO-GF-0004",
-        fullName: "Mapule Sithole",
-        idOrPassport: "9104045009084",
-        phone: "+27820000004",
-        packageName: "Plan C All Ages",
-        monthlyPremiumZar: 100,
-        status: "in_arrears",
-        waitingPeriodEnd: "2026-08-10"
+        waitingPeriodEnd: "2026-06-01",
+        dependants: []
       }
     ];
 
     function loadMembers() {
       try {
         const saved = JSON.parse(localStorage.getItem(MEMBERS_STORAGE_KEY) || "[]");
-        return saved.length ? saved : [...initialMembers];
+        const base = saved.length ? saved : [...initialMembers];
+        return base.map((m) => ({ ...m, dependants: Array.isArray(m.dependants) ? m.dependants : [] }));
       } catch {
         return [...initialMembers];
       }
     }
 
+    function saveMembers() {
+      try { localStorage.setItem(MEMBERS_STORAGE_KEY, JSON.stringify(members)); } catch {}
+    }
+
+    function loadClaims() {
+      try {
+        return JSON.parse(localStorage.getItem(CLAIMS_STORAGE_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveClaims() {
+      try { localStorage.setItem(CLAIMS_STORAGE_KEY, JSON.stringify(claims)); } catch {}
+    }
+
     let members = loadMembers();
+    let claims = loadClaims();
     let drawerCashZar = 0;
     let cashupLocked = false;
     const toastEl = document.getElementById("action-toast");
@@ -568,7 +686,7 @@
         <li class="dropdown-item" role="option" data-pick-idx="${i}">
           <div>
             <strong>${m.fullName}</strong>
-            <div class="dropdown-sub">${m.policyNumber} • ${m.packageName}</div>
+            <div class="dropdown-sub">${m.policyNumber} • ${m.dependants.length} dependant(s)</div>
           </div>
           <span class="${statusBadgeClass(m.status)}">${m.status}</span>
         </li>
@@ -591,34 +709,113 @@
         return;
       }
 
-      resultsEl.innerHTML = list.map((m, idx) => `
-        <div class="member-item" data-idx="${idx}">
-          <div class="member-top">
-            <div>
-              <strong>${m.fullName}</strong> <span class="muted">(${m.policyNumber} • ${m.clientId})</span>
-              <div class="muted" style="font-size:0.84rem;">${m.packageName} • Waiting ends: ${m.waitingPeriodEnd} • ${m.phone}</div>
+      resultsEl.innerHTML = list.map((m, idx) => {
+        const depsHtml = m.dependants.length
+          ? m.dependants.map((d) => `
+              <li class="dep-row">
+                <div>
+                  <strong>${d.fullName}</strong> (${d.relation})
+                  <span class="muted">• ID/DOB: ${d.idOrDob} • Waiting ends: ${d.waitingPeriodEnd}</span>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" data-remove-dep="${m.clientId}|${d.depId}">Remove</button>
+              </li>
+            `).join("")
+          : `<li class="muted" style="font-size:0.83rem;">No dependants linked yet. Add spouse, child, or extended family below.</li>`;
+
+        return `
+          <div class="member-item" data-idx="${idx}">
+            <div class="member-top">
+              <div>
+                <strong>${m.fullName}</strong> <span class="muted">(${m.policyNumber} • ${m.clientId})</span>
+                <div class="muted" style="font-size:0.84rem;">${m.packageName} • Waiting ends: ${m.waitingPeriodEnd} • ${m.phone}</div>
+              </div>
+              <span class="${statusBadgeClass(m.status)}">${m.status}</span>
             </div>
-            <span class="${statusBadgeClass(m.status)}">${m.status}</span>
+
+            <div class="barcode-preview" aria-label="Account barcode for ${m.barcodeValue}">
+              <svg data-barcode="${m.barcodeValue}"></svg>
+            </div>
+            <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" data-print-slip="${idx}">Print Barcode Slip</button>
+            </div>
+
+            <!-- Linked Family Dependants -->
+            <div class="dep-box">
+              <div class="dep-box-title">Family Dependants on This Policy (${m.dependants.length})</div>
+              <ul class="dep-list">${depsHtml}</ul>
+              <form class="dep-add-grid" data-add-dep-form="${m.clientId}">
+                <input type="text" name="depName" required placeholder="Dependant full name" />
+                <select name="depRelation">
+                  <option value="Spouse">Spouse</option>
+                  <option value="Child">Child</option>
+                  <option value="Parent / Extended">Parent / Extended</option>
+                </select>
+                <input type="text" name="depIdDob" required placeholder="ID # or Birth Date" />
+                <button type="submit" class="btn btn-outline btn-sm">+ Add Dependant</button>
+              </form>
+            </div>
+
+            <!-- Quick Payment -->
+            <div class="quick-pay">
+              <input type="number" step="0.01" min="1" value="${m.monthlyPremiumZar}" data-pay-amt="${idx}" aria-label="Payment amount" />
+              <select data-pay-method="${idx}" aria-label="Payment method">
+                <option value="cash">Cash (Drawer)</option>
+                <option value="eft">EFT</option>
+                <option value="card">Card</option>
+              </select>
+              <button type="button" class="btn btn-primary btn-sm" data-record-pay="${idx}">Record &amp; Print Receipt</button>
+            </div>
           </div>
-          <div class="barcode-preview" aria-label="Account barcode for ${m.barcodeValue}">
-            <svg data-barcode="${m.barcodeValue}"></svg>
-          </div>
-          <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="btn btn-outline btn-sm" data-print-slip="${idx}">Print Barcode Slip</button>
-          </div>
-          <div class="quick-pay">
-            <input type="number" step="0.01" min="1" value="${m.monthlyPremiumZar}" data-pay-amt="${idx}" aria-label="Payment amount" />
-            <select data-pay-method="${idx}" aria-label="Payment method">
-              <option value="cash">Cash (Drawer)</option>
-              <option value="eft">EFT</option>
-              <option value="card">Card</option>
-            </select>
-            <button type="button" class="btn btn-primary btn-sm" data-record-pay="${idx}">Record &amp; Print Receipt</button>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
 
       renderBarcodesInView();
+
+      // Add dependant handler
+      resultsEl.querySelectorAll("[data-add-dep-form]").forEach((form) => {
+        form.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const clientId = form.dataset.addDepForm;
+          const member = members.find((item) => item.clientId === clientId);
+          if (!member) return;
+
+          const fd = new FormData(form);
+          const depName = String(fd.get("depName") || "").trim();
+          const depRelation = String(fd.get("depRelation") || "Spouse");
+          const depIdDob = String(fd.get("depIdDob") || "").trim();
+          if (!depName || !depIdDob) return;
+
+          const waitDate = new Date();
+          waitDate.setMonth(waitDate.getMonth() + 6);
+
+          member.dependants.push({
+            depId: `DEP-${String(Date.now()).slice(-5)}`,
+            fullName: depName,
+            relation: depRelation,
+            idOrDob: depIdDob,
+            waitingPeriodEnd: waitDate.toISOString().slice(0, 10)
+          });
+
+          saveMembers();
+          refreshClaimSelectors();
+          renderResults(searchMemberRecords(members, lookupInput.value));
+          showToast(`Linked ${depName} (${depRelation}) to ${member.fullName}'s policy.`);
+        });
+      });
+
+      // Remove dependant handler
+      resultsEl.querySelectorAll("[data-remove-dep]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const [clientId, depId] = btn.dataset.removeDep.split("|");
+          const member = members.find((item) => item.clientId === clientId);
+          if (!member) return;
+          member.dependants = member.dependants.filter((d) => d.depId !== depId);
+          saveMembers();
+          refreshClaimSelectors();
+          renderResults(searchMemberRecords(members, lookupInput.value));
+          showToast("Removed dependant from policy.");
+        });
+      });
 
       resultsEl.querySelectorAll("[data-print-slip]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -675,6 +872,140 @@
       });
     }
 
+    // Claims Desk Logic
+    const clPolicySelect = document.getElementById("cl-policy");
+    const clPersonSelect = document.getElementById("cl-person");
+    const claimsListEl = document.getElementById("claims-list");
+
+    const CLAIM_STAGES = [
+      { key: "submitted", label: "1. New Claim" },
+      { key: "under_review", label: "2. Checking Papers" },
+      { key: "approved", label: "3. Approved" },
+      { key: "service_scheduled", label: "4. Funeral Scheduled" },
+      { key: "closed", label: "5. Closed" }
+    ];
+
+    function refreshClaimPeopleForPolicy(clientId) {
+      const member = members.find((m) => m.clientId === clientId);
+      if (!member) {
+        clPersonSelect.innerHTML = "";
+        return;
+      }
+      const options = [
+        `<option value="MAIN|${member.fullName}|${member.waitingPeriodEnd}">Main Member: ${member.fullName}</option>`
+      ];
+      member.dependants.forEach((d) => {
+        options.push(
+          `<option value="${d.depId}|${d.fullName} (${d.relation})|${d.waitingPeriodEnd}">${d.relation}: ${d.fullName}</option>`
+        );
+      });
+      clPersonSelect.innerHTML = options.join("");
+    }
+
+    function refreshClaimSelectors() {
+      const prev = clPolicySelect.value;
+      clPolicySelect.innerHTML = members
+        .map((m) => `<option value="${m.clientId}">${m.policyNumber} — ${m.fullName}</option>`)
+        .join("");
+      if (prev && members.some((m) => m.clientId === prev)) {
+        clPolicySelect.value = prev;
+      }
+      refreshClaimPeopleForPolicy(clPolicySelect.value);
+    }
+
+    clPolicySelect.addEventListener("change", () => {
+      refreshClaimPeopleForPolicy(clPolicySelect.value);
+    });
+
+    function renderClaims() {
+      const openCount = claims.filter((c) => c.stage !== "closed").length;
+      document.getElementById("kpi-open-claims").textContent = `${openCount} Active`;
+
+      if (!claims.length) {
+        claimsListEl.innerHTML = `<li class="queue-item"><span class="muted">No claims logged yet.</span></li>`;
+        return;
+      }
+
+      claimsListEl.innerHTML = claims.map((c) => {
+        const flagsHtml = c.flags.length
+          ? c.flags.map((f) => `<span class="flag-pill">Check: ${f}</span>`).join(" ")
+          : `<span class="ok-pill">Cover &amp; Waiting Period Clear</span>`;
+
+        const stageOptions = CLAIM_STAGES.map(
+          (st) => `<option value="${st.key}" ${st.key === c.stage ? "selected" : ""}>${st.label}</option>`
+        ).join("");
+
+        return `
+          <li class="queue-item">
+            <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:center;">
+              <div>
+                <strong>${c.claimNumber} — ${c.deceasedName}</strong>
+                <div class="muted" style="font-size:0.82rem;">
+                  Policy ${c.policyNumber} • Date of Death: ${c.dateOfDeath} (${c.causeType}) • Family contact: ${c.claimant}
+                </div>
+                <div>${flagsHtml}</div>
+              </div>
+              <div style="min-width:185px;">
+                <select data-claim-stage="${c.claimNumber}" aria-label="Claim stage">
+                  ${stageOptions}
+                </select>
+              </div>
+            </div>
+          </li>
+        `;
+      }).join("");
+
+      claimsListEl.querySelectorAll("[data-claim-stage]").forEach((sel) => {
+        sel.addEventListener("change", () => {
+          const claim = claims.find((item) => item.claimNumber === sel.dataset.claimStage);
+          if (!claim) return;
+          claim.stage = sel.value;
+          saveClaims();
+          renderClaims();
+          showToast(`Updated ${claim.claimNumber} stage.`);
+        });
+      });
+    }
+
+    document.getElementById("new-claim-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const member = members.find((m) => m.clientId === clPolicySelect.value);
+      if (!member) return;
+
+      const [, deceasedName, waitingEnd] = clPersonSelect.value.split("|");
+      const dateOfDeath = document.getElementById("cl-dod").value;
+      const causeType = document.getElementById("cl-cause").value;
+      const claimant = document.getElementById("cl-claimant").value.trim();
+
+      const flags = [];
+      if (member.status === "in_arrears" || member.status === "lapsed") {
+        flags.push(`Account status is "${member.status}" — verify payments`);
+      }
+      if (causeType === "natural" && waitingEnd && dateOfDeath < waitingEnd) {
+        flags.push(`Natural death is before 6-month waiting end (${waitingEnd})`);
+      }
+
+      const claimNumber = `CLM-${String(Date.now()).slice(-5)}`;
+      claims.unshift({
+        claimNumber,
+        policyNumber: member.policyNumber,
+        deceasedName,
+        dateOfDeath,
+        causeType,
+        claimant,
+        flags,
+        stage: "submitted",
+        createdAt: new Date().toISOString()
+      });
+
+      saveClaims();
+      e.target.reset();
+      refreshClaimSelectors();
+      renderClaims();
+      showToast(`Opened claim ${claimNumber} for ${deceasedName}.`);
+    });
+
+    // New member creation
     document.getElementById("new-member-form").addEventListener("submit", (e) => {
       e.preventDefault();
       const fullName = document.getElementById("nm-name").value.trim();
@@ -702,18 +1033,20 @@
         packageName,
         monthlyPremiumZar,
         status: "active",
-        waitingPeriodEnd
+        waitingPeriodEnd,
+        dependants: []
       };
 
       members.unshift(created);
-      try { localStorage.setItem(MEMBERS_STORAGE_KEY, JSON.stringify(members)); } catch {}
+      saveMembers();
+      refreshClaimSelectors();
       e.target.reset();
       lookupInput.value = fullName;
       renderResults([created]);
       showToast(`Created account for ${fullName} (${policyNumber} • Barcode ${clientId}).`);
     });
 
-    // Helper: compress uploaded photo into data URL so localStorage handles it smoothly
+    // Helper: compress uploaded photo into data URL
     function readAndResizePhoto(file) {
       return new Promise((resolve) => {
         if (!file) {
@@ -921,7 +1254,9 @@
     `;
 
     updateCashKpis();
+    refreshClaimSelectors();
     renderResults(members);
+    renderClaims();
     renderStaffMediaList();
   </script>
 </body>
