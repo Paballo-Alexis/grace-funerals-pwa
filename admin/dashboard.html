@@ -54,7 +54,7 @@
     .muted { color: var(--color-brown-muted, #6E5D53); font-size: 0.9rem; }
 
     .kpi-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
       gap: 14px; margin-bottom: 18px;
     }
     .kpi {
@@ -64,7 +64,7 @@
     .kpi .label { font-size: 0.78rem; color: var(--color-brown-muted, #6E5D53); font-weight: 600; }
     .kpi .val { font-size: 1.5rem; font-weight: 700; color: var(--color-royal, #1B3B82); margin-top: 4px; font-family: monospace; }
 
-    .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; align-items: start; }
+    .grid-2 { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 18px; align-items: start; }
     .card {
       background: var(--bg-surface, #FFFFFF); border: 1px solid var(--border-warm, #E6DEC8);
       border-radius: 18px; padding: 20px; box-shadow: 0 8px 24px rgba(44, 34, 30, 0.05);
@@ -95,6 +95,11 @@
       font-size: 0.74rem; font-weight: 700; text-transform: uppercase;
       background: var(--bg-gold-soft, #FDF6E2); color: var(--color-brown-ink, #2C221E);
       border: 1px solid var(--color-gold, #C59B27);
+    }
+    .risk-badge {
+      display: inline-block; padding: 2px 9px; border-radius: 999px;
+      font-size: 0.74rem; font-weight: 700; text-transform: uppercase;
+      background: #fee2e2; color: #991b1b;
     }
     .toast {
       margin-top: 10px; padding: 10px 14px; border-radius: 12px;
@@ -127,7 +132,7 @@
     <div class="page-head">
       <div>
         <h1 id="admin-greeting">Grace Group Trading — Owner Overview</h1>
-        <p class="muted">98 High Street, Matatiele, 4730 · Full oversight across staff, schedules, claims, and programs.</p>
+        <p class="muted">98 High Street, Matatiele, 4730 · Full oversight across staff, callbacks, at-risk clients, schedules, and claims.</p>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <a class="btn btn-gold btn-sm" href="https://wa.me/27797905124" target="_blank" rel="noopener">WhatsApp (079 790 5124)</a>
@@ -137,16 +142,16 @@
 
     <section class="kpi-grid">
       <div class="kpi">
-        <div class="label">Tracked Members</div>
-        <div class="val" id="kpi-members">0</div>
+        <div class="label">Callback Requests</div>
+        <div class="val" id="kpi-callbacks">0</div>
+      </div>
+      <div class="kpi">
+        <div class="label">At-Risk Clients</div>
+        <div class="val" id="kpi-risk">0</div>
       </div>
       <div class="kpi">
         <div class="label">Open Funeral Claims</div>
         <div class="val" id="kpi-claims">0</div>
-      </div>
-      <div class="kpi">
-        <div class="label">Active Programs / Notices</div>
-        <div class="val" id="kpi-programs">0</div>
       </div>
       <div class="kpi">
         <div class="label">Staff Accounts</div>
@@ -156,6 +161,20 @@
 
     <div class="grid-2">
       <div>
+        <!-- Callback Requests -->
+        <section class="card">
+          <h2>Callback Requests</h2>
+          <p class="muted">Clients and visitors who requested a call back—tap Call or WhatsApp to reach them directly.</p>
+          <ul class="list-clean" id="admin-callbacks-list"></ul>
+        </section>
+
+        <!-- At-Risk Clients Follow-Up -->
+        <section class="card">
+          <h2>At-Risk Clients (Call to Follow Up)</h2>
+          <p class="muted">Members behind on premiums (`in_arrears` or `lapsed`) for personal check-in calls. Regular members stay on SMS reminders.</p>
+          <ul class="list-clean" id="admin-risk-clients-list"></ul>
+        </section>
+
         <!-- Create & Manage Staff Accounts -->
         <section class="card">
           <h2>Create &amp; Manage Staff Accounts</h2>
@@ -180,7 +199,7 @@
               </div>
               <div>
                 <label for="st-pass">Initial Passcode</label>
-                <input id="st-pass" type="text" required placeholder="Set temporary passcode" />
+                <input id="st-pass" type="text" required placeholder="Set passcode" />
               </div>
             </div>
             <div style="margin-top:12px;">
@@ -190,13 +209,6 @@
 
           <div id="admin-toast" class="toast" role="status" aria-live="polite"></div>
           <ul class="list-clean" id="staff-accounts-list"></ul>
-        </section>
-
-        <!-- Schedule & Upcoming Services -->
-        <section class="card">
-          <h2>Schedule &amp; Upcoming Services</h2>
-          <p class="muted">Upcoming memorial/funeral dates and active service schedules from your media &amp; program board.</p>
-          <ul class="list-clean" id="schedule-list"></ul>
         </section>
       </div>
 
@@ -216,6 +228,13 @@
           </div>
         </section>
 
+        <!-- Schedule & Upcoming Services -->
+        <section class="card">
+          <h2>Schedule &amp; Upcoming Services</h2>
+          <p class="muted">Upcoming memorial/funeral dates from your media &amp; program board.</p>
+          <ul class="list-clean" id="schedule-list"></ul>
+        </section>
+
         <!-- Recent Claims Snapshot -->
         <section class="card">
           <h2>Claims Oversight</h2>
@@ -230,6 +249,10 @@
     (function () {
       const SESSION_KEYS = ["grace_funerals_session_v1", "grace_funerals_session", "gfs_session", "auth_session"];
       const STAFF_ACCOUNTS_KEY = "grace_funerals_staff_accounts_v1";
+      const CALLBACKS_KEY = "grace_funerals_callbacks_v1";
+      const MEMBERS_KEY = "grace_funerals_members_v1";
+      const CLAIMS_KEY = "grace_funerals_claims_v1";
+      const MEDIA_KEY = "grace_funerals_media_posts_v1";
 
       function readSession() {
         for (const k of SESSION_KEYS) {
@@ -270,8 +293,103 @@
         toastEl.classList.add("show");
       }
 
+      function normalizePhone(rawPhone) {
+        const digits = String(rawPhone || "").replace(/\D/g, "");
+        if (!digits) return "";
+        if (digits.startsWith("27")) return digits;
+        if (digits.startsWith("0")) return `27${digits.slice(1)}`;
+        return digits;
+      }
+
+      function loadCallbacks() {
+        try {
+          const list = JSON.parse(localStorage.getItem(CALLBACKS_KEY) || "[]");
+          return Array.isArray(list) ? list : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveCallbacks(list) {
+        try { localStorage.setItem(CALLBACKS_KEY, JSON.stringify(list)); } catch {}
+      }
+
+      function renderCallbacks(callbacks) {
+        const cbEl = document.getElementById("admin-callbacks-list");
+        document.getElementById("kpi-callbacks").textContent = String(callbacks.length);
+
+        if (!callbacks.length) {
+          cbEl.innerHTML = `<li class="list-row"><span class="muted">No callback requests waiting right now.</span></li>`;
+          return;
+        }
+
+        cbEl.innerHTML = callbacks.map((cb, idx) => {
+          const waDigits = normalizePhone(cb.phone || cb.cell || cb.number);
+          const telDigits = String(cb.phone || cb.cell || cb.number || "").replace(/\D/g, "");
+          const who = cb.name || cb.fullName || cb.clientName || "Client";
+          const phoneText = cb.phone || cb.cell || cb.number || "No number";
+          const detail = cb.note || cb.reason || cb.message || cb.policyNumber || "Requested a call back";
+          const when = cb.createdAt ? ` • ${new Date(cb.createdAt).toLocaleDateString()}` : "";
+
+          return `
+            <li class="list-row">
+              <div>
+                <strong>${who}</strong> <span class="muted">• ${phoneText}${when}</span>
+                <div class="muted" style="font-size:0.8rem;">${detail}</div>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                ${telDigits ? `<a class="btn btn-gold btn-sm" href="tel:${telDigits}">Call</a>` : ""}
+                ${waDigits ? `<a class="btn btn-outline btn-sm" href="https://wa.me/${waDigits}" target="_blank" rel="noopener">WhatsApp</a>` : ""}
+                <button type="button" class="btn btn-outline btn-sm" data-done-cb="${idx}">Done</button>
+              </div>
+            </li>
+          `;
+        }).join("");
+
+        cbEl.querySelectorAll("[data-done-cb]").forEach((btn) => {
+          btn.addEventListener("click", function () {
+            const idx = Number(btn.dataset.doneCb);
+            const updated = loadCallbacks().filter((_, i) => i !== idx);
+            saveCallbacks(updated);
+            renderCallbacks(updated);
+            showToast("Marked callback request as completed.");
+          });
+        });
+      }
+
+      function renderRiskClients(members) {
+        const riskEl = document.getElementById("admin-risk-clients-list");
+        const atRisk = (members || []).filter((m) =>
+          ["in_arrears", "lapsed", "arrears", "at_risk"].includes(String(m.status || "").toLowerCase())
+        );
+        document.getElementById("kpi-risk").textContent = String(atRisk.length);
+
+        if (!atRisk.length) {
+          riskEl.innerHTML = `<li class="list-row"><span class="muted">No at-risk (arrears or lapsed) clients right now.</span></li>`;
+          return;
+        }
+
+        riskEl.innerHTML = atRisk.map((m) => {
+          const waDigits = normalizePhone(m.phone);
+          const telDigits = String(m.phone || "").replace(/\D/g, "");
+          return `
+            <li class="list-row">
+              <div>
+                <strong>${m.fullName}</strong> <span class="muted">(${m.policyNumber || m.clientId || "—"} • ${m.phone || "No phone"})</span>
+                <div class="muted" style="font-size:0.8rem;">${m.packageName || "Cover Plan"} • R${Number(m.monthlyPremiumZar || 0).toFixed(2)}/mo</div>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                <span class="risk-badge">${m.status}</span>
+                ${telDigits ? `<a class="btn btn-gold btn-sm" href="tel:${telDigits}">Call</a>` : ""}
+                ${waDigits ? `<a class="btn btn-outline btn-sm" href="https://wa.me/${waDigits}" target="_blank" rel="noopener">WhatsApp</a>` : ""}
+              </div>
+            </li>
+          `;
+        }).join("");
+      }
+
       const defaultStaff = [
-        { id: "st-admin-1", name: "Nthakoana Sekese", username: "admin", role: "admin", branch: "MATATIELE" },
+        { id: "st-admin-1", name: "Grace Sekese", username: "GraceSekese@36", role: "admin", branch: "MATATIELE" },
         { id: "st-desk-1", name: "Matatiele Counter Desk", username: "staff", role: "staff", branch: "MATATIELE" }
       ];
 
@@ -300,7 +418,7 @@
             </div>
             <div style="display:flex; align-items:center; gap:8px;">
               <span class="role-badge">${s.role}</span>
-              ${s.username !== "admin" ? `<button type="button" class="btn btn-outline btn-sm" data-del-staff="${s.id}">Remove</button>` : ""}
+              ${s.username !== "GraceSekese@36" ? `<button type="button" class="btn btn-outline btn-sm" data-del-staff="${s.id}">Remove</button>` : ""}
             </div>
           </li>
         `).join("");
@@ -319,7 +437,7 @@
       document.getElementById("create-staff-form").addEventListener("submit", function (e) {
         e.preventDefault();
         const name = document.getElementById("st-name").value.trim();
-        const username = document.getElementById("st-user").value.trim().toLowerCase();
+        const username = document.getElementById("st-user").value.trim();
         const role = document.getElementById("st-role").value;
         const pass = document.getElementById("st-pass").value.trim();
         if (!name || !username || !pass) return;
@@ -328,6 +446,7 @@
           id: `st-${Date.now().toString().slice(-5)}`,
           name,
           username,
+          passcode: pass,
           role,
           branch: "MATATIELE"
         });
@@ -341,13 +460,14 @@
         let members = [];
         let claims = [];
         let media = [];
-        try { members = JSON.parse(localStorage.getItem("grace_funerals_members_v1") || "[]"); } catch {}
-        try { claims = JSON.parse(localStorage.getItem("grace_funerals_claims_v1") || "[]"); } catch {}
-        try { media = JSON.parse(localStorage.getItem("grace_funerals_media_posts_v1") || "[]"); } catch {}
+        try { members = JSON.parse(localStorage.getItem(MEMBERS_KEY) || "[]"); } catch {}
+        try { claims = JSON.parse(localStorage.getItem(CLAIMS_KEY) || "[]"); } catch {}
+        try { media = JSON.parse(localStorage.getItem(MEDIA_KEY) || "[]"); } catch {}
 
-        document.getElementById("kpi-members").textContent = String(members.length);
+        renderCallbacks(loadCallbacks());
+        renderRiskClients(members);
+
         document.getElementById("kpi-claims").textContent = String(claims.filter((c) => c.stage !== "closed").length);
-        document.getElementById("kpi-programs").textContent = String(media.length);
 
         const schedEl = document.getElementById("schedule-list");
         if (!media.length) {
