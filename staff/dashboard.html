@@ -234,6 +234,12 @@
       background: var(--bg-canvas); border: 1px solid var(--border-warm);
       font-size: 0.88rem;
     }
+    .equip-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      padding: 8px 11px; border-radius: 10px;
+      background: var(--bg-canvas); border: 1px solid var(--border-warm);
+      font-size: 0.86rem;
+    }
     .flag-pill {
       display: inline-block;
       margin-top: 4px;
@@ -285,7 +291,7 @@
     <div class="page-head">
       <div>
         <h1>Branch Operations &amp; Scan Desk</h1>
-        <p class="muted">Create member accounts (with joining fee + monthly premium), link dependants, record payments, and track claims.</p>
+        <p class="muted">Create member accounts, link dependants, record payments, manage funeral equipment checklists, and track claims.</p>
       </div>
       <div style="display: flex; gap: 8px; flex-wrap: wrap;">
         <select id="paper-width-select" aria-label="Thermal paper width">
@@ -372,6 +378,40 @@
           <div id="action-toast" class="toast" role="status" aria-live="polite"></div>
         </section>
 
+        <!-- Funeral Equipment & Fleet Checklist -->
+        <section class="card" id="equipment-checklist-card">
+          <h2>Funeral Equipment &amp; Fleet Checklist</h2>
+          <p class="muted">Set up what vehicles and equipment are needed for a funeral/service, tick items as loaded, and send the list via WhatsApp so nothing is forgotten.</p>
+
+          <div class="form-2col">
+            <div>
+              <label class="field-label" for="eq-service-name">Service / Family Name</label>
+              <input id="eq-service-name" type="text" placeholder="e.g. Late Mokoena Service — Matatiele" />
+            </div>
+            <div>
+              <label class="field-label" for="eq-service-date">Service Date &amp; Time</label>
+              <input id="eq-service-date" type="text" placeholder="e.g. Sat 12 Dec • 07:30 departure" />
+            </div>
+            <div>
+              <label class="field-label" for="eq-recipient-phone">Send To Staff / Owner WhatsApp #</label>
+              <input id="eq-recipient-phone" type="tel" value="079 790 5124" placeholder="e.g. 079 790 5124" />
+            </div>
+          </div>
+
+          <form id="add-equip-item-form" class="dep-add-grid" style="margin-top:12px;">
+            <input type="text" id="eq-item-name" required placeholder="Add equipment or vehicle (e.g. Hearse #1, Tent & Poles, Lowering Gear)" />
+            <input type="text" id="eq-item-qty" value="1" placeholder="Qty / Note (e.g. 2 sets)" />
+            <button type="submit" class="btn btn-outline btn-sm">+ Add Item</button>
+          </form>
+
+          <ul class="queue-list" id="equipment-items-list"></ul>
+
+          <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+            <a id="send-equip-wa-btn" class="btn btn-primary btn-sm" href="#" target="_blank" rel="noopener">Send Equipment List on WhatsApp</a>
+            <button type="button" class="btn btn-outline btn-sm" id="reset-equip-checks-btn">Uncheck All for Next Funeral</button>
+          </div>
+        </section>
+
         <!-- Claims Desk -->
         <section class="card">
           <h2>Funeral Claims Desk</h2>
@@ -439,6 +479,45 @@
       </div>
 
       <aside>
+        <!-- Multi-Select End-of-Day WhatsApp Summary -->
+        <section class="card" id="wa-summary-card">
+          <h2>Send End-of-Day WhatsApp Summary</h2>
+          <p class="muted">Tick what you want to report to Grace Sekese (079 790 5124) before logging off, then open WhatsApp.</p>
+
+          <div style="display:grid; gap:8px; margin-top:12px; font-size:0.9rem;">
+            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--color-brown-ink);">
+              <input type="checkbox" id="sum-cash" checked style="width:auto;" />
+              <span>Cash &amp; Drawer Summary Today</span>
+            </label>
+            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--color-brown-ink);">
+              <input type="checkbox" id="sum-risk" checked style="width:auto;" />
+              <span>At-Risk / Problem Members (Arrears &amp; Lapsed)</span>
+            </label>
+            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--color-brown-ink);">
+              <input type="checkbox" id="sum-callbacks" checked style="width:auto;" />
+              <span>Callback Requests</span>
+            </label>
+            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--color-brown-ink);">
+              <input type="checkbox" id="sum-schedule" style="width:auto;" />
+              <span>Appointments &amp; Upcoming Services</span>
+            </label>
+            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--color-brown-ink);">
+              <input type="checkbox" id="sum-claims" style="width:auto;" />
+              <span>Open Funeral Claims</span>
+            </label>
+          </div>
+
+          <div style="margin-top:12px;">
+            <label class="field-label" for="wa-summary-preview">Message Preview</label>
+            <textarea id="wa-summary-preview" rows="6" readonly style="font-size:0.84rem;"></textarea>
+          </div>
+
+          <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+            <a id="wa-summary-send-btn" class="btn btn-primary btn-sm" href="#" target="_blank" rel="noopener">Open WhatsApp Summary</a>
+            <button type="button" class="btn btn-outline btn-sm" id="wa-summary-refresh-btn">Refresh Preview</button>
+          </div>
+        </section>
+
         <!-- Staff-Only Media & Digital QR Program Builder -->
         <section class="card">
           <h2>Post Media / Digital QR Program</h2>
@@ -553,6 +632,9 @@
     const MEMBERS_STORAGE_KEY = "grace_funerals_members_v1";
     const CLAIMS_STORAGE_KEY = "grace_funerals_claims_v1";
     const MEDIA_STORAGE_KEY = "grace_funerals_media_posts_v1";
+    const CALLBACKS_STORAGE_KEY = "grace_funerals_callbacks_v1";
+    const EQUIPMENT_STORAGE_KEY = "grace_funerals_equipment_v1";
+    const OWNER_WA_NUMBER = "27797905124";
     const FOURTEEN_DAYS_MS = 14 * 24 * 60 * 60 * 1000;
 
     const initialMembers = [
@@ -581,6 +663,22 @@
         ]
       }
     ];
+
+    const defaultEquipment = [
+      { id: "eq-1", name: "Hearse / Mortuary Van", qty: "1 vehicle", checked: false },
+      { id: "eq-2", name: "Family / Pass-by Vehicle", qty: "1 vehicle", checked: false },
+      { id: "eq-3", name: "Funeral Tent, Poles & Pegs/Weights", qty: "1 set", checked: false },
+      { id: "eq-4", name: "Lowering Device & Grave Matting", qty: "1 set", checked: false },
+      { id: "eq-5", name: "Mourners Chairs & Gazebo", qty: "As booked", checked: false }
+    ];
+
+    function normalizePhone(rawPhone) {
+      const digits = String(rawPhone || "").replace(/\D/g, "");
+      if (!digits) return OWNER_WA_NUMBER;
+      if (digits.startsWith("27")) return digits;
+      if (digits.startsWith("0")) return `27${digits.slice(1)}`;
+      return digits;
+    }
 
     function normalizeMembers(rawList) {
       return (rawList || []).map((m) => ({
@@ -618,8 +716,22 @@
       try { localStorage.setItem(CLAIMS_STORAGE_KEY, JSON.stringify(claims)); } catch {}
     }
 
+    function loadEquipment() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(EQUIPMENT_STORAGE_KEY) || "[]");
+        return Array.isArray(saved) && saved.length ? saved : defaultEquipment.map((x) => ({ ...x }));
+      } catch {
+        return defaultEquipment.map((x) => ({ ...x }));
+      }
+    }
+
+    function saveEquipment(list) {
+      try { localStorage.setItem(EQUIPMENT_STORAGE_KEY, JSON.stringify(list)); } catch {}
+    }
+
     let members = loadLocalMembers();
     let claims = loadLocalClaims();
+    let equipmentList = loadEquipment();
     let drawerCashZar = 0;
     let cashupLocked = false;
     const toastEl = document.getElementById("action-toast");
@@ -645,10 +757,191 @@
       });
     }
 
+    function buildOwnerWhatsappSummary() {
+      const previewEl = document.getElementById("wa-summary-preview");
+      const sendBtn = document.getElementById("wa-summary-send-btn");
+      if (!previewEl || !sendBtn) return;
+
+      const todayStr = new Date().toLocaleDateString("en-ZA");
+      const lines = [
+        `*Grace Funeral Service — Daily Update (${todayStr})*`,
+        `Branch: ${session.branchCode || "MATATIELE"} | Staff: ${session.displayName}`
+      ];
+
+      if (document.getElementById("sum-cash")?.checked) {
+        const statusText = document.getElementById("kpi-cashup-status")?.textContent?.trim() || "OPEN";
+        lines.push(
+          ``,
+          `*Cash & Drawer:*`,
+          `• Drawer Cash: R${Number(drawerCashZar || 0).toFixed(2)} (${statusText})`
+        );
+      }
+
+      if (document.getElementById("sum-risk")?.checked) {
+        const riskMembers = (members || []).filter((m) =>
+          ["in_arrears", "lapsed", "arrears", "at_risk"].includes(String(m.status || "").toLowerCase())
+        );
+        lines.push(``, `*At-Risk / Problem Members (${riskMembers.length}):*`);
+        if (!riskMembers.length) {
+          lines.push(`• None recorded`);
+        } else {
+          riskMembers.slice(0, 8).forEach((m) => {
+            lines.push(`• ${m.fullName} (${m.policyNumber || m.clientId}) — ${m.status} | ${m.phone || "No phone"}`);
+          });
+        }
+      }
+
+      if (document.getElementById("sum-callbacks")?.checked) {
+        let callbacks = [];
+        try { callbacks = JSON.parse(localStorage.getItem(CALLBACKS_STORAGE_KEY) || "[]"); } catch {}
+        lines.push(``, `*Callback Requests (${callbacks.length}):*`);
+        if (!callbacks.length) {
+          lines.push(`• None waiting`);
+        } else {
+          callbacks.slice(0, 8).forEach((cb) => {
+            const name = cb.name || cb.fullName || "Client";
+            const phone = cb.phone || cb.cell || cb.number || "No number";
+            lines.push(`• ${name} (${phone})${cb.note ? ` — ${cb.note}` : ""}`);
+          });
+        }
+      }
+
+      if (document.getElementById("sum-schedule")?.checked) {
+        const upcoming = Array.isArray(staffMediaList) ? staffMediaList : [];
+        lines.push(``, `*Appointments & Upcoming Services (${upcoming.length}):*`);
+        if (!upcoming.length) {
+          lines.push(`• None scheduled`);
+        } else {
+          upcoming.slice(0, 6).forEach((item) => {
+            lines.push(`• ${item.title} (${item.eventDate || "TBD"})${item.venue ? ` @ ${item.venue}` : ""}`);
+          });
+        }
+      }
+
+      if (document.getElementById("sum-claims")?.checked) {
+        const openClaims = (claims || []).filter((c) => c.stage !== "closed");
+        lines.push(``, `*Open Funeral Claims (${openClaims.length}):*`);
+        if (!openClaims.length) {
+          lines.push(`• None open`);
+        } else {
+          openClaims.slice(0, 6).forEach((c) => {
+            lines.push(`• ${c.claimNumber}: ${c.deceasedName} (${c.policyNumber}) — ${c.stage || "submitted"}`);
+          });
+        }
+      }
+
+      const finalText = lines.join("\n");
+      previewEl.value = finalText;
+      sendBtn.href = `https://wa.me/${OWNER_WA_NUMBER}?text=${encodeURIComponent(finalText)}`;
+    }
+
+    function updateEquipmentWhatsappLink() {
+      const sendBtn = document.getElementById("send-equip-wa-btn");
+      if (!sendBtn) return;
+      const serviceName = document.getElementById("eq-service-name")?.value.trim() || "Funeral Service Dispatch";
+      const serviceDate = document.getElementById("eq-service-date")?.value.trim() || "Today";
+      const recipientRaw = document.getElementById("eq-recipient-phone")?.value.trim() || OWNER_WA_NUMBER;
+
+      const lines = [
+        `*Grace Funeral Service — Equipment & Fleet Check*`,
+        `Service: ${serviceName}`,
+        `When: ${serviceDate}`,
+        ``
+      ];
+
+      equipmentList.forEach((item) => {
+        const mark = item.checked ? "[x]" : "[ ]";
+        lines.push(`${mark} ${item.name}${item.qty ? ` (${item.qty})` : ""}`);
+      });
+
+      const missingCount = equipmentList.filter((i) => !i.checked).length;
+      lines.push(``, `Unchecked / Pending Items: ${missingCount}`);
+
+      sendBtn.href = `https://wa.me/${normalizePhone(recipientRaw)}?text=${encodeURIComponent(lines.join("\n"))}`;
+    }
+
+    function renderEquipmentList() {
+      const listEl = document.getElementById("equipment-items-list");
+      if (!listEl) return;
+
+      if (!equipmentList.length) {
+        listEl.innerHTML = `<li class="equip-item"><span class="muted">No equipment items listed yet. Add items above.</span></li>`;
+      } else {
+        listEl.innerHTML = equipmentList.map((item) => `
+          <li class="equip-item">
+            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin:0; flex:1;">
+              <input type="checkbox" data-eq-toggle="${item.id}" ${item.checked ? "checked" : ""} style="width:auto;" />
+              <span style="${item.checked ? "text-decoration:line-through;opacity:0.75;" : ""}">
+                <strong>${item.name}</strong> ${item.qty ? `<span class="muted">• ${item.qty}</span>` : ""}
+              </span>
+            </label>
+            <button type="button" class="btn btn-outline btn-sm" data-eq-del="${item.id}">Remove</button>
+          </li>
+        `).join("");
+      }
+
+      listEl.querySelectorAll("[data-eq-toggle]").forEach((cb) => {
+        cb.addEventListener("change", () => {
+          const target = equipmentList.find((i) => i.id === cb.dataset.eqToggle);
+          if (!target) return;
+          target.checked = cb.checked;
+          saveEquipment(equipmentList);
+          renderEquipmentList();
+        });
+      });
+
+      listEl.querySelectorAll("[data-eq-del]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          equipmentList = equipmentList.filter((i) => i.id !== btn.dataset.eqDel);
+          saveEquipment(equipmentList);
+          renderEquipmentList();
+        });
+      });
+
+      updateEquipmentWhatsappLink();
+    }
+
+    document.getElementById("add-equip-item-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nameInput = document.getElementById("eq-item-name");
+      const qtyInput = document.getElementById("eq-item-qty");
+      const name = nameInput.value.trim();
+      const qty = qtyInput.value.trim();
+      if (!name) return;
+
+      equipmentList.push({
+        id: `eq-${Date.now().toString().slice(-5)}`,
+        name,
+        qty,
+        checked: false
+      });
+      saveEquipment(equipmentList);
+      nameInput.value = "";
+      renderEquipmentList();
+      showToast(`Added "${name}" to the equipment checklist.`);
+    });
+
+    document.getElementById("reset-equip-checks-btn").addEventListener("click", () => {
+      equipmentList = equipmentList.map((i) => ({ ...i, checked: false }));
+      saveEquipment(equipmentList);
+      renderEquipmentList();
+      showToast("Unchecked all equipment items for the next service.");
+    });
+
+    ["eq-service-name", "eq-service-date", "eq-recipient-phone"].forEach((id) => {
+      document.getElementById(id)?.addEventListener("input", updateEquipmentWhatsappLink);
+    });
+
+    ["sum-cash", "sum-risk", "sum-callbacks", "sum-schedule", "sum-claims"].forEach((id) => {
+      document.getElementById(id)?.addEventListener("change", buildOwnerWhatsappSummary);
+    });
+    document.getElementById("wa-summary-refresh-btn")?.addEventListener("click", buildOwnerWhatsappSummary);
+
     function updateCashKpis() {
       document.getElementById("kpi-drawer-cash").textContent = `R${drawerCashZar.toFixed(2)}`;
       document.getElementById("cashup-summary-line").textContent =
         `System says there should be R${drawerCashZar.toFixed(2)} cash in the drawer for ${session.displayName}.`;
+      buildOwnerWhatsappSummary();
     }
 
     function statusBadgeClass(status) {
@@ -1047,6 +1340,7 @@
     function renderClaims() {
       const openCount = claims.filter((c) => c.stage !== "closed").length;
       document.getElementById("kpi-open-claims").textContent = `${openCount} Active`;
+      buildOwnerWhatsappSummary();
 
       if (!claims.length) {
         claimsListEl.innerHTML = `<li class="queue-item"><span class="muted">No claims logged yet.</span></li>`;
@@ -1192,6 +1486,7 @@
       e.target.reset();
       lookupInput.value = fullName;
       renderResults([created]);
+      buildOwnerWhatsappSummary();
 
       try {
         await syncMemberToCloud(created);
@@ -1254,6 +1549,7 @@
     }
 
     function renderStaffMediaList() {
+      buildOwnerWhatsappSummary();
       if (!staffMediaList.length) {
         staffMediaListEl.innerHTML = `<li class="queue-item"><span class="muted">No active media notices or QR programs right now.</span></li>`;
         return;
@@ -1418,6 +1714,7 @@
       cashupLocked = true;
       const statusVal = session.role === "admin" ? "approved" : "saved";
       document.getElementById("kpi-cashup-status").textContent = statusVal.toUpperCase();
+      buildOwnerWhatsappSummary();
 
       try {
         await recordCashupCloud({
@@ -1475,6 +1772,7 @@
           saveLocalMedia();
           renderStaffMediaList();
         }
+        buildOwnerWhatsappSummary();
       } catch {
         cloudPillEl.textContent = "Cloud Fallback (Local)";
       }
@@ -1484,7 +1782,9 @@
     refreshClaimSelectors();
     renderResults(members);
     renderClaims();
+    renderEquipmentList();
     renderStaffMediaList();
+    buildOwnerWhatsappSummary();
     hydrateFromCloud();
   </script>
 </body>
