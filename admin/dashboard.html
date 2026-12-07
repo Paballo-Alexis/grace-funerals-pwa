@@ -140,6 +140,16 @@
       background: var(--color-royal, #1B3B82);
       color: #ffffff;
     }
+    .jump-bar a.templates-pill {
+      background: var(--bg-gold-soft, #FDF6E2);
+      border-color: var(--color-gold, #C59B27);
+      color: var(--color-brown-ink, #2C221E);
+    }
+    .jump-bar a.templates-pill:hover {
+      background: var(--color-royal, #1B3B82);
+      color: #ffffff;
+      border-color: var(--color-royal, #1B3B82);
+    }
 
     .kpi-grid {
       display: grid;
@@ -278,6 +288,7 @@
         <span class="portal-tag">Owner &amp; Admin Portal</span>
       </div>
       <div class="nav-actions">
+        <a class="btn btn-gold btn-sm js-templates-link" href="https://drive.google.com/drive/folders/1fD8dBnzUpBkqscn6kFDMHzokfb2DcpVx?usp=sharing" target="_blank" rel="noopener">Templates</a>
         <a class="btn btn-primary btn-sm" href="../staff/payments.html">Staff Payments Desk</a>
         <a class="btn btn-outline btn-sm" href="../staff/dashboard.html">Staff Admin Desk</a>
         <a class="btn btn-outline btn-sm" href="../media.html">Public Media</a>
@@ -299,6 +310,7 @@
     </div>
 
     <nav class="jump-bar" aria-label="Jump to section">
+      <a class="templates-pill js-templates-link" href="https://drive.google.com/drive/folders/1fD8dBnzUpBkqscn6kFDMHzokfb2DcpVx?usp=sharing" target="_blank" rel="noopener">Templates ↗</a>
       <a href="#sec-callbacks">Callbacks</a>
       <a href="#sec-risk">At-Risk Clients</a>
       <a href="#sec-payments">Recent Payments</a>
@@ -420,6 +432,12 @@
 
   <script>
     (function () {
+      // Replace this placeholder URL with your aunt's Google Drive folder link when ready
+      const TEMPLATES_FOLDER_URL = "https://drive.google.com/drive/folders/1fD8dBnzUpBkqscn6kFDMHzokfb2DcpVx?usp=sharing";
+      document.querySelectorAll(".js-templates-link").forEach((el) => {
+        el.href = TEMPLATES_FOLDER_URL;
+      });
+
       const SESSION_KEYS = ["grace_funerals_session_v1", "grace_funerals_session", "gfs_session", "auth_session"];
       const STAFF_ACCOUNTS_KEY = "grace_funerals_staff_accounts_v1";
       const CALLBACKS_KEY = "grace_funerals_callbacks_v1";
