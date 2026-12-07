@@ -10,7 +10,6 @@
     :root {
       --font-title: 'Ottima', 'Trebuchet MS', 'Gill Sans', sans-serif;
       --font-body: 'Times New Roman', Times, Georgia, serif;
-      --font-cursive: 'URW Chancery L', 'Apple Chancery', 'Dancing Script', cursive;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -24,7 +23,6 @@
       overflow-x: hidden;
     }
 
-    /* Subtle white floral & green foliage backdrop */
     .floral-backdrop {
       position: fixed;
       inset: -16px;
@@ -59,7 +57,7 @@
       flex-wrap: wrap;
     }
     .brand-left { display: flex; align-items: center; gap: 12px; }
-    .brand-left img { height: 38px; width: auto; display: block; background: transparent; }
+    .brand-left img { height: 42px; width: auto; display: block; background: transparent; }
     .portal-tag {
       font-family: var(--font-title);
       font-size: 0.78rem;
@@ -109,13 +107,6 @@
       gap: 14px;
       flex-wrap: wrap;
     }
-    .eyebrow {
-      font-family: var(--font-cursive);
-      font-size: 1.4rem;
-      font-weight: 600;
-      color: var(--color-royal, #1B3B82);
-      margin-bottom: 2px;
-    }
     h1 {
       font-family: var(--font-title);
       font-size: clamp(1.75rem, 3.2vw, 2.25rem);
@@ -128,7 +119,6 @@
       font-size: 0.95rem;
     }
 
-    /* Quick jump strip for linear scrolling */
     .jump-bar {
       display: flex;
       gap: 8px;
@@ -151,7 +141,6 @@
       color: #ffffff;
     }
 
-    /* KPI Summary Strip */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
@@ -179,7 +168,6 @@
       margin-top: 4px;
     }
 
-    /* Linear Single-Column Stack */
     .linear-stack {
       display: flex;
       flex-direction: column;
@@ -286,7 +274,7 @@
   <header>
     <div class="nav">
       <div class="brand-left">
-        <a href="../index.html"><img src="../assets/media/brand-logo-primary.png" alt="Grace Funeral Service" /></a>
+        <a href="../index.html"><img src="../assets/media/brand_logo_primary.png" alt="Grace Funeral Service" /></a>
         <span class="portal-tag">Owner &amp; Admin Portal</span>
       </div>
       <div class="nav-actions">
@@ -301,9 +289,8 @@
   <main class="container">
     <div class="page-head">
       <div>
-        <div class="eyebrow">Branch Oversight &amp; Operations</div>
         <h1 id="admin-greeting">Grace Group Trading — Owner Overview</h1>
-        <p class="muted">98 High Street, Matatiele, 4730 · Scroll straight down to review callbacks, at-risk accounts, payments, schedules, claims, and staff access.</p>
+        <p class="muted">98 High Street, Matatiele, 4730 · Scroll down to review callbacks, at-risk accounts, payments, schedules, claims, and staff access.</p>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <a class="btn btn-gold btn-sm" href="https://wa.me/27797905124" target="_blank" rel="noopener">WhatsApp (079 790 5124)</a>
@@ -312,13 +299,13 @@
     </div>
 
     <nav class="jump-bar" aria-label="Jump to section">
-      <a href="#sec-callbacks">1. Callbacks</a>
-      <a href="#sec-risk">2. At-Risk Clients</a>
-      <a href="#sec-payments">3. Recent Payments</a>
-      <a href="#sec-schedule">4. Upcoming Services</a>
-      <a href="#sec-claims">5. Claims Oversight</a>
-      <a href="#sec-staff">6. Staff Accounts</a>
-      <a href="#sec-comms">7. Communications</a>
+      <a href="#sec-callbacks">Callbacks</a>
+      <a href="#sec-risk">At-Risk Clients</a>
+      <a href="#sec-payments">Recent Payments</a>
+      <a href="#sec-schedule">Upcoming Services</a>
+      <a href="#sec-claims">Claims Oversight</a>
+      <a href="#sec-staff">Staff Accounts</a>
+      <a href="#sec-comms">Communications</a>
     </nav>
 
     <section class="kpi-grid">
@@ -345,27 +332,21 @@
     </section>
 
     <div class="linear-stack">
-      <!-- 1. Callback Requests -->
       <section class="card" id="sec-callbacks">
-        <div class="eyebrow" style="font-size:1.15rem;">Step 1</div>
         <h2>Callback Requests</h2>
         <p class="muted">Clients and website visitors who requested a call back—tap Call or WhatsApp to reach them directly.</p>
         <ul class="list-clean" id="admin-callbacks-list"></ul>
       </section>
 
-      <!-- 2. At-Risk Clients Follow-Up -->
       <section class="card" id="sec-risk">
-        <div class="eyebrow" style="font-size:1.15rem;">Step 2</div>
         <h2>At-Risk Clients (Call to Follow Up)</h2>
-        <p class="muted">Members behind on premiums (in arrears or lapsed) for personal check-in calls. Regular members stay on automated SMS reminders.</p>
+        <p class="muted">Members behind on premiums (in arrears or lapsed) for personal check-in calls.</p>
         <ul class="list-clean" id="admin-risk-clients-list"></ul>
       </section>
 
-      <!-- 3. Recent Payments & Cash-Up Snapshot -->
       <section class="card" id="sec-payments">
         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">
           <div>
-            <div class="eyebrow" style="font-size:1.15rem;">Step 3</div>
             <h2>Recent Payments &amp; Receipts</h2>
             <p class="muted">Latest premium payments and receipts logged at the counter desk.</p>
           </div>
@@ -374,25 +355,19 @@
         <ul class="list-clean" id="admin-payments-list"></ul>
       </section>
 
-      <!-- 4. Schedule & Upcoming Services -->
       <section class="card" id="sec-schedule">
-        <div class="eyebrow" style="font-size:1.15rem;">Step 4</div>
         <h2>Schedule &amp; Upcoming Services</h2>
-        <p class="muted">Upcoming memorial and funeral dates from your media &amp; program board.</p>
+        <p class="muted">Posted service schedules from the staff media desk.</p>
         <ul class="list-clean" id="schedule-list"></ul>
       </section>
 
-      <!-- 5. Recent Claims Snapshot -->
       <section class="card" id="sec-claims">
-        <div class="eyebrow" style="font-size:1.15rem;">Step 5</div>
         <h2>Claims Oversight</h2>
         <p class="muted">Latest funeral claims logged across the Matatiele branch.</p>
         <ul class="list-clean" id="admin-claims-list"></ul>
       </section>
 
-      <!-- 6. Create & Manage Staff Accounts -->
       <section class="card" id="sec-staff">
-        <div class="eyebrow" style="font-size:1.15rem;">Step 6</div>
         <h2>Create &amp; Manage Staff Accounts</h2>
         <p class="muted">Add staff members who handle daily payments, client sign-ups, dependants, and claims on the Staff Desks.</p>
 
@@ -427,9 +402,7 @@
         <ul class="list-clean" id="staff-accounts-list"></ul>
       </section>
 
-      <!-- 7. Owner Communications -->
       <section class="card" id="sec-comms">
-        <div class="eyebrow" style="font-size:1.15rem;">Step 7</div>
         <h2>Owner Communications</h2>
         <p class="muted">Direct contact channels for branch coordination and family support.</p>
         <div style="margin-top:12px; font-size:0.95rem; display:grid; gap:8px;">
@@ -695,7 +668,7 @@
 
         const schedEl = document.getElementById("schedule-list");
         if (!media.length) {
-          schedEl.innerHTML = `<li class="list-row"><span class="muted">No upcoming service dates scheduled yet. Post a service from the Staff Admin Desk to see it here.</span></li>`;
+          schedEl.innerHTML = `<li class="list-row"><span class="muted">No upcoming service dates scheduled yet.</span></li>`;
         } else {
           schedEl.innerHTML = media.map((m) => `
             <li class="list-row">
