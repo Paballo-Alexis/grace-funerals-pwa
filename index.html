@@ -13,14 +13,16 @@
       --font-title: 'Ottima', 'Trebuchet MS', 'Gill Sans', sans-serif;
       --font-body: 'Times New Roman', Times, Georgia, serif;
       --font-cursive: 'URW Chancery L', 'Apple Chancery', 'Dancing Script', cursive;
+      --ink-high-contrast: #000000;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
     body {
       background: var(--bg-canvas);
-      color: var(--color-brown-ink);
+      color: var(--ink-high-contrast);
       font-family: var(--font-body);
+      font-weight: 700;
       line-height: 1.6;
       position: relative;
       overflow-x: hidden;
@@ -52,7 +54,7 @@
       top: 0;
       z-index: 30;
       padding: 14px 0;
-      background: rgba(250, 248, 245, 0.84);
+      background: rgba(250, 248, 245, 0.92);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid rgba(229, 221, 211, 0.85);
     }
@@ -86,10 +88,11 @@
     .brand-sub {
       display: block;
       font-family: var(--font-body);
-      font-size: 0.78rem;
+      font-size: 0.8rem;
+      font-weight: 700;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: var(--color-brown-muted);
+      color: var(--ink-high-contrast);
     }
 
     .nav-pill-bar {
@@ -98,7 +101,7 @@
       gap: 6px;
       padding: 5px 8px;
       border-radius: var(--radius-pill);
-      background: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.92);
       border: 1px solid rgba(229, 221, 211, 0.95);
       box-shadow: 0 8px 24px rgba(44, 34, 30, 0.05);
       flex-wrap: wrap;
@@ -107,13 +110,13 @@
       padding: 7px 15px;
       border-radius: var(--radius-pill);
       text-decoration: none;
-      color: var(--color-brown-ink);
+      color: var(--ink-high-contrast);
       font-family: var(--font-body);
-      font-size: 0.92rem;
-      font-weight: 600;
+      font-size: 0.94rem;
+      font-weight: 700;
       transition: background 0.18s ease, color 0.18s ease;
     }
-    .nav-pill-bar a:hover { color: var(--color-royal); background: rgba(27, 59, 130, 0.07); }
+    .nav-pill-bar a:hover { color: var(--color-royal); background: rgba(27, 59, 130, 0.09); }
     .nav-pill-bar a.active {
       background: var(--color-royal);
       color: #ffffff;
@@ -128,7 +131,7 @@
       border-radius: var(--radius-pill);
       border: 1px solid transparent;
       font-family: var(--font-title);
-      font-weight: 600;
+      font-weight: 700;
       font-size: 0.92rem;
       cursor: pointer;
       text-decoration: none;
@@ -142,14 +145,14 @@
     }
     .btn-primary:hover { background: var(--color-royal-dark); }
     .btn-mist {
-      background: rgba(255, 255, 255, 0.88);
-      color: var(--color-brown-ink);
-      border-color: rgba(229, 221, 211, 0.95);
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--ink-high-contrast);
+      border-color: rgba(44, 34, 30, 0.25);
       backdrop-filter: blur(8px);
     }
     .btn-gold {
       background: var(--bg-gold-soft);
-      color: var(--color-brown-ink);
+      color: var(--ink-high-contrast);
       border-color: var(--color-gold);
     }
     .arrow-badge {
@@ -159,19 +162,20 @@
       width: 24px;
       height: 24px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.22);
       font-size: 0.85rem;
+      font-weight: 700;
     }
     .btn-mist .arrow-badge, .btn-gold .arrow-badge {
-      background: rgba(27, 59, 130, 0.1);
+      background: rgba(27, 59, 130, 0.12);
       color: var(--color-royal);
     }
 
     /* Soft frosted cards that let flowers show through around edges */
     .mist-card {
-      background: linear-gradient(145deg, rgba(255, 255, 255, 0.88) 0%, rgba(244, 240, 234, 0.82) 100%);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.92) 0%, rgba(244, 240, 234, 0.88) 100%);
       backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.95);
       border-radius: 26px;
       box-shadow:
         0 16px 40px rgba(44, 34, 30, 0.08),
@@ -182,10 +186,10 @@
     .hero { padding: 44px 0 28px; }
     .hero-eyebrow {
       font-family: var(--font-cursive);
-      font-size: 1.55rem;
+      font-size: 1.6rem;
       letter-spacing: 0.03em;
       color: var(--color-royal);
-      font-weight: 600;
+      font-weight: 700;
       margin-bottom: 8px;
     }
     .hero h1 {
@@ -199,9 +203,14 @@
     }
     .hero-sub {
       font-family: var(--font-body);
-      font-size: 1.08rem;
-      color: var(--color-brown-muted);
-      max-width: 620px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--ink-high-contrast);
+      background: rgba(255, 255, 255, 0.82);
+      padding: 8px 14px;
+      border-radius: 14px;
+      display: inline-block;
+      max-width: 640px;
       margin-bottom: 24px;
     }
     .hero-actions {
@@ -237,7 +246,9 @@
       display: grid;
       gap: 8px;
       margin-top: 10px;
-      font-size: 0.96rem;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--ink-high-contrast);
     }
     .hours-list li {
       display: flex;
@@ -276,7 +287,8 @@
     }
     .muted {
       font-family: var(--font-body);
-      color: var(--color-brown-muted);
+      color: var(--ink-high-contrast);
+      font-weight: 700;
       font-size: 0.98rem;
     }
 
@@ -303,8 +315,8 @@
     .pkg-tag {
       display: inline-block;
       font-family: var(--font-cursive);
-      font-size: 1.22rem;
-      font-weight: 600;
+      font-size: 1.25rem;
+      font-weight: 700;
       letter-spacing: 0.02em;
       color: var(--color-royal);
       margin-bottom: 4px;
@@ -319,14 +331,15 @@
       font-family: var(--font-title);
       font-size: 1.25rem;
       font-weight: 700;
-      color: var(--color-brown-ink);
+      color: var(--ink-high-contrast);
       margin: 6px 0;
     }
     .pkg-list {
       list-style: none;
       font-family: var(--font-body);
-      font-size: 0.94rem;
-      color: var(--color-brown-muted);
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--ink-high-contrast);
       display: grid;
       gap: 5px;
     }
@@ -344,10 +357,11 @@
       width: 100%;
       padding: 11px 14px;
       border-radius: var(--radius-input);
-      border: 1px solid var(--border-warm);
-      background: rgba(255, 255, 255, 0.92);
-      color: var(--color-brown-ink);
+      border: 1px solid rgba(44, 34, 30, 0.35);
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--ink-high-contrast);
       font-family: var(--font-body);
+      font-weight: 700;
       font-size: 0.96rem;
     }
     .toast {
@@ -355,6 +369,8 @@
       border-radius: 14px;
       background: var(--bg-gold-soft);
       border: 1px solid var(--color-gold);
+      color: var(--ink-high-contrast);
+      font-weight: 700;
       font-size: 0.92rem;
       display: none;
     }
@@ -365,7 +381,7 @@
       margin-top: 32px;
       padding: 28px 0 44px;
       border-top: 1px solid var(--border-warm);
-      background: rgba(250, 248, 245, 0.88);
+      background: rgba(250, 248, 245, 0.94);
       backdrop-filter: blur(10px);
     }
     .footer-grid {
@@ -387,20 +403,21 @@
       gap: 8px;
       padding: 9px 15px;
       border-radius: var(--radius-pill);
-      background: rgba(255, 255, 255, 0.94);
-      border: 1px solid var(--border-warm);
-      color: var(--color-royal);
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(44, 34, 30, 0.25);
+      color: var(--ink-high-contrast);
       text-decoration: none;
       font-family: var(--font-title);
-      font-size: 0.86rem;
-      font-weight: 600;
+      font-size: 0.88rem;
+      font-weight: 700;
       box-shadow: 0 6px 16px rgba(44, 34, 30, 0.05);
     }
-    .widget-chip:hover { border-color: var(--color-royal); }
+    .widget-chip:hover { border-color: var(--color-royal); color: var(--color-royal); }
     .staff-footer-link {
       font-family: var(--font-body);
-      font-size: 0.82rem;
-      color: var(--color-brown-muted);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--ink-high-contrast);
       text-decoration: none;
       margin-left: 6px;
     }
@@ -421,7 +438,7 @@
       background: #1f7a4c;
       color: #ffffff;
       font-family: var(--font-title);
-      font-weight: 600;
+      font-weight: 700;
       font-size: 0.9rem;
       box-shadow: 0 12px 28px rgba(31, 122, 76, 0.32);
       cursor: pointer;
