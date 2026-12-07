@@ -84,6 +84,7 @@ export async function fetchMembersWithDependantsFromCloud() {
     barcodeValue: r.client_id,
     mku: r.client_id,
     policyNumber: r.policy_number,
+    pin: r.pin || "",
     fullName: r.full_name,
     idOrPassport: r.id_or_passport,
     phone: r.phone,
@@ -132,6 +133,7 @@ export async function findMemberForLoginCloud(identifier) {
   return {
     clientId: r.client_id,
     policyNumber: r.policy_number,
+    pin: r.pin || "",
     fullName: r.full_name,
     idOrPassport: r.id_or_passport,
     phone: r.phone,
@@ -154,23 +156,28 @@ export async function findMemberForLoginCloud(identifier) {
 
 export async function syncMemberToCloud(member) {
   if (!isSupabaseReady()) return;
+  const payload = {
+    client_id: member.clientId,
+    policy_number: member.policyNumber,
+    full_name: member.fullName,
+    id_or_passport: member.idOrPassport,
+    phone: member.phone,
+    branch_code: member.branchCode || "MATATIELE",
+    package_name: member.packageName,
+    monthly_premium_zar: Number(member.monthlyPremiumZar || 0),
+    joining_fee_zar: Number(member.joiningFeeZar || 0),
+    joining_fee_paid: Boolean(member.joiningFeePaid),
+    status: member.status || "active",
+    waiting_period_end: member.waitingPeriodEnd || null
+  };
+  if (member.pin) {
+    payload.pin = String(member.pin).trim();
+  }
+
   await sbRequest("members?on_conflict=client_id", {
     method: "POST",
     prefer: "resolution=merge-duplicates,return=minimal",
-    body: {
-      client_id: member.clientId,
-      policy_number: member.policyNumber,
-      full_name: member.fullName,
-      id_or_passport: member.idOrPassport,
-      phone: member.phone,
-      branch_code: member.branchCode || "MATATIELE",
-      package_name: member.packageName,
-      monthly_premium_zar: Number(member.monthlyPremiumZar || 0),
-      joining_fee_zar: Number(member.joiningFeeZar || 0),
-      joining_fee_paid: Boolean(member.joiningFeePaid),
-      status: member.status || "active",
-      waiting_period_end: member.waitingPeriodEnd || null
-    }
+    body: payload
   });
 }
 
