@@ -130,7 +130,7 @@
     }
 
     .surface-card {
-      background: rgba(255, 255, 255, 0.93);
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(10px);
       border: 1px solid rgba(230, 222, 200, 0.95);
       border-radius: 24px;
@@ -180,24 +180,27 @@
       gap: 20px;
       margin-top: 18px;
     }
-    .pkg-card {
-      overflow: hidden;
+    .pkg-box {
+      padding: 24px;
       display: flex;
       flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
     }
-    .pkg-card img {
-      width: 100%;
-      height: 210px;
-      object-fit: cover;
-      display: block;
-      background: #f3efe8;
+    .pkg-tier {
+      font-family: var(--font-cursive);
+      font-size: 1.25rem;
+      color: var(--color-royal, #1B3B82);
+      font-weight: 600;
     }
-    .pkg-body {
-      padding: 20px 22px;
-      display: flex;
-      flex-direction: column;
+    .pkg-list {
+      list-style: none;
+      display: grid;
       gap: 8px;
-      flex: 1;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-warm, #E6DEC8);
+      font-size: 0.96rem;
+      color: var(--color-brown-ink, #2C221E);
     }
 
     footer {
@@ -231,7 +234,7 @@
   <header>
     <div class="container nav">
       <a class="brand" href="./index.html">
-        <img src="./assets/media/brand_logo_primary.png" alt="Grace Funeral Service Logo" />
+        <img src="./assets/media/brand-logo-primary.png" alt="Grace Funeral Service Logo" />
         <div>
           <span class="brand-name">Grace Funeral Service</span>
           <span class="brand-sub">98 High Street · Matatiele</span>
@@ -269,30 +272,54 @@
     <section class="section-wrap" id="packages">
       <div class="cursive-accent" style="font-size:1.35rem;">Simple, Transparent Options</div>
       <h2>Cover Packages</h2>
-      <p class="muted">Choose the plan that fits your household and budget.</p>
+      <p class="muted">Thoughtfully structured options so families can plan with clarity and peace of mind.</p>
 
       <div class="pkg-grid">
-        <article class="surface-card pkg-card">
-          <img src="./assets/media/pkg-dignity-essential-card.webp" alt="Dignity Essential Cover" />
-          <div class="pkg-body">
-            <h3>Dignity Essential</h3>
-            <p class="muted">Core cover and dependable service coordination for individual and household needs.</p>
+        <article class="surface-card pkg-box">
+          <div>
+            <div class="pkg-tier">Essential Cover</div>
+            <h3 style="margin-top:2px; margin-bottom:8px;">Plan A — Individual &amp; M&amp;S</h3>
+            <p class="muted">Dependable cover designed for individual and household protection with straightforward terms.</p>
+            <ul class="pkg-list">
+              <li>• Dignified care and respectful coordination</li>
+              <li>• Clear waiting period and policy terms</li>
+              <li>• Direct support from our Matatiele office</li>
+            </ul>
+          </div>
+          <div style="margin-top:8px;">
+            <a href="./login.html" class="btn btn-outline">Check Member Details</a>
           </div>
         </article>
 
-        <article class="surface-card pkg-card">
-          <img src="./assets/media/pkg-family-sanctuary-card.webp" alt="Family Sanctuary Cover" />
-          <div class="pkg-body">
-            <h3>Family Sanctuary</h3>
-            <p class="muted">Balanced family protection with dignified venue, transport, and graveside care.</p>
+        <article class="surface-card pkg-box">
+          <div>
+            <div class="pkg-tier">Household Protection</div>
+            <h3 style="margin-top:2px; margin-bottom:8px;">Plan B — Family Cover</h3>
+            <p class="muted">Built for families looking for steady cover and dependable arrangement support across loved ones.</p>
+            <ul class="pkg-list">
+              <li>• Family and dependant policy structure</li>
+              <li>• Tent, venue, transport, and graveside care</li>
+              <li>• Printed receipts and clear account tracking</li>
+            </ul>
+          </div>
+          <div style="margin-top:8px;">
+            <a href="./media.html" class="btn btn-outline">See Parlour Work</a>
           </div>
         </article>
 
-        <article class="surface-card pkg-card">
-          <img src="./assets/media/pkg-complete-legacy-card.webp" alt="Complete Legacy Cover" />
-          <div class="pkg-body">
-            <h3>Complete Legacy</h3>
-            <p class="muted">Comprehensive support and full arrangement coordination for peace of mind.</p>
+        <article class="surface-card pkg-box">
+          <div>
+            <div class="pkg-tier">Broad Eligibility</div>
+            <h3 style="margin-top:2px; margin-bottom:8px;">Plan C — All Ages &amp; Facilitation</h3>
+            <p class="muted">Accessible cover and full service facilitation for households seeking comprehensive support.</p>
+            <ul class="pkg-list">
+              <li>• Inclusive age options and clear joining rules</li>
+              <li>• Full service coordination and memorial care</li>
+              <li>• Personal assistance via phone or WhatsApp</li>
+            </ul>
+          </div>
+          <div style="margin-top:8px;">
+            <a href="https://wa.me/27797905124" target="_blank" rel="noopener" class="btn btn-primary">Ask on WhatsApp</a>
           </div>
         </article>
       </div>
