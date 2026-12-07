@@ -9,27 +9,33 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="stylesheet" href="./assets/css/tokens.css" />
   <style>
+    :root {
+      --font-title: 'Ottima', 'Trebuchet MS', 'Gill Sans', sans-serif;
+      --font-body: 'Times New Roman', Times, Georgia, serif;
+      --font-cursive: 'URW Chancery L', 'Apple Chancery', 'Dancing Script', cursive;
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
     body {
       background: var(--bg-canvas);
       color: var(--color-brown-ink);
-      font-family: var(--font-sans);
+      font-family: var(--font-body);
       line-height: 1.6;
       position: relative;
       overflow-x: hidden;
     }
 
-    /* Blurred white floral backdrop */
+    /* Clearer white floral & green foliage backdrop */
     .floral-backdrop {
       position: fixed;
-      inset: -24px;
+      inset: -16px;
       z-index: 0;
       background:
-       radial-gradient(circle at 22% 18%, rgba(250, 248, 245, 0.32), rgba(250, 248, 245, 0.58)),
-       url("./assets/media/floral-backdrop.webp") left center / cover no-repeat;
-      filter: blur(9px);
-      opacity: 0.92;
+        linear-gradient(180deg, rgba(250, 248, 245, 0.24) 0%, rgba(250, 248, 245, 0.42) 100%),
+        url("./assets/media/bg-white-flowers-foliage.jpg") center / cover no-repeat;
+      filter: blur(4px);
+      opacity: 0.96;
       pointer-events: none;
     }
 
@@ -46,9 +52,9 @@
       top: 0;
       z-index: 30;
       padding: 14px 0;
-      background: rgba(250, 248, 245, 0.78);
-      backdrop-filter: blur(14px);
-      border-bottom: 1px solid rgba(229, 221, 211, 0.75);
+      background: rgba(250, 248, 245, 0.84);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(229, 221, 211, 0.85);
     }
     .nav {
       display: flex;
@@ -64,19 +70,24 @@
       text-decoration: none;
       color: var(--color-royal);
     }
-    .brand img { height: 48px; width: auto; display: block; }
+    .brand img {
+      height: 48px;
+      width: auto;
+      display: block;
+      background: transparent;
+    }
     .brand-name {
-      font-family: var(--font-display);
-      font-size: 1.2rem;
-      font-weight: 600;
+      font-family: var(--font-title);
+      font-size: 1.25rem;
+      font-weight: 700;
       letter-spacing: 0.02em;
       color: var(--color-royal);
     }
     .brand-sub {
       display: block;
-      font-family: var(--font-sans);
-      font-size: 0.72rem;
-      letter-spacing: 0.09em;
+      font-family: var(--font-body);
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
       color: var(--color-brown-muted);
     }
@@ -87,8 +98,8 @@
       gap: 6px;
       padding: 5px 8px;
       border-radius: var(--radius-pill);
-      background: rgba(255, 255, 255, 0.76);
-      border: 1px solid rgba(229, 221, 211, 0.9);
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(229, 221, 211, 0.95);
       box-shadow: 0 8px 24px rgba(44, 34, 30, 0.05);
       flex-wrap: wrap;
     }
@@ -97,11 +108,12 @@
       border-radius: var(--radius-pill);
       text-decoration: none;
       color: var(--color-brown-ink);
-      font-size: 0.88rem;
-      font-weight: 500;
+      font-family: var(--font-body);
+      font-size: 0.92rem;
+      font-weight: 600;
       transition: background 0.18s ease, color 0.18s ease;
     }
-    .nav-pill-bar a:hover { color: var(--color-royal); background: rgba(27, 59, 130, 0.06); }
+    .nav-pill-bar a:hover { color: var(--color-royal); background: rgba(27, 59, 130, 0.07); }
     .nav-pill-bar a.active {
       background: var(--color-royal);
       color: #ffffff;
@@ -115,8 +127,9 @@
       padding: 11px 20px;
       border-radius: var(--radius-pill);
       border: 1px solid transparent;
+      font-family: var(--font-title);
       font-weight: 600;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       cursor: pointer;
       text-decoration: none;
       transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
@@ -129,10 +142,10 @@
     }
     .btn-primary:hover { background: var(--color-royal-dark); }
     .btn-mist {
-      background: rgba(255, 255, 255, 0.82);
+      background: rgba(255, 255, 255, 0.88);
       color: var(--color-brown-ink);
       border-color: rgba(229, 221, 211, 0.95);
-      backdrop-filter: blur(10px);
+      backdrop-filter: blur(8px);
     }
     .btn-gold {
       background: var(--bg-gold-soft);
@@ -154,38 +167,39 @@
       color: var(--color-royal);
     }
 
-    /* Misty glowy surface blocks */
+    /* Soft frosted cards that let flowers show through around edges */
     .mist-card {
-      background: linear-gradient(145deg, rgba(255, 255, 255, 0.88) 0%, rgba(244, 240, 234, 0.78) 100%);
-      backdrop-filter: blur(14px);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.84) 0%, rgba(244, 240, 234, 0.74) 100%);
+      backdrop-filter: blur(10px);
       border: 1px solid rgba(255, 255, 255, 0.9);
       border-radius: 26px;
       box-shadow:
-        0 16px 40px rgba(44, 34, 30, 0.06),
+        0 16px 40px rgba(44, 34, 30, 0.08),
         inset 0 1px 0 rgba(255, 255, 255, 0.95);
     }
 
     /* Hero section */
     .hero { padding: 44px 0 28px; }
     .hero-eyebrow {
-      font-size: 0.8rem;
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-      color: var(--color-gold);
-      font-weight: 700;
-      margin-bottom: 12px;
+      font-family: var(--font-cursive);
+      font-size: 1.55rem;
+      letter-spacing: 0.03em;
+      color: var(--color-royal);
+      font-weight: 600;
+      margin-bottom: 8px;
     }
     .hero h1 {
-      font-family: var(--font-display);
+      font-family: var(--font-title);
       font-size: clamp(2.35rem, 4.6vw, 3.75rem);
       line-height: 1.08;
       color: var(--color-royal);
-      font-weight: 600;
+      font-weight: 700;
       max-width: 780px;
       margin-bottom: 14px;
     }
     .hero-sub {
-      font-size: 1.06rem;
+      font-family: var(--font-body);
+      font-size: 1.08rem;
       color: var(--color-brown-muted);
       max-width: 620px;
       margin-bottom: 24px;
@@ -212,10 +226,10 @@
       gap: 18px;
     }
     .support-copy h2 {
-      font-family: var(--font-display);
-      font-size: 1.75rem;
+      font-family: var(--font-title);
+      font-size: 1.8rem;
       color: var(--color-royal);
-      font-weight: 600;
+      font-weight: 700;
       margin-bottom: 6px;
     }
     .hours-list {
@@ -223,7 +237,7 @@
       display: grid;
       gap: 8px;
       margin-top: 10px;
-      font-size: 0.93rem;
+      font-size: 0.96rem;
     }
     .hours-list li {
       display: flex;
@@ -240,7 +254,7 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: center 18%;
+      object-position: center 20%;
       display: block;
     }
 
@@ -255,12 +269,16 @@
       margin-bottom: 20px;
     }
     .section-head h2 {
-      font-family: var(--font-display);
+      font-family: var(--font-title);
       font-size: 2rem;
       color: var(--color-royal);
-      font-weight: 600;
+      font-weight: 700;
     }
-    .muted { color: var(--color-brown-muted); font-size: 0.94rem; }
+    .muted {
+      font-family: var(--font-body);
+      color: var(--color-brown-muted);
+      font-size: 0.98rem;
+    }
 
     .pkg-grid {
       display: grid;
@@ -276,27 +294,28 @@
     }
     .pkg-thumb {
       width: 100%;
-      height: 165px;
+      height: 175px;
       object-fit: cover;
       border-radius: 18px;
       margin-bottom: 10px;
     }
     .pkg-tag {
       display: inline-block;
-      font-size: 0.74rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--color-gold);
+      font-family: var(--font-cursive);
+      font-size: 1.22rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--color-royal);
       margin-bottom: 4px;
     }
     .pkg-card h3 {
-      font-family: var(--font-display);
-      font-size: 1.4rem;
+      font-family: var(--font-title);
+      font-size: 1.45rem;
       color: var(--color-royal);
-      font-weight: 600;
+      font-weight: 700;
     }
     .price-line {
+      font-family: var(--font-title);
       font-size: 1.25rem;
       font-weight: 700;
       color: var(--color-brown-ink);
@@ -304,7 +323,8 @@
     }
     .pkg-list {
       list-style: none;
-      font-size: 0.88rem;
+      font-family: var(--font-body);
+      font-size: 0.94rem;
       color: var(--color-brown-muted);
       display: grid;
       gap: 5px;
@@ -324,27 +344,27 @@
       padding: 11px 14px;
       border-radius: var(--radius-input);
       border: 1px solid var(--border-warm);
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.92);
       color: var(--color-brown-ink);
-      font-family: inherit;
-      font-size: 0.92rem;
+      font-family: var(--font-body);
+      font-size: 0.96rem;
     }
     .toast {
       padding: 10px 14px;
       border-radius: 14px;
       background: var(--bg-gold-soft);
       border: 1px solid var(--color-gold);
-      font-size: 0.88rem;
+      font-size: 0.92rem;
       display: none;
     }
     .toast.show { display: block; }
 
-    /* Footer with simplified widgets */
+    /* Footer with simplified widgets & tucked staff portal link */
     footer {
       margin-top: 32px;
       padding: 28px 0 44px;
       border-top: 1px solid var(--border-warm);
-      background: rgba(250, 248, 245, 0.85);
+      background: rgba(250, 248, 245, 0.88);
       backdrop-filter: blur(10px);
     }
     .footer-grid {
@@ -358,6 +378,7 @@
       display: flex;
       gap: 10px;
       flex-wrap: wrap;
+      align-items: center;
     }
     .widget-chip {
       display: inline-flex;
@@ -365,15 +386,27 @@
       gap: 8px;
       padding: 9px 15px;
       border-radius: var(--radius-pill);
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       border: 1px solid var(--border-warm);
       color: var(--color-royal);
       text-decoration: none;
+      font-family: var(--font-title);
       font-size: 0.86rem;
       font-weight: 600;
       box-shadow: 0 6px 16px rgba(44, 34, 30, 0.05);
     }
     .widget-chip:hover { border-color: var(--color-royal); }
+    .staff-footer-link {
+      font-family: var(--font-body);
+      font-size: 0.82rem;
+      color: var(--color-brown-muted);
+      text-decoration: none;
+      margin-left: 6px;
+    }
+    .staff-footer-link:hover {
+      color: var(--color-royal);
+      text-decoration: underline;
+    }
 
     /* Floating WhatsApp Pop-Up */
     .wa-fab {
@@ -386,6 +419,7 @@
       border: none;
       background: #1f7a4c;
       color: #ffffff;
+      font-family: var(--font-title);
       font-weight: 600;
       font-size: 0.9rem;
       box-shadow: 0 12px 28px rgba(31, 122, 76, 0.32);
@@ -402,8 +436,9 @@
     }
     .wa-popup.open { display: block; }
     .wa-popup h3 {
-      font-family: var(--font-display);
-      font-size: 1.2rem;
+      font-family: var(--font-title);
+      font-size: 1.25rem;
+      font-weight: 700;
       color: var(--color-royal);
       margin-bottom: 6px;
     }
@@ -436,7 +471,7 @@
       </nav>
 
       <a href="./login.html" class="btn btn-primary">
-        <span>Sign In</span>
+        <span>Member Sign In</span>
         <span class="arrow-badge">→</span>
       </a>
     </div>
@@ -444,7 +479,7 @@
 
   <main class="container">
     <section class="hero">
-      <div class="hero-eyebrow">Heritage · Grace · Dignified</div>
+      <div class="hero-eyebrow">Heritage, Grace &amp; Dignified Care</div>
       <h1>Funeral Cover &amp; Family Care</h1>
       <p class="hero-sub">Clear cover options, transparent waiting periods, and compassionate support when families need it most.</p>
 
@@ -488,7 +523,7 @@
           </div>
         </div>
         <div class="support-photo">
-          <img src="./assets/media/hero-family-support-deskstop.webp" alt="Grace Funeral Service compassionate family support" />
+          <img src="./assets/media/founder-grace-portrait.jpg" alt="Grace Funeral Service leadership and compassionate family support" />
         </div>
       </div>
     </section>
@@ -508,7 +543,7 @@
       <div class="pkg-grid">
         <article class="mist-card pkg-card">
           <div>
-            <img class="pkg-thumb" src="./assets/media/pkg-dignity-essential-card.webp" alt="Plan A Full Service Cover" />
+            <img class="pkg-thumb" src="./assets/media/tent-funeral-setup.jpg" alt="Plan A Full Service Cover" />
             <div class="pkg-tag">Plan A · Full Service</div>
             <h3>Plan A Cover</h3>
             <div class="price-line">From R170.00 / month</div>
@@ -528,7 +563,7 @@
 
         <article class="mist-card pkg-card">
           <div>
-            <img class="pkg-thumb" src="./assets/media/pkg-family-sanctuary-card.webp" alt="Plan B Cover" />
+            <img class="pkg-thumb" src="./assets/media/venue-setup.jpg" alt="Plan B Cover" />
             <div class="pkg-tag">Plan B · Essential + Cash</div>
             <h3>Plan B Cover</h3>
             <div class="price-line">From R70.00 / month</div>
@@ -546,7 +581,7 @@
 
         <article class="mist-card pkg-card">
           <div>
-            <img class="pkg-thumb" src="./assets/media/pkg-complete-legacy-card.webp" onerror="this.src='./assets/media/about-parlour-exterior.webp'" alt="Plan C Cover" />
+            <img class="pkg-thumb" src="./assets/media/casket-lowering.jpg" onerror="this.src='./assets/media/fleet-vans-suv.jpg'" alt="Plan C Cover" />
             <div class="pkg-tag">Plan C · All Ages</div>
             <h3>Plan C Cover</h3>
             <div class="price-line">R100.00 / month</div>
@@ -564,7 +599,7 @@
 
         <article class="mist-card pkg-card">
           <div>
-            <img class="pkg-thumb" src="./assets/media/about-parlour-exterior.webp" alt="Full Burial Facilitation Package" />
+            <img class="pkg-thumb" src="./assets/media/fleet-vans-suv.jpg" alt="Full Burial Facilitation Package" />
             <div class="pkg-tag">Non-Member · Cash Facilitation</div>
             <h3>Full Burial Package</h3>
             <div class="price-line">R50,000.00 Once-Off</div>
@@ -587,7 +622,7 @@
       <div class="mist-card callback-wrap">
         <div>
           <div class="pkg-tag">Personal Guidance</div>
-          <h2 style="font-family:var(--font-display); font-size:1.85rem; color:var(--color-royal); margin-bottom:8px;">Request a Callback</h2>
+          <h2 style="font-family:var(--font-title); font-size:1.85rem; color:var(--color-royal); margin-bottom:8px;">Request a Callback</h2>
           <p class="muted">Leave your details and a Matatiele branch advisor will reach out to assist with new cover, dependant additions, or funeral arrangements.</p>
         </div>
         <form id="callback-form" class="form-grid">
@@ -612,12 +647,13 @@
   <footer>
     <div class="container footer-grid">
       <div>
-        <strong style="color:var(--color-royal);">Grace Funeral Service</strong>
-        <div class="muted" style="font-size:0.84rem;">98 High Street, Matatiele, 4730</div>
+        <strong style="font-family:var(--font-title); color:var(--color-royal);">Grace Funeral Service</strong>
+        <div class="muted" style="font-size:0.88rem;">98 High Street, Matatiele, 4730</div>
       </div>
       <div class="widget-row" aria-label="Quick contact widgets">
         <a class="widget-chip" href="mailto:nthakoana.sekese@gmail.com">Email Us</a>
         <a class="widget-chip" href="./about.html#terms">Terms &amp; Conditions</a>
+        <a class="staff-footer-link" href="./staff-login.html">Staff Portal</a>
       </div>
     </div>
   </footer>
@@ -626,7 +662,7 @@
   <button type="button" class="wa-fab" id="wa-toggle" aria-expanded="false">WhatsApp Us</button>
   <div class="mist-card wa-popup" id="wa-popup" role="dialog" aria-label="WhatsApp Grace Funeral Service">
     <h3>Chat on WhatsApp</h3>
-    <p class="muted" style="font-size:0.84rem;">Message our official Matatiele branch WhatsApp line for cover enquiries, receipts, or urgent assistance:</p>
+    <p class="muted" style="font-size:0.88rem;">Message our official Matatiele branch WhatsApp line for cover enquiries, receipts, or urgent assistance:</p>
     <div class="wa-links">
       <a class="btn btn-primary" href="https://wa.me/27797905124?text=Hello%20Grace%20Funeral%20Service%2C%20I%20would%20like%20assistance." target="_blank" rel="noopener">
         <span>WhatsApp 079 790 5124</span>
