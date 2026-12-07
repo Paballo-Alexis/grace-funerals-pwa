@@ -95,7 +95,7 @@
       </div>
       <nav class="nav-links" aria-label="Client portal navigation">
         <a href="./dashboard.html">Overview</a>
-        <a href="./documents.html">Documents (Max 3)</a>
+        <a href="./documents.html">Documents</a>
         <a href="./appointments.html"><strong>Appointments</strong></a>
         <button type="button" class="btn btn-outline" id="logout-btn">Sign Out</button>
       </nav>
@@ -106,7 +106,7 @@
     <div class="page-head">
       <div class="eyebrow">Branch Visits &amp; Consultations</div>
       <h1>Appointments</h1>
-      <p class="muted">Book a branch visit, policy/dependant consultation, or arrangement meeting, or reschedule an existing booking.</p>
+      <p class="muted" id="appt-member-sub">Book a branch visit, policy/dependant consultation, or arrangement meeting, or reschedule an existing booking.</p>
     </div>
 
     <div class="grid-2">
@@ -117,7 +117,7 @@
             <label for="appt-purpose">Purpose</label>
             <select id="appt-purpose" name="purpose">
               <option value="consultation">Policy &amp; Dependant Consultation</option>
-              <option value="branch_visit">Branch Visit / Payment Help</option>
+              <option value="branch_visit">Branch Visit / EFT &amp; Payment Help</option>
               <option value="document_help">Document Assistance</option>
               <option value="claim_arrangement">Funeral / Claim Arrangement</option>
             </select>
@@ -137,7 +137,7 @@
           </div>
           <div class="field">
             <label for="appt-notes">Notes (Optional)</label>
-            <textarea id="appt-notes" name="notes" rows="2" placeholder="Any details for the branch advisor..."></textarea>
+            <textarea id="appt-notes" name="notes" rows="2" placeholder="Any details for the Matatiele branch advisor..."></textarea>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button type="submit" class="btn btn-primary" id="appt-submit-btn">Request Appointment</button>
@@ -165,24 +165,49 @@
       clearSession(true, "../login.html");
     });
 
+    const member = session.memberSnapshot || {
+      clientId: session.clientId,
+      policyNumber: session.policyNumber,
+      fullName: session.displayName || "Policyholder"
+    };
+
+    document.getElementById("appt-member-sub").textContent =
+      `Member: ${member.fullName} • Policy: ${member.policyNumber || "—"} • Branch: 98 High Street, Matatiele`;
+
     const PURPOSE_LABELS = {
       consultation: "Policy & Dependant Consultation",
-      branch_visit: "Branch Visit / Payment Help",
+      branch_visit: "Branch Visit / EFT & Payment Help",
       document_help: "Document Assistance",
       claim_arrangement: "Funeral / Claim Arrangement"
     };
 
+    const storageKey = `grace_funerals_client_appts_${member.policyNumber || member.clientId || "default"}`;
+
+    function loadAppointments() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(storageKey) || "null");
+        if (Array.isArray(parsed)) return parsed;
+      } catch {}
+      return [
+        {
+          id: "appt-101",
+          purpose: "consultation",
+          date: "2026-12-11",
+          slot: "10:30 - 12:00",
+          status: "confirmed",
+          notes: "Review dependant list"
+        }
+      ];
+    }
+
+    function saveAppointments(nextList) {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(nextList));
+      } catch {}
+    }
+
     let editingId = null;
-    let appointments = [
-      {
-        id: "appt-101",
-        purpose: "consultation",
-        date: "2026-12-11",
-        slot: "10:30 - 12:00",
-        status: "confirmed",
-        notes: "Review dependant list"
-      }
-    ];
+    let appointments = loadAppointments();
 
     const form = document.getElementById("appt-form");
     const listEl = document.getElementById("appt-list");
@@ -258,6 +283,7 @@
           appointments = appointments.map((x) =>
             x.id === btn.dataset.cancel ? { ...x, status: "cancelled" } : x
           );
+          saveAppointments(appointments);
           if (editingId === btn.dataset.cancel) resetFormMode();
           renderAppointments();
           showFeedback("Appointment marked as cancelled.");
@@ -278,6 +304,7 @@
         appointments = appointments.map((x) =>
           x.id === editingId ? { ...x, purpose, date, slot, notes, status: "requested" } : x
         );
+        saveAppointments(appointments);
         showFeedback(`Rescheduled appointment to ${date} (${slot}). Awaiting branch confirmation.`);
         resetFormMode();
       } else {
@@ -289,6 +316,7 @@
           status: "requested",
           notes
         });
+        saveAppointments(appointments);
         showFeedback(`Appointment requested for ${date} (${slot}).`);
         form.reset();
       }
