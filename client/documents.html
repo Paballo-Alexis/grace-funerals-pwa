@@ -25,6 +25,7 @@
       display: flex; align-items: center; justify-content: space-between;
       gap: 14px; padding: 12px 0; flex-wrap: wrap;
     }
+    .brand-left { display: flex; align-items: center; gap: 12px; }
     .brand-left img { height: 38px; width: auto; display: block; }
     .nav-links { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 0.9rem; }
     .nav-links a { color: var(--color-brown-ink); text-decoration: none; font-weight: 500; }
@@ -44,7 +45,7 @@
     h1 { font-family: var(--font-display); font-size: 1.85rem; color: var(--color-royal); font-weight: 600; }
     .muted { color: var(--color-brown-muted); font-size: 0.92rem; }
 
-    .grid-2 { display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 18px; align-items: start; }
+    .grid-2 { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 18px; align-items: start; }
     .card {
       background: var(--bg-surface); border: 1px solid var(--border-warm);
       border-radius: var(--radius-card); padding: 22px; box-shadow: var(--shadow-soft);
@@ -60,24 +61,54 @@
       color: var(--color-brown-ink); font-family: inherit; font-size: 0.92rem;
     }
 
-    .slot-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
+    .person-group {
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-warm);
+      margin-bottom: 14px;
+    }
+    .person-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      border-bottom: 1px dashed var(--border-warm);
+    }
+    .person-header h3 {
+      font-family: var(--font-display);
+      font-size: 1.08rem;
+      color: var(--color-royal);
+      font-weight: 600;
+    }
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
     .slot-pill {
-      padding: 10px 12px; border-radius: 14px;
-      background: var(--bg-canvas); border: 1px solid var(--border-warm);
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-warm);
       font-size: 0.84rem;
     }
     .slot-pill strong { display: block; color: var(--color-royal); }
 
-    .doc-list { list-style: none; display: grid; gap: 10px; margin-top: 12px; }
+    .doc-list { list-style: none; display: grid; gap: 8px; }
     .doc-item {
-      padding: 12px 14px; border-radius: 14px;
-      background: var(--bg-canvas); border: 1px solid var(--border-warm);
+      padding: 10px 12px; border-radius: 12px;
+      background: var(--bg-surface); border: 1px solid var(--border-warm);
       display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
     }
     .badge {
       display: inline-block; padding: 3px 9px; border-radius: var(--radius-pill);
-      font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
+      font-size: 0.73rem; font-weight: 700; text-transform: uppercase;
     }
     .badge-active { background: #dcfce7; color: #166534; }
     .badge-pending { background: var(--bg-gold-soft); color: var(--color-brown-ink); border: 1px solid var(--color-gold); }
@@ -102,7 +133,7 @@
       </div>
       <nav class="nav-links" aria-label="Client portal navigation">
         <a href="./dashboard.html">Overview</a>
-        <a href="./documents.html"><strong>Documents (Max 3)</strong></a>
+        <a href="./documents.html"><strong>Documents</strong></a>
         <a href="./appointments.html">Appointments</a>
         <button type="button" class="btn btn-outline" id="logout-btn">Sign Out</button>
       </nav>
@@ -111,44 +142,51 @@
 
   <main class="container">
     <div class="page-head">
-      <div class="eyebrow">Policy &amp; Claim Records</div>
-      <h1>Policy Documents</h1>
-      <p class="muted">Upload up to <strong>3 active documents per slot</strong>. To remove an uploaded file, submit a <strong>Request Deletion</strong> for staff review.</p>
+      <div class="eyebrow">Policyholder &amp; Dependant Records</div>
+      <h1>Family &amp; Policy Documents</h1>
+      <p class="muted" id="member-context-line">Upload ID / Birth Certificate documents and potential Death Certificates for yourself and each covered dependant (up to 3 active files per slot).</p>
     </div>
 
     <div class="grid-2">
       <section class="card">
-        <h2>Upload Document</h2>
-        <p class="muted">Supported formats: PDF, JPG, PNG, WEBP. Maximum 3 active files per slot.</p>
+        <h2>Upload a Document</h2>
+        <p class="muted">Select the family member first, choose the document type, and attach the file (PDF, JPG, PNG, or WEBP).</p>
         <form id="upload-form" style="margin-top: 14px;">
           <div class="field">
-            <label for="doc-slot">Document Slot</label>
+            <label for="doc-person">Family Member</label>
+            <select id="doc-person" name="personId"></select>
+          </div>
+
+          <div class="field">
+            <label for="doc-slot">Document Type</label>
             <select id="doc-slot" name="docSlot">
-              <option value="id_copy">ID / Passport Copy</option>
-              <option value="proof_of_address">Proof of Address</option>
-              <option value="death_certificate">Death Certificate / Claim Doc</option>
-              <option value="other">Other Supporting Document</option>
+              <option value="id_or_birth_cert">ID / Birth Certificate</option>
+              <option value="death_certificate">Death Certificate (When Applicable)</option>
+              <option value="eft_proof">EFT Proof of Payment</option>
             </select>
           </div>
+
           <div class="field">
             <label for="doc-file">Select File</label>
             <input id="doc-file" name="file" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" required />
           </div>
-          <button type="submit" class="btn btn-primary">Add Document to Slot</button>
+
+          <button type="submit" class="btn btn-primary">Add Document</button>
           <div id="doc-feedback" class="banner" role="status" aria-live="polite"></div>
         </form>
       </section>
 
       <section class="card">
-        <h2>Slot Limits &amp; Uploaded Files</h2>
-        <div class="slot-summary" id="slot-counts"></div>
-        <ul class="doc-list" id="documents-list"></ul>
+        <h2>Documents by Covered Person</h2>
+        <p class="muted" style="margin-bottom: 14px;">Each person has dedicated slots for their ID / Birth Certificate and potential Death Certificate.</p>
+        <div id="people-sections"></div>
       </section>
     </div>
   </main>
 
   <script type="module">
     import { requireRole, clearSession } from "../assets/js/auth-guard.js";
+    import { isSupabaseReady, findMemberForLoginCloud } from "../assets/js/cloud-store.js";
 
     const session = requireRole(["client"], { loginPath: "../login.html" });
     if (!session) throw new Error("Redirecting unauthenticated client");
@@ -157,29 +195,37 @@
       clearSession(true, "../login.html");
     });
 
-    const SLOT_LABELS = {
-      id_copy: "ID / Passport Copy",
-      proof_of_address: "Proof of Address",
-      death_certificate: "Death Certificate / Claim Doc",
-      other: "Other Supporting Document"
+    let member = session.memberSnapshot || {
+      clientId: session.clientId,
+      policyNumber: session.policyNumber,
+      fullName: session.displayName || "Main Policyholder",
+      dependants: []
     };
 
     const MAX_PER_SLOT = 3;
+    const storageKey = `grace_funerals_client_docs_${member.policyNumber || member.clientId || "default"}`;
 
-    let docs = [
-      {
-        id: "doc-1",
-        slot: "id_copy",
-        fileName: "main-member-id-copy.pdf",
-        uploadedAt: "2026-11-10",
-        status: "active",
-        deletionReason: null
+    function loadDocs() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(storageKey) || "[]");
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
       }
-    ];
+    }
 
+    function saveDocs(nextDocs) {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(nextDocs));
+      } catch {}
+    }
+
+    let docs = loadDocs();
+
+    const personSelect = document.getElementById("doc-person");
+    const slotSelect = document.getElementById("doc-slot");
     const feedbackEl = document.getElementById("doc-feedback");
-    const slotCountsEl = document.getElementById("slot-counts");
-    const docsListEl = document.getElementById("documents-list");
+    const peopleSectionsEl = document.getElementById("people-sections");
     const form = document.getElementById("upload-form");
 
     function showFeedback(msg) {
@@ -187,50 +233,138 @@
       feedbackEl.classList.add("show");
     }
 
-    function activeCountForSlot(slot) {
-      return docs.filter((d) => d.slot === slot && d.status !== "deleted").length;
+    function getPeopleList() {
+      const list = [
+        {
+          id: "self",
+          name: member.fullName || "Main Policyholder",
+          roleLabel: "Main Member (Self)",
+          idLabel: member.idNumber ? `ID: ${member.idNumber}` : `Policy: ${member.policyNumber || "—"}`,
+          primaryDocLabel: "ID Document"
+        }
+      ];
+
+      const deps = Array.isArray(member.dependants) ? member.dependants : [];
+      deps.forEach((d, idx) => {
+        list.push({
+          id: `dep-${idx}-${(d.fullName || "dep").toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+          name: d.fullName || `Dependant ${idx + 1}`,
+          roleLabel: d.relation ? `Dependant (${d.relation})` : "Dependant",
+          idLabel: d.idOrDob ? `ID / Birth Date: ${d.idOrDob}` : "Covered Dependant",
+          primaryDocLabel: "ID / Birth Certificate"
+        });
+      });
+
+      return list;
+    }
+
+    function syncSlotOptionsForPerson() {
+      const isSelf = personSelect.value === "self";
+      slotSelect.innerHTML = isSelf
+        ? `
+          <option value="id_or_birth_cert">Main Member ID Copy</option>
+          <option value="death_certificate">Death Certificate (Potential / Claim)</option>
+          <option value="eft_proof">EFT Proof of Payment</option>
+        `
+        : `
+          <option value="id_or_birth_cert">Dependant ID / Birth Certificate</option>
+          <option value="death_certificate">Death Certificate (Potential / Claim)</option>
+        `;
+    }
+
+    function activeCount(personId, slot) {
+      return docs.filter(
+        (d) => d.personId === personId && d.slot === slot && d.status !== "deleted"
+      ).length;
+    }
+
+    function slotLabelFor(person, slot) {
+      if (slot === "id_or_birth_cert") return person.primaryDocLabel;
+      if (slot === "death_certificate") return "Death Certificate";
+      if (slot === "eft_proof") return "EFT Proof of Payment";
+      return slot;
     }
 
     function renderAll() {
-      slotCountsEl.innerHTML = Object.entries(SLOT_LABELS).map(([key, label]) => {
-        const count = activeCountForSlot(key);
+      const people = getPeopleList();
+      const prevSelected = personSelect.value;
+
+      personSelect.innerHTML = people.map((p) => `
+        <option value="${p.id}">${p.name} — ${p.roleLabel}</option>
+      `).join("");
+
+      if (people.some((p) => p.id === prevSelected)) {
+        personSelect.value = prevSelected;
+      }
+      syncSlotOptionsForPerson();
+
+      document.getElementById("member-context-line").textContent =
+        `Policy ${member.policyNumber || "—"} (${member.fullName}) • Upload up to ${MAX_PER_SLOT} active files per slot.`;
+
+      peopleSectionsEl.innerHTML = people.map((person) => {
+        const personDocs = docs.filter((d) => d.personId === person.id && d.status !== "deleted");
+        const primaryCount = activeCount(person.id, "id_or_birth_cert");
+        const deathCount = activeCount(person.id, "death_certificate");
+
+        const docsMarkup = personDocs.length
+          ? personDocs.map((d) => {
+              const isPendingDel = d.status === "deletion_requested";
+              const badgeClass = isPendingDel ? "badge badge-pending" : "badge badge-active";
+              const badgeText = isPendingDel ? "Deletion Requested" : "Saved";
+              return `
+                <li class="doc-item">
+                  <div>
+                    <strong>${d.fileName}</strong>
+                    <div class="muted" style="font-size:0.8rem;">${slotLabelFor(person, d.slot)} • Added ${d.uploadedAt}</div>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:8px;">
+                    <span class="${badgeClass}">${badgeText}</span>
+                    ${
+                      isPendingDel
+                        ? ""
+                        : `<button type="button" class="btn btn-outline btn-sm" data-req-del="${d.id}">Request Deletion</button>`
+                    }
+                  </div>
+                </li>
+              `;
+            }).join("")
+          : `<li class="doc-item"><span class="muted">No documents uploaded for ${person.name} yet.</span></li>`;
+
         return `
-          <div class="slot-pill">
-            <strong>${label}</strong>
-            <span class="muted">${count} of ${MAX_PER_SLOT} active</span>
+          <div class="person-group">
+            <div class="person-header">
+              <div>
+                <h3>${person.name}</h3>
+                <div class="muted" style="font-size:0.82rem;">${person.roleLabel} • ${person.idLabel}</div>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" data-select-person="${person.id}">Select to Upload</button>
+            </div>
+
+            <div class="slot-grid">
+              <div class="slot-pill">
+                <strong>${person.primaryDocLabel}</strong>
+                <span class="muted">${primaryCount} of ${MAX_PER_SLOT} active</span>
+              </div>
+              <div class="slot-pill">
+                <strong>Death Certificate (Potential)</strong>
+                <span class="muted">${deathCount} of ${MAX_PER_SLOT} active</span>
+              </div>
+            </div>
+
+            <ul class="doc-list">${docsMarkup}</ul>
           </div>
         `;
       }).join("");
 
-      const visibleDocs = docs.filter((d) => d.status !== "deleted");
-      if (!visibleDocs.length) {
-        docsListEl.innerHTML = `<li class="doc-item"><span class="muted">No active documents uploaded yet.</span></li>`;
-        return;
-      }
+      peopleSectionsEl.querySelectorAll("[data-select-person]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          personSelect.value = btn.dataset.selectPerson;
+          syncSlotOptionsForPerson();
+          document.getElementById("doc-file").focus();
+        });
+      });
 
-      docsListEl.innerHTML = visibleDocs.map((d) => {
-        const isPendingDel = d.status === "deletion_requested";
-        const badgeClass = isPendingDel ? "badge badge-pending" : "badge badge-active";
-        const badgeText = isPendingDel ? "Deletion Requested" : "Active";
-        return `
-          <li class="doc-item">
-            <div>
-              <strong>${d.fileName}</strong>
-              <div class="muted" style="font-size:0.82rem;">${SLOT_LABELS[d.slot] || d.slot} • Added ${d.uploadedAt}</div>
-            </div>
-            <div style="display:flex; align-items:center; gap:8px;">
-              <span class="${badgeClass}">${badgeText}</span>
-              ${
-                isPendingDel
-                  ? ""
-                  : `<button type="button" class="btn btn-outline btn-sm" data-req-del="${d.id}">Request Deletion</button>`
-              }
-            </div>
-          </li>
-        `;
-      }).join("");
-
-      docsListEl.querySelectorAll("[data-req-del]").forEach((btn) => {
+      peopleSectionsEl.querySelectorAll("[data-req-del]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const docId = btn.dataset.reqDel;
           const reason = window.prompt("Reason for requesting document deletion (for staff/POPIA review):");
@@ -240,26 +374,34 @@
               ? { ...item, status: "deletion_requested", deletionReason: reason.trim() }
               : item
           );
+          saveDocs(docs);
           renderAll();
           showFeedback("Deletion request submitted for staff/admin review.");
         });
       });
     }
 
+    personSelect.addEventListener("change", syncSlotOptionsForPerson);
+
     form.addEventListener("submit", (e) => {
       e.preventDefault();
-      const slot = document.getElementById("doc-slot").value;
+      const people = getPeopleList();
+      const personId = personSelect.value;
+      const person = people.find((p) => p.id === personId) || people[0];
+      const slot = slotSelect.value;
       const fileInput = document.getElementById("doc-file");
       const file = fileInput.files?.[0];
       if (!file) return;
 
-      if (activeCountForSlot(slot) >= MAX_PER_SLOT) {
-        showFeedback(`Limit reached: maximum of ${MAX_PER_SLOT} active documents allowed for "${SLOT_LABELS[slot]}". Request deletion on an existing file first.`);
+      if (activeCount(person.id, slot) >= MAX_PER_SLOT) {
+        showFeedback(`Limit reached: maximum of ${MAX_PER_SLOT} active files allowed for ${person.name} (${slotLabelFor(person, slot)}).`);
         return;
       }
 
       docs.unshift({
         id: `doc-${Date.now()}`,
+        personId: person.id,
+        personName: person.name,
         slot,
         fileName: file.name,
         uploadedAt: new Date().toISOString().slice(0, 10),
@@ -267,12 +409,25 @@
         deletionReason: null
       });
 
+      saveDocs(docs);
       form.reset();
       renderAll();
-      showFeedback(`Added "${file.name}" to ${SLOT_LABELS[slot]} (${activeCountForSlot(slot)}/${MAX_PER_SLOT}).`);
+      showFeedback(`Added "${file.name}" under ${person.name} — ${slotLabelFor(person, slot)}.`);
     });
 
-    renderAll();
+    async function hydrateDependants() {
+      renderAll();
+      if (!isSupabaseReady()) return;
+      try {
+        const freshMember = await findMemberForLoginCloud(member.clientId || member.policyNumber);
+        if (freshMember) {
+          member = freshMember;
+          renderAll();
+        }
+      } catch {}
+    }
+
+    hydrateDependants();
   </script>
 </body>
 </html>
