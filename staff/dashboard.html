@@ -352,9 +352,8 @@
     <div class="linear-stack">
       <!-- 1. Create New Member Account -->
       <section class="card" id="sec-new-member">
-        <div class="eyebrow" style="font-size:1.15rem;">Step 1</div>
         <h2>Create New Member Account</h2>
-        <p class="muted">Add a new main member with joining fee, monthly premium, 6-month waiting date, and account barcode.</p>
+        <p class="muted">Add a new main member with joining fee, monthly premium, 6-month waiting date, login PIN, and account barcode.</p>
         <form id="new-member-form">
           <div class="form-2col">
             <div>
@@ -387,7 +386,6 @@
 
       <!-- 2. Member Lookup & Dependant Linking -->
       <section class="card" id="sec-dependants">
-        <div class="eyebrow" style="font-size:1.15rem;">Step 2</div>
         <h2>Policy Lookup &amp; Family Dependants</h2>
         <p class="muted">Search by name, ID, or policy number to view or link dependants and print member barcode slips.</p>
         <div class="search-row">
@@ -410,7 +408,6 @@
 
       <!-- 3. Funeral Equipment & Fleet Checklist -->
       <section class="card" id="sec-equipment">
-        <div class="eyebrow" style="font-size:1.15rem;">Step 3</div>
         <h2>Funeral Equipment &amp; Fleet Checklist</h2>
         <p class="muted">Set up vehicles and equipment for a service, tick off loaded items, and send the checklist via WhatsApp.</p>
 
@@ -445,7 +442,6 @@
 
       <!-- 4. Funeral Claims Desk -->
       <section class="card" id="sec-claims">
-        <div class="eyebrow" style="font-size:1.15rem;">Step 4</div>
         <h2>Funeral Claims Desk</h2>
         <p class="muted">Select a policy, choose who passed away, check waiting period/status flags, and update claim stages.</p>
         <form id="new-claim-form">
@@ -491,7 +487,6 @@
 
       <!-- 5. Media & Digital QR Program Builder -->
       <section class="card" id="sec-media">
-        <div class="eyebrow" style="font-size:1.15rem;">Step 5</div>
         <h2>Post Media / Digital QR Program</h2>
         <p class="muted">Publish a service notice or facilitation update and generate a QR program code (auto-clears after 14 days).</p>
         <form id="staff-media-form" class="form-2col">
@@ -546,7 +541,6 @@
 
       <!-- 6. Payment Reminders (SMS) -->
       <section class="card" id="sec-reminders">
-        <div class="eyebrow" style="font-size:1.15rem;">Step 6</div>
         <h2>Payment Reminders (SMS)</h2>
         <p class="muted">Compliant GSM-7 plain-text reminder preview with automatic STOP opt-out footer.</p>
         <ul class="queue-list" id="reminders-queue"></ul>
@@ -554,7 +548,6 @@
 
       <!-- 7. Records to Check -->
       <section class="card" id="sec-review">
-        <div class="eyebrow" style="font-size:1.15rem;">Step 7</div>
         <h2>Records to Check</h2>
         <p class="muted">Items needing follow-up or cleanup by branch administration.</p>
         <ul class="queue-list">
@@ -609,12 +602,17 @@
     const OWNER_WA_NUMBER = "27797905124";
     const FOURTEEN_DAYS_MS = 14 * 24 * 60 * 60 * 1000;
 
+    function generateRandomPin() {
+      return String(Math.floor(100000 + Math.random() * 900000));
+    }
+
     const initialMembers = [
       {
         clientId: "OSFS241449",
         barcodeValue: "OSFS241449",
         mku: "OSFS241449",
         policyNumber: "GFS0001193",
+        pin: "849201",
         fullName: "MOLELEKI GABRIEL FULUMANE",
         idOrPassport: "8005057000080",
         phone: "+27739492199",
@@ -657,6 +655,7 @@
         ...m,
         barcodeValue: m.barcodeValue || m.clientId,
         mku: m.mku || m.clientId,
+        pin: String(m.pin ?? m.passcode ?? m.memberPin ?? m.pin_code ?? "").trim(),
         joiningFeeZar: Number(m.joiningFeeZar ?? 100),
         joiningFeePaid: m.joiningFeePaid !== undefined ? Boolean(m.joiningFeePaid) : true,
         dependants: Array.isArray(m.dependants) ? m.dependants : []
@@ -1197,6 +1196,7 @@
       const suffix = String(Date.now()).slice(-6);
       const clientId = `OSFS${suffix}`;
       const policyNumber = `GFS${suffix}`;
+      const generatedPin = generateRandomPin();
       const waitingDate = new Date();
       waitingDate.setMonth(waitingDate.getMonth() + 6);
       const waitingPeriodEnd = waitingDate.toISOString().slice(0, 10);
@@ -1206,6 +1206,7 @@
         barcodeValue: clientId,
         mku: clientId,
         policyNumber,
+        pin: generatedPin,
         fullName,
         idOrPassport,
         phone,
@@ -1229,9 +1230,9 @@
       try {
         await syncMemberToCloud(created);
         logAudit("CREATE", "policy", policyNumber, { clientId, packageName, joiningFeeZar, monthlyPremiumZar });
-        showToast(`Created ${fullName} (${policyNumber}) in cloud.`);
+        showToast(`Created ${fullName} (${policyNumber}) with PIN ${generatedPin} in cloud.`);
       } catch (err) {
-        showToast(`Created ${fullName} locally; cloud sync pending (${err.message}).`);
+        showToast(`Created ${fullName} (${policyNumber}) locally with PIN ${generatedPin}; cloud sync pending (${err.message}).`);
       }
     });
 
