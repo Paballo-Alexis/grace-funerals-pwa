@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Media &amp; Upcoming Services — Grace Funeral Service</title>
-  <meta name="description" content="Upcoming funeral notices, memorial arrangements, and recent facilitation work by Grace Funeral Service in Matatiele." />
+  <title>Media &amp; Parlour Work — Grace Funeral Service</title>
+  <meta name="description" content="Permanent parlour work, package setups, and active family service notices by Grace Funeral Service in Matatiele." />
   <meta name="theme-color" content="#1B3B82" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="stylesheet" href="./assets/css/tokens.css" />
@@ -12,7 +12,6 @@
     :root {
       --font-title: 'Ottima', 'Trebuchet MS', 'Gill Sans', sans-serif;
       --font-body: 'Times New Roman', Times, Georgia, serif;
-      --font-cursive: 'URW Chancery L', 'Apple Chancery', 'Dancing Script', cursive;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -26,7 +25,6 @@
       overflow-x: hidden;
     }
 
-    /* Clearer white floral & green foliage backdrop */
     .floral-backdrop {
       position: fixed;
       inset: -16px;
@@ -47,7 +45,7 @@
       top: 0;
       z-index: 30;
       padding: 14px 0;
-      background: rgba(250, 248, 245, 0.84);
+      background: rgba(250, 248, 245, 0.88);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid rgba(229, 221, 211, 0.85);
     }
@@ -66,7 +64,7 @@
       color: var(--color-royal);
     }
     .brand img {
-      height: 48px;
+      height: 56px;
       width: auto;
       display: block;
       background: transparent;
@@ -93,7 +91,7 @@
       gap: 6px;
       padding: 5px 8px;
       border-radius: var(--radius-pill);
-      background: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.9);
       border: 1px solid rgba(229, 221, 211, 0.95);
       box-shadow: 0 8px 24px rgba(44, 34, 30, 0.05);
       flex-wrap: wrap;
@@ -129,7 +127,7 @@
     .btn:hover { transform: translateY(-1px); }
     .btn-primary { background: var(--color-royal); color: #ffffff; }
     .btn-outline {
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.92);
       color: var(--color-royal);
       border-color: var(--border-warm);
     }
@@ -145,9 +143,9 @@
     }
 
     .mist-card {
-      background: linear-gradient(145deg, rgba(255, 255, 255, 0.84) 0%, rgba(244, 240, 234, 0.74) 100%);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.92) 0%, rgba(248, 245, 240, 0.88) 100%);
       backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.95);
       border-radius: 26px;
       box-shadow:
         0 16px 40px rgba(44, 34, 30, 0.08),
@@ -155,22 +153,23 @@
     }
 
     .page-hero { padding: 40px 0 22px; }
-    .eyebrow {
-      font-family: var(--font-cursive);
-      font-size: 1.5rem;
-      font-weight: 600;
-      letter-spacing: 0.02em;
-      color: var(--color-royal);
+    .section-tag {
+      font-family: var(--font-title);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--color-brown-muted);
       margin-bottom: 6px;
     }
     h1, h2 {
       font-family: var(--font-title);
       color: var(--color-royal);
       font-weight: 700;
-      line-height: 1.12;
+      line-height: 1.15;
     }
-    h1 { font-size: clamp(2.1rem, 4vw, 3.2rem); margin-bottom: 10px; }
-    h2 { font-size: clamp(1.6rem, 2.8vw, 2.2rem); }
+    h1 { font-size: clamp(2.1rem, 4vw, 3.1rem); margin-bottom: 10px; }
+    h2 { font-size: clamp(1.55rem, 2.7vw, 2.1rem); }
     .muted {
       font-family: var(--font-body);
       color: var(--color-brown-muted);
@@ -182,13 +181,13 @@
       gap: 8px;
       flex-wrap: wrap;
       align-items: center;
-      margin-bottom: 24px;
+      margin-bottom: 26px;
     }
     .filter-chip {
       padding: 8px 16px;
       border-radius: var(--radius-pill);
       border: 1px solid var(--border-warm);
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.92);
       color: var(--color-brown-ink);
       font-family: var(--font-title);
       font-weight: 600;
@@ -201,47 +200,17 @@
       border-color: var(--color-royal);
     }
 
-    .section-block { margin-bottom: 38px; }
+    .section-block { margin-bottom: 42px; }
     .section-header-row {
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
       gap: 16px;
       flex-wrap: wrap;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
     }
 
-    /* Upcoming Services: Photo on left, obituary/condolences on right */
-    .upcoming-list { display: grid; gap: 18px; }
-    .upcoming-card {
-      display: grid;
-      grid-template-columns: 320px 1fr;
-      overflow: hidden;
-    }
-    .upcoming-photo {
-      width: 100%;
-      height: 100%;
-      min-height: 250px;
-      object-fit: cover;
-      object-position: center 20%;
-      display: block;
-    }
-    .upcoming-body {
-      padding: 24px 28px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .condolence-note {
-      font-family: var(--font-cursive);
-      font-size: 1.35rem;
-      color: var(--color-royal);
-      padding-top: 6px;
-      border-top: 1px dashed var(--border-warm);
-    }
-
-    /* Scrollable Facilitation Carousel */
+    /* Scrollable Showcase Carousel */
     .carousel-shell {
       position: relative;
       display: grid;
@@ -275,32 +244,37 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+      flex: 1;
+      justify-content: space-between;
     }
     .media-meta {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      font-family: var(--font-cursive);
-      font-size: 1.15rem;
-      color: var(--color-royal);
-      font-weight: 600;
+      font-family: var(--font-title);
+      font-size: 0.78rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--color-brown-muted);
+      font-weight: 700;
     }
     .media-body h3 {
       font-family: var(--font-title);
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       color: var(--color-royal);
       font-weight: 700;
     }
-    .expiry-pill {
+    .permanent-pill {
       display: inline-block;
-      font-family: var(--font-body);
-      font-size: 0.82rem;
-      color: var(--color-brown-muted);
-      background: rgba(255, 255, 255, 0.88);
-      border: 1px solid var(--border-warm);
+      font-family: var(--font-title);
+      font-size: 0.78rem;
+      color: var(--color-royal);
+      background: var(--bg-gold-soft);
+      border: 1px solid var(--color-gold);
       padding: 4px 10px;
       border-radius: var(--radius-pill);
+      align-self: flex-start;
     }
 
     .carousel-controls {
@@ -316,7 +290,7 @@
       height: 40px;
       border-radius: 50%;
       border: 1px solid var(--border-warm);
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       color: var(--color-royal);
       font-size: 1.05rem;
       font-weight: 700;
@@ -347,11 +321,43 @@
       background: var(--color-royal);
     }
 
+    /* Client / Active Service Notices (populated when staff publishes one) */
+    .upcoming-list { display: grid; gap: 18px; }
+    .upcoming-card {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      overflow: hidden;
+    }
+    .upcoming-photo {
+      width: 100%;
+      height: 100%;
+      min-height: 240px;
+      object-fit: cover;
+      display: block;
+    }
+    .upcoming-body {
+      padding: 24px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .expiry-pill {
+      display: inline-block;
+      font-family: var(--font-body);
+      font-size: 0.84rem;
+      color: var(--color-brown-muted);
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border-warm);
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+    }
+
     footer {
       margin-top: 32px;
       padding: 28px 0 44px;
       border-top: 1px solid var(--border-warm);
-      background: rgba(250, 248, 245, 0.88);
+      background: rgba(250, 248, 245, 0.9);
       backdrop-filter: blur(10px);
     }
     .footer-grid {
@@ -430,7 +436,7 @@
 
     @media (max-width: 820px) {
       .upcoming-card { grid-template-columns: 1fr; }
-      .upcoming-photo { min-height: 230px; max-height: 280px; }
+      .upcoming-photo { min-height: 220px; max-height: 260px; }
     }
   </style>
 </head>
@@ -440,7 +446,7 @@
   <header>
     <div class="container nav">
       <a class="brand" href="./index.html">
-        <img src="./assets/media/brand-logo-primary.png" alt="Grace Funeral Service Logo" />
+        <img src="./assets/media/brand_logo_primary.png" alt="Grace Funeral Service Logo" />
         <div>
           <span class="brand-name">Grace Funeral Service</span>
           <span class="brand-sub">98 High Street · Matatiele</span>
@@ -463,49 +469,49 @@
 
   <main class="container">
     <section class="page-hero">
-      <div class="eyebrow">Services, Memorials &amp; Parlour Work</div>
-      <h1>Media &amp; Upcoming Notices</h1>
-      <p class="muted" style="max-width: 700px;">Public funeral notices, obituary and condolence tributes, and recent arrangements facilitated by Grace Funeral Service. Have a printed program QR code? Open the digital program viewer below.</p>
+      <div class="section-tag">Parlour Standards &amp; Service Notices</div>
+      <h1>Media &amp; Parlour Work</h1>
+      <p class="muted" style="max-width: 720px;">Permanent examples of our tent setups, venue styling, casket lowering equipment, tombstone work, and package arrangements—alongside any active family service notices published by our branch.</p>
     </section>
 
     <div class="filter-bar" role="tablist" aria-label="Filter media">
-      <button type="button" class="filter-chip active" data-filter="all">All Public Notices</button>
-      <button type="button" class="filter-chip" data-filter="upcoming">Upcoming Services</button>
-      <button type="button" class="filter-chip" data-filter="facilitation">Facilitation of Our Work</button>
+      <button type="button" class="filter-chip active" data-filter="all">All Media</button>
+      <button type="button" class="filter-chip" data-filter="permanent">Permanent Parlour Work</button>
+      <button type="button" class="filter-chip" data-filter="upcoming">Active Service Notices</button>
       <a href="./program.html" class="btn btn-outline" style="margin-left:auto;">Open Digital Program (QR Code)</a>
     </div>
 
-    <!-- Upcoming Services: Photo first, obituary / condolence note on the side -->
-    <section class="section-block" id="upcoming-section" aria-label="Upcoming Services">
+    <!-- Permanent Parlour Work: No dates, always visible so families see what packages include -->
+    <section class="section-block" id="permanent-section" aria-label="Permanent Parlour Work">
       <div class="section-header-row">
         <div>
-          <div class="eyebrow" style="font-size:1.25rem; margin-bottom:2px;">In Loving Remembrance</div>
-          <h2>Upcoming Services</h2>
+          <div class="section-tag">Included Across Service Plans</div>
+          <h2>Permanent Parlour &amp; Package Work</h2>
         </div>
-      </div>
-      <div class="upcoming-list" id="upcoming-list"></div>
-    </section>
-
-    <!-- Facilitation of Our Work: Scrollable gallery with arrow buttons and position dots -->
-    <section class="section-block" id="facilitation-section" aria-label="Facilitation of Our Work">
-      <div class="section-header-row">
-        <div>
-          <div class="eyebrow" style="font-size:1.25rem; margin-bottom:2px;">Dignified Care in Action</div>
-          <h2>Facilitation of Our Work</h2>
-        </div>
-        <p class="muted">Scroll or click the arrows to browse recent tents, venue decor, casket lowerings, and memorial setups.</p>
+        <p class="muted">Scroll or use the arrows to view our tent setup, venue setup, lowering gear, tombstone work, and package cards.</p>
       </div>
 
       <div class="carousel-shell">
-        <div class="carousel-track" id="work-track" tabindex="0" aria-label="Facilitation of our work slides"></div>
+        <div class="carousel-track" id="work-track" tabindex="0" aria-label="Permanent parlour work slides"></div>
         <div class="carousel-controls">
           <div class="dots-row" id="work-dots" aria-label="Slide position indicators"></div>
           <div class="arrow-btn-group">
-            <button type="button" class="circle-arrow" id="work-prev" aria-label="Previous facilitation slide">←</button>
-            <button type="button" class="circle-arrow" id="work-next" aria-label="Next facilitation slide">→</button>
+            <button type="button" class="circle-arrow" id="work-prev" aria-label="Previous slide">←</button>
+            <button type="button" class="circle-arrow" id="work-next" aria-label="Next slide">→</button>
           </div>
         </div>
       </div>
+    </section>
+
+    <!-- Active / Client-Based Service Notices (Only shows when staff posts one) -->
+    <section class="section-block" id="upcoming-section" aria-label="Active Service Notices">
+      <div class="section-header-row">
+        <div>
+          <div class="section-tag">Published Service Updates</div>
+          <h2>Active Family &amp; Service Notices</h2>
+        </div>
+      </div>
+      <div class="upcoming-list" id="upcoming-list"></div>
     </section>
   </main>
 
@@ -538,80 +544,53 @@
   <script type="module">
     const STORAGE_KEY = "grace_funerals_media_posts_v1";
 
-    function defaultPosts() {
-      const now = Date.now();
-      return [
-        {
-          id: "seed-upcoming-1",
-          category: "upcoming",
-          visibility: "public",
-          title: "Memorial & Service Notice — Family Tribute",
-          eventDate: new Date(now + 2 * 86400000).toISOString().slice(0, 10),
-          caption: "Service details and family tribute notice coordinated through our Matatiele branch at 98 High Street. Please contact our office or open the digital program for service times and directions.",
-          condolence: "With deepest sympathy and comfort from the Grace Funeral Service family.",
-          imageUrl: "./assets/media/founder-grace-portrait.jpg",
-          createdAt: now - 86400000,
-          expiresAt: now + 14 * 86400000
-        },
-        {
-          id: "seed-work-1",
-          category: "facilitation",
-          visibility: "public",
-          title: "Tent Funeral Setup & Centerpiece Arrangement",
-          eventDate: new Date(now - 2 * 86400000).toISOString().slice(0, 10),
-          caption: "Full marquee tent draping, red aisle runner, gold stanchions, and floral centerpiece prepared with care.",
-          imageUrl: "./assets/media/tent-funeral-setup.jpg",
-          createdAt: now - 2 * 86400000,
-          expiresAt: now + 14 * 86400000
-        },
-        {
-          id: "seed-work-2",
-          category: "facilitation",
-          visibility: "public",
-          title: "Venue Setup & Floral Styling",
-          eventDate: new Date(now - 3 * 86400000).toISOString().slice(0, 10),
-          caption: "Dignified indoor venue styling featuring white floral arrangements, stanchions, and aisle accents.",
-          imageUrl: "./assets/media/venue-setup.jpg",
-          createdAt: now - 3 * 86400000,
-          expiresAt: now + 14 * 86400000
-        },
-        {
-          id: "seed-work-3",
-          category: "facilitation",
-          visibility: "public",
-          title: "Casket Lowering & Graveside Care",
-          eventDate: new Date(now - 4 * 86400000).toISOString().slice(0, 10),
-          caption: "Attentive graveside coordination, lowering equipment, and respectful family support.",
-          imageUrl: "./assets/media/casket-lowering.jpg",
-          createdAt: now - 4 * 86400000,
-          expiresAt: now + 14 * 86400000
-        },
-        {
-          id: "seed-work-4",
-          category: "facilitation",
-          visibility: "public",
-          title: "Tombstone & Memorial Setup",
-          eventDate: new Date(now - 5 * 86400000).toISOString().slice(0, 10),
-          caption: "Granite headstone installation and neat grave surround finishing completed for the family.",
-          imageUrl: "./assets/media/tombstone-setup.jpg",
-          createdAt: now - 5 * 86400000,
-          expiresAt: now + 14 * 86400000
-        },
-        {
-          id: "seed-work-5",
-          category: "facilitation",
-          visibility: "public",
-          title: "Fleet & Cortege Readiness",
-          eventDate: new Date(now - 6 * 86400000).toISOString().slice(0, 10),
-          caption: "Branded vehicles maintained for timely, respectful transfers and family transport.",
-          imageUrl: "./assets/media/fleet-vans-suv.jpg",
-          createdAt: now - 6 * 86400000,
-          expiresAt: now + 14 * 86400000
-        }
-      ];
-    }
+    // Permanent parlour & package work — no dates and never expires
+    const permanentWork = [
+      {
+        id: "perm-tent",
+        tag: "Tent Setup",
+        title: "Funeral Tent & Centerpiece Setup",
+        caption: "Marquee tent draping, aisle runner, stanchions, and floral centerpiece arranged for respectful family gatherings.",
+        imageUrl: "./assets/media/tent-funeral-setup.jpg"
+      },
+      {
+        id: "perm-venue",
+        tag: "Venue Setup",
+        title: "Indoor & Hall Venue Styling",
+        caption: "Dignified hall and venue arrangement with white floral accents, seating flow, and welcoming presentation.",
+        imageUrl: "./assets/media/church-setup.jpg"
+      },
+      {
+        id: "perm-lowering",
+        tag: "Casket Lowering",
+        title: "Casket Lowering & Graveside Care",
+        caption: "Steady lowering equipment, grave matting, and attentive graveside support on the day of burial.",
+        imageUrl: "./assets/media/tombstone-lowering.jpg"
+      },
+      {
+        id: "perm-tombstone",
+        tag: "Tombstone Work",
+        title: "Tombstone & Memorial Finishing",
+        caption: "Neat headstone and grave surround work completed to give families a lasting place of remembrance.",
+        imageUrl: "./assets/media/tombstone-setup.jpg"
+      },
+      {
+        id: "perm-pkg-b",
+        tag: "Package Visual",
+        title: "Family Sanctuary Package Setup",
+        caption: "Visual reference of our family cover presentation and coordinated service arrangements.",
+        imageUrl: "./assets/media/pkg-family-sanctuary-card.webp"
+      },
+      {
+        id: "perm-pkg-c",
+        tag: "Package Visual",
+        title: "Complete Legacy Package Setup",
+        caption: "Visual reference of full service coordination and comprehensive family support.",
+        imageUrl: "./assets/media/pkg-complete-legacy-card.webp"
+      }
+    ];
 
-    function loadActivePublicPosts() {
+    function loadActiveClientNotices() {
       const now = Date.now();
       let stored = [];
       try {
@@ -619,84 +598,45 @@
       } catch {
         stored = [];
       }
-      const defaults = defaultPosts();
-      const combined = stored.length ? [...stored, ...defaults.filter((d) => !stored.some((s) => s.id === d.id))] : defaults;
-      const activeOnly = combined.filter((item) => Number(item.expiresAt) > now);
-      return activeOnly.filter((item) => item.visibility !== "qr_only");
+      return stored
+        .filter((item) => Number(item.expiresAt || 0) > now)
+        .filter((item) => item.visibility !== "qr_only");
     }
 
-    const posts = loadActivePublicPosts();
+    const clientNotices = loadActiveClientNotices();
     let activeFilter = "all";
 
-    const upcomingSection = document.getElementById("upcoming-section");
-    const upcomingList = document.getElementById("upcoming-list");
-    const facilitationSection = document.getElementById("facilitation-section");
+    const permanentSection = document.getElementById("permanent-section");
     const workTrack = document.getElementById("work-track");
     const workDots = document.getElementById("work-dots");
+    const upcomingSection = document.getElementById("upcoming-section");
+    const upcomingList = document.getElementById("upcoming-list");
 
     function daysLeft(expiresAt) {
       const diff = Math.max(0, Math.ceil((Number(expiresAt) - Date.now()) / 86400000));
       return `${diff} day${diff === 1 ? "" : "s"} left`;
     }
 
-    function renderUpcoming() {
-      const items = posts.filter((p) => p.category === "upcoming");
-      upcomingSection.style.display = (activeFilter === "all" || activeFilter === "upcoming") ? "" : "none";
-      if (!items.length) {
-        upcomingList.innerHTML = `<div class="mist-card" style="padding:24px;"><p class="muted">No upcoming service notices posted right now.</p></div>`;
-        return;
-      }
+    function renderPermanentCarousel() {
+      permanentSection.style.display = (activeFilter === "all" || activeFilter === "permanent") ? "" : "none";
 
-      upcomingList.innerHTML = items.map((p) => `
-        <article class="mist-card upcoming-card">
-          <img class="upcoming-photo" src="${p.imageUrl}" alt="${p.title}" />
-          <div class="upcoming-body">
-            <div>
-              <div class="media-meta">
-                <span>Upcoming Service</span>
-                <span>${p.eventDate}</span>
-              </div>
-              <h3 style="font-family:var(--font-title); font-size:1.5rem; color:var(--color-royal); margin:4px 0 8px;">${p.title}</h3>
-              <p class="muted">${p.caption}</p>
-            </div>
-            <p class="condolence-note">${p.condolence || "Our heartfelt condolences are with the family during this time of loss."}</p>
-            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-              <span class="expiry-pill">Auto-removes in ${daysLeft(p.expiresAt)}</span>
-              ${p.programCode ? `<a class="btn btn-outline" style="padding:6px 14px; font-size:0.84rem;" href="./program.html?code=${encodeURIComponent(p.programCode)}">View Program</a>` : ""}
-            </div>
-          </div>
-        </article>
-      `).join("");
-    }
-
-    function renderFacilitationCarousel() {
-      const items = posts.filter((p) => p.category === "facilitation");
-      facilitationSection.style.display = (activeFilter === "all" || activeFilter === "facilitation") ? "" : "none";
-      if (!items.length) {
-        workTrack.innerHTML = `<div class="mist-card" style="padding:24px;"><p class="muted">No facilitation work posts available right now.</p></div>`;
-        workDots.innerHTML = "";
-        return;
-      }
-
-      workTrack.innerHTML = items.map((p, idx) => `
+      workTrack.innerHTML = permanentWork.map((p, idx) => `
         <article class="mist-card work-slide" data-slide-index="${idx}">
           <img src="${p.imageUrl}" alt="${p.title}" />
           <div class="media-body">
-            <div class="media-meta">
-              <span>Facilitation Work</span>
-              <span>${p.eventDate}</span>
+            <div>
+              <div class="media-meta">
+                <span>${p.tag}</span>
+              </div>
+              <h3>${p.title}</h3>
+              <p class="muted" style="font-size:0.95rem; margin-top:6px;">${p.caption}</p>
             </div>
-            <h3>${p.title}</h3>
-            <p class="muted" style="font-size:0.94rem;">${p.caption}</p>
-            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:4px;">
-              <span class="expiry-pill">Auto-removes in ${daysLeft(p.expiresAt)}</span>
-              ${p.videoUrl ? `<a class="btn btn-outline" style="padding:5px 12px; font-size:0.82rem;" href="${p.videoUrl}" target="_blank" rel="noopener">Watch Video</a>` : ""}
-            </div>
+            <span class="permanent-pill">Permanent Parlour Showcase</span>
           </div>
         </article>
       `).join("");
 
-      workDots.innerHTML = items.map((_, idx) => `
+      workDots.innerHTML = permanentWork.map((_, idx) => `
         <button type="button" class="dot-btn ${idx === 0 ? "active" : ""}" aria-label="Go to slide ${idx + 1}" data-dot="${idx}"></button>
       `).join("");
 
@@ -738,13 +678,46 @@
       }, { passive: true });
     }
 
+    function renderClientNotices() {
+      upcomingSection.style.display = (activeFilter === "all" || activeFilter === "upcoming") ? "" : "none";
+
+      if (!clientNotices.length) {
+        upcomingList.innerHTML = `
+          <div class="mist-card" style="padding:24px;">
+            <p class="muted">No active client service notices published right now. When staff publish a client program or notice, it appears here and can be removed when complete.</p>
+          </div>
+        `;
+        return;
+      }
+
+      upcomingList.innerHTML = clientNotices.map((p) => `
+        <article class="mist-card upcoming-card">
+          <img class="upcoming-photo" src="${p.imageUrl || "./assets/media/pkg-family-sanctuary-card.webp"}" alt="${p.title}" />
+          <div class="upcoming-body">
+            <div>
+              <div class="media-meta">
+                <span>Service Notice</span>
+                <span>${p.eventDate || ""}</span>
+              </div>
+              <h3 style="font-family:var(--font-title); font-size:1.45rem; color:var(--color-royal); margin:6px 0 8px;">${p.title}</h3>
+              <p class="muted">${p.caption}</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              ${p.expiresAt ? `<span class="expiry-pill">Auto-removes in ${daysLeft(p.expiresAt)}</span>` : ""}
+              ${p.programCode ? `<a class="btn btn-outline" style="padding:6px 14px; font-size:0.84rem;" href="./program.html?code=${encodeURIComponent(p.programCode)}">View Program</a>` : ""}
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
     document.querySelectorAll(".filter-chip").forEach((chip) => {
       chip.addEventListener("click", () => {
         document.querySelectorAll(".filter-chip").forEach((c) => c.classList.remove("active"));
         chip.classList.add("active");
         activeFilter = chip.dataset.filter;
-        renderUpcoming();
-        renderFacilitationCarousel();
+        renderPermanentCarousel();
+        renderClientNotices();
       });
     });
 
@@ -755,8 +728,8 @@
       waToggle.setAttribute("aria-expanded", String(open));
     });
 
-    renderUpcoming();
-    renderFacilitationCarousel();
+    renderPermanentCarousel();
+    renderClientNotices();
   </script>
 </body>
 </html>
