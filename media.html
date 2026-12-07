@@ -12,14 +12,16 @@
     :root {
       --font-title: 'Ottima', 'Trebuchet MS', 'Gill Sans', sans-serif;
       --font-body: 'Times New Roman', Times, Georgia, serif;
+      --ink-high-contrast: #000000;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
     body {
       background: var(--bg-canvas);
-      color: var(--color-brown-ink);
+      color: var(--ink-high-contrast);
       font-family: var(--font-body);
+      font-weight: 700;
       line-height: 1.6;
       position: relative;
       overflow-x: hidden;
@@ -45,7 +47,7 @@
       top: 0;
       z-index: 30;
       padding: 14px 0;
-      background: rgba(250, 248, 245, 0.88);
+      background: rgba(250, 248, 245, 0.92);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid rgba(229, 221, 211, 0.85);
     }
@@ -79,10 +81,11 @@
     .brand-sub {
       display: block;
       font-family: var(--font-body);
-      font-size: 0.78rem;
+      font-size: 0.8rem;
+      font-weight: 700;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: var(--color-brown-muted);
+      color: var(--ink-high-contrast);
     }
 
     .nav-pill-bar {
@@ -91,7 +94,7 @@
       gap: 6px;
       padding: 5px 8px;
       border-radius: var(--radius-pill);
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.92);
       border: 1px solid rgba(229, 221, 211, 0.95);
       box-shadow: 0 8px 24px rgba(44, 34, 30, 0.05);
       flex-wrap: wrap;
@@ -100,13 +103,13 @@
       padding: 7px 15px;
       border-radius: var(--radius-pill);
       text-decoration: none;
-      color: var(--color-brown-ink);
+      color: var(--ink-high-contrast);
       font-family: var(--font-body);
-      font-size: 0.92rem;
-      font-weight: 600;
+      font-size: 0.94rem;
+      font-weight: 700;
       transition: background 0.18s ease, color 0.18s ease;
     }
-    .nav-pill-bar a:hover { color: var(--color-royal); background: rgba(27, 59, 130, 0.07); }
+    .nav-pill-bar a:hover { color: var(--color-royal); background: rgba(27, 59, 130, 0.09); }
     .nav-pill-bar a.active { background: var(--color-royal); color: #ffffff; }
 
     .btn {
@@ -118,7 +121,7 @@
       border-radius: var(--radius-pill);
       border: 1px solid transparent;
       font-family: var(--font-title);
-      font-weight: 600;
+      font-weight: 700;
       font-size: 0.9rem;
       cursor: pointer;
       text-decoration: none;
@@ -127,10 +130,11 @@
     .btn:hover { transform: translateY(-1px); }
     .btn-primary { background: var(--color-royal); color: #ffffff; }
     .btn-outline {
-      background: rgba(255, 255, 255, 0.92);
-      color: var(--color-royal);
-      border-color: var(--border-warm);
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--ink-high-contrast);
+      border-color: rgba(44, 34, 30, 0.28);
     }
+    .btn-outline:hover { border-color: var(--color-royal); color: var(--color-royal); }
     .arrow-badge {
       display: inline-flex;
       align-items: center;
@@ -138,12 +142,13 @@
       width: 24px;
       height: 24px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.22);
       font-size: 0.85rem;
+      font-weight: 700;
     }
 
     .mist-card {
-      background: linear-gradient(145deg, rgba(255, 255, 255, 0.92) 0%, rgba(248, 245, 240, 0.88) 100%);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.94) 0%, rgba(248, 245, 240, 0.9) 100%);
       backdrop-filter: blur(10px);
       border: 1px solid rgba(255, 255, 255, 0.95);
       border-radius: 26px;
@@ -155,11 +160,11 @@
     .page-hero { padding: 40px 0 22px; }
     .section-tag {
       font-family: var(--font-title);
-      font-size: 0.82rem;
+      font-size: 0.84rem;
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: var(--color-brown-muted);
+      color: var(--ink-high-contrast);
       margin-bottom: 6px;
     }
     h1, h2 {
@@ -172,7 +177,8 @@
     h2 { font-size: clamp(1.55rem, 2.7vw, 2.1rem); }
     .muted {
       font-family: var(--font-body);
-      color: var(--color-brown-muted);
+      color: var(--ink-high-contrast);
+      font-weight: 700;
       font-size: 0.98rem;
     }
 
@@ -186,11 +192,11 @@
     .filter-chip {
       padding: 8px 16px;
       border-radius: var(--radius-pill);
-      border: 1px solid var(--border-warm);
-      background: rgba(255, 255, 255, 0.92);
-      color: var(--color-brown-ink);
+      border: 1px solid rgba(44, 34, 30, 0.28);
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--ink-high-contrast);
       font-family: var(--font-title);
-      font-weight: 600;
+      font-weight: 700;
       font-size: 0.86rem;
       cursor: pointer;
     }
@@ -253,10 +259,10 @@
       align-items: center;
       gap: 8px;
       font-family: var(--font-title);
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       letter-spacing: 0.05em;
       text-transform: uppercase;
-      color: var(--color-brown-muted);
+      color: var(--ink-high-contrast);
       font-weight: 700;
     }
     .media-body h3 {
@@ -268,8 +274,9 @@
     .permanent-pill {
       display: inline-block;
       font-family: var(--font-title);
-      font-size: 0.78rem;
-      color: var(--color-royal);
+      font-weight: 700;
+      font-size: 0.8rem;
+      color: var(--ink-high-contrast);
       background: var(--bg-gold-soft);
       border: 1px solid var(--color-gold);
       padding: 4px 10px;
@@ -289,8 +296,8 @@
       width: 40px;
       height: 40px;
       border-radius: 50%;
-      border: 1px solid var(--border-warm);
-      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(44, 34, 30, 0.28);
+      background: rgba(255, 255, 255, 0.96);
       color: var(--color-royal);
       font-size: 1.05rem;
       font-weight: 700;
@@ -311,7 +318,7 @@
       height: 10px;
       border-radius: 999px;
       border: none;
-      background: rgba(27, 59, 130, 0.25);
+      background: rgba(27, 59, 130, 0.3);
       cursor: pointer;
       padding: 0;
       transition: width 0.2s ease, background 0.2s ease;
@@ -345,10 +352,11 @@
     .expiry-pill {
       display: inline-block;
       font-family: var(--font-body);
-      font-size: 0.84rem;
-      color: var(--color-brown-muted);
-      background: rgba(255, 255, 255, 0.92);
-      border: 1px solid var(--border-warm);
+      font-weight: 700;
+      font-size: 0.86rem;
+      color: var(--ink-high-contrast);
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(44, 34, 30, 0.25);
       padding: 4px 10px;
       border-radius: var(--radius-pill);
     }
@@ -357,7 +365,7 @@
       margin-top: 32px;
       padding: 28px 0 44px;
       border-top: 1px solid var(--border-warm);
-      background: rgba(250, 248, 245, 0.9);
+      background: rgba(250, 248, 245, 0.94);
       backdrop-filter: blur(10px);
     }
     .footer-grid {
@@ -379,18 +387,20 @@
       gap: 8px;
       padding: 9px 15px;
       border-radius: var(--radius-pill);
-      background: rgba(255, 255, 255, 0.94);
-      border: 1px solid var(--border-warm);
-      color: var(--color-royal);
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(44, 34, 30, 0.25);
+      color: var(--ink-high-contrast);
       text-decoration: none;
       font-family: var(--font-title);
-      font-size: 0.86rem;
-      font-weight: 600;
+      font-size: 0.88rem;
+      font-weight: 700;
     }
+    .widget-chip:hover { border-color: var(--color-royal); color: var(--color-royal); }
     .staff-footer-link {
       font-family: var(--font-body);
-      font-size: 0.82rem;
-      color: var(--color-brown-muted);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--ink-high-contrast);
       text-decoration: none;
       margin-left: 6px;
     }
@@ -410,7 +420,7 @@
       background: #1f7a4c;
       color: #ffffff;
       font-family: var(--font-title);
-      font-weight: 600;
+      font-weight: 700;
       font-size: 0.9rem;
       box-shadow: 0 12px 28px rgba(31, 122, 76, 0.32);
       cursor: pointer;
