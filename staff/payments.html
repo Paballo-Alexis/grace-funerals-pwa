@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Payments &amp; Cash-Up Desk — Grace Funeral Service</title>
+  <meta name="theme-color" content="#1B3B82" />
+  <link rel="stylesheet" href="../assets/css/tokens.css" />
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+  <style>
+    :root {
+      --font-title: 'Ottima', 'Trebuchet MS', 'Gill Sans', sans-serif;
+      --font-body: 'Times New Roman', Times, Georgia, serif;
+      --font-cursive: 'URW Chancery L', 'Apple Chancery', 'Dancing Script', cursive;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg-canvas);
+      color: var(--color-brown-ink);
+      font-family: var(--font-body);
+      line-height: 1.6;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .floral-backdrop {
+      position: fixed;
+      inset: -16px;
+      z-index: 0;
+      background:
+        linear-gradient(180deg, rgba(250, 248, 245, 0.72) 0%, rgba(250, 248, 245, 0.84) 100%),
+        url("../assets/media/bg-white-flowers-foliage.jpg") center / cover no-repeat;
+      filter: blur(5px);
+      opacity: 0.92;
+      pointer-events: none;
+    }
+
+    header, main { position: relative; z-index: 1; }
+    .container { max-width: 960px; margin: 0 auto; padding: 0 20px 56px; }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(250, 248, 245, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-warm);
+    }
+    .nav {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 20px;
+      flex-wrap: wrap;
+    }
+    .brand-left { display: flex; align-items: center; gap: 12px; }
+    .brand-left img { height: 38px; width: auto; display: block; background: transparent; }
+    .portal-tag {
+      font-family: var(--font-title);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--color-royal);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-warm);
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+    }
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.88rem; }
+    .staff-pill {
+      background: var(--bg-gold-soft);
+      border: 1px solid var(--color-gold);
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      font-family: var(--font-title);
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: var(--radius-pill);
+      border: 1px solid transparent;
+      font-family: var(--font-title);
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--color-royal); color: #fff; }
+    .btn-gold { background: var(--bg-gold-soft); color: var(--color-brown-ink); border-color: var(--color-gold); }
+    .btn-outline { background: rgba(255, 255, 255, 0.94); color: var(--color-royal); border-color: var(--border-warm); }
+    .btn-sm { padding: 7px 13px; font-size: 0.82rem; }
+
+    .page-head { padding: 26px 0 16px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: flex-end; }
+    .eyebrow {
+      font-family: var(--font-cursive);
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: var(--color-royal);
+      margin-bottom: 2px;
+    }
+    h1 { font-family: var(--font-title); font-size: clamp(1.75rem, 3.2vw, 2.2rem); color: var(--color-royal); font-weight: 700; }
+    .muted { color: var(--color-brown-muted); font-size: 0.95rem; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .kpi {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-card);
+      padding: 16px;
+      box-shadow: var(--shadow-soft);
+    }
+    .kpi .label { font-family: var(--font-title); font-size: 0.8rem; color: var(--color-brown-muted); font-weight: 600; }
+    .kpi .val { font-family: var(--font-title); font-size: 1.5rem; font-weight: 700; color: var(--color-royal); margin-top: 4px; }
+
+    .linear-stack { display: flex; flex-direction: column; gap: 20px; }
+    .card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-card);
+      padding: 24px 26px;
+      box-shadow: var(--shadow-soft);
+    }
+    .card h2 { font-family: var(--font-title); font-size: 1.38rem; color: var(--color-royal); margin-bottom: 6px; font-weight: 700; }
+
+    .search-box-wrap { position: relative; flex: 1; min-width: 220px; }
+    .search-row { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; align-items: flex-start; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-input);
+      border: 1px solid var(--border-warm);
+      background: var(--bg-canvas);
+      color: var(--color-brown-ink);
+      font-family: var(--font-body);
+      font-size: 0.94rem;
+    }
+    .search-row > input, .search-row > select, .search-row > button { width: auto; }
+    .search-box-wrap input { width: 100%; }
+
+    .dropdown-list {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0; right: 0;
+      z-index: 35;
+      background: var(--bg-surface);
+      border: 1px solid var(--color-royal);
+      border-radius: 14px;
+      box-shadow: 0 12px 28px rgba(44, 34, 30, 0.14);
+      list-style: none;
+      max-height: 280px;
+      overflow-y: auto;
+      display: none;
+    }
+    .dropdown-list.open { display: block; }
+    .dropdown-item {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-warm);
+      cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      font-size: 0.9rem;
+    }
+    .dropdown-item:last-child { border-bottom: none; }
+    .dropdown-item:hover { background: var(--bg-subtle); }
+    .dropdown-sub { font-size: 0.82rem; color: var(--color-brown-muted); }
+
+    .form-2col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+      align-items: end;
+    }
+    .field-label {
+      display: block;
+      font-family: var(--font-title);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--color-brown-muted);
+      margin-bottom: 4px;
+    }
+
+    .member-item {
+      border: 1px solid var(--border-warm);
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 14px;
+      background: var(--bg-canvas);
+    }
+    .member-top { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: var(--radius-pill);
+      font-family: var(--font-title); font-size: 0.76rem; font-weight: 700; text-transform: uppercase;
+    }
+    .badge-active { background: #dcfce7; color: #166534; }
+    .badge-warn { background: var(--bg-gold-soft); color: var(--color-brown-ink); border: 1px solid var(--color-gold); }
+    .badge-lapsed { background: #fee2e2; color: #991b1b; }
+
+    .joining-notice {
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--bg-gold-soft);
+      border: 1px solid var(--color-gold);
+      font-size: 0.88rem;
+      color: var(--color-brown-ink);
+    }
+
+    .barcode-preview {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1px dashed var(--border-warm);
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .barcode-preview svg { max-width: 240px; height: 52px; display: block; }
+
+    .quick-pay {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border-warm);
+    }
+    .queue-list { list-style: none; margin-top: 12px; display: grid; gap: 10px; }
+    .queue-item {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-warm);
+      font-size: 0.9rem;
+    }
+    .toast {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--bg-gold-soft);
+      border: 1px solid var(--color-gold);
+      font-size: 0.9rem;
+      display: none;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="floral-backdrop" aria-hidden="true"></div>
+
+  <header>
+    <div class="nav">
+      <div class="brand-left">
+        <a href="../index.html"><img src="../assets/media/brand-logo-primary.png" alt="Grace Funeral Service" /></a>
+        <span class="portal-tag">Payments &amp; Cash-Up Desk</span>
+      </div>
+      <div class="nav-actions">
+        <a class="btn btn-primary btn-sm" href="./dashboard.html">Staff Admin Desk</a>
+        <span class="staff-pill" id="staff-session-info">Loading session...</span>
+        <span class="staff-pill" id="cloud-status-pill" style="background:var(--bg-subtle);border-color:var(--border-warm);">Checking Cloud...</span>
+        <button type="button" class="btn btn-outline btn-sm" id="logout-btn">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">Counter Collections &amp; Drawer Reconciliation</div>
+        <h1>Payments &amp; Cash-Up Desk</h1>
+        <p class="muted">Focused linear workspace for taking member payments, printing thermal receipts, balancing cash, and sending daily totals.</p>
+      </div>
+      <div>
+        <select id="paper-width-select" aria-label="Thermal paper width">
+          <option value="58">58mm Thermal Slip</option>
+          <option value="80">80mm Thermal Slip</option>
+        </select>
+      </div>
+    </div>
+
+    <section class="kpi-grid">
+      <div class="kpi">
+        <div class="label">Cash in Drawer Today</div>
+        <div class="val" id="kpi-drawer-cash">R0.00</div>
+      </div>
+      <div class="kpi">
+        <div class="label">End-of-Day Cash Check</div>
+        <div class="val" id="kpi-cashup-status" style="font-size: 1.15rem;">OPEN SHIFT</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Receipts Printed Today</div>
+        <div class="val" id="kpi-receipt-count">0</div>
+      </div>
+    </section>
+
+    <div class="linear-stack">
+      <!-- 1. Member Lookup & Payment Recording -->
+      <section class="card" id="sec-payments">
+        <div class="eyebrow" style="font-size:1.15rem;">Step 1</div>
+        <h2>Find Member &amp; Record Payment</h2>
+        <p class="muted">Search by member name, ID, or policy number, record cash/EFT/card payments, and print a thermal receipt.</p>
+        <div class="search-row">
+          <div class="search-box-wrap">
+            <input
+              id="lookup-input"
+              type="search"
+              autocomplete="off"
+              data-barcode-target="true"
+              placeholder="Type name, ID, or policy # (e.g. GFS0001193)..."
+            />
+            <ul class="dropdown-list" id="lookup-dropdown" role="listbox" aria-label="Matching members"></ul>
+          </div>
+          <button type="button" class="btn btn-primary" id="search-btn">Search</button>
+          <button type="button" class="btn btn-outline" id="clear-btn">Show All</button>
+        </div>
+        <div id="lookup-results"></div>
+        <div id="action-toast" class="toast" role="status" aria-live="polite"></div>
+      </section>
+
+      <!-- 2. Recent Receipts Log -->
+      <section class="card" id="sec-receipts">
+        <div class="eyebrow" style="font-size:1.15rem;">Step 2</div>
+        <h2>Recent Payments &amp; Receipts</h2>
+        <p class="muted">Payments recorded during this session for quick cash-up verification.</p>
+        <ul class="queue-list" id="recent-payments-list">
+          <li class="queue-item"><span class="muted">No payments recorded yet in this session.</span></li>
+        </ul>
+      </section>
+
+      <!-- 3. End-of-Day Cash Count -->
+      <section class="card" id="sec-cashup">
+        <div class="eyebrow" style="font-size:1.15rem;">Step 3</div>
+        <h2>End-of-Day Cash Count</h2>
+        <p class="muted" id="cashup-operator-note">Count all notes and coins in the cash box and compare with the system total.</p>
+        <div class="form-2col">
+          <div>
+            <label class="field-label" for="counted-cash-input">Cash Counted by Hand (R)</label>
+            <input id="counted-cash-input" type="number" step="0.01" min="0" placeholder="e.g. 665.00" />
+          </div>
+          <div>
+            <label class="field-label" for="variance-reason-input">Reason if Cash Doesn't Match</label>
+            <input id="variance-reason-input" type="text" placeholder="e.g. Gave R20 change or banked early" />
+          </div>
+          <div>
+            <button type="button" class="btn btn-gold" id="submit-cashup-btn" style="width:100%;">Save Cash Count</button>
+          </div>
+        </div>
+        <p class="muted" id="cashup-summary-line" style="margin-top: 10px;"></p>
+      </section>
+
+      <!-- 4. End-of-Day WhatsApp Summary -->
+      <section class="card" id="sec-summary">
+        <div class="eyebrow" style="font-size:1.15rem;">Step 4</div>
+        <h2>Send End-of-Day WhatsApp Summary</h2>
+        <p class="muted">Tick what you want to send to Grace Sekese (079 790 5124) when finishing cash-up.</p>
+        <div style="display:grid; gap:8px; margin-top:12px; font-size:0.95rem;">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--color-brown-ink);">
+            <input type="checkbox" id="sum-cash" checked style="width:auto;" />
+            <span>Cash &amp; Drawer Summary Today</span>
+          </label>
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--color-brown-ink);">
+            <input type="checkbox" id="sum-risk" checked style="width:auto;" />
+            <span>At-Risk / Problem Members (Arrears &amp; Lapsed)</span>
+          </label>
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--color-brown-ink);">
+            <input type="checkbox" id="sum-callbacks" checked style="width:auto;" />
+            <span>Callback Requests</span>
+          </label>
+        </div>
+        <div style="margin-top:12px;">
+          <label class="field-label" for="wa-summary-preview">Message Preview</label>
+          <textarea id="wa-summary-preview" rows="6" readonly style="font-size:0.86rem;"></textarea>
+        </div>
+        <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+          <a id="wa-summary-send-btn" class="btn btn-primary btn-sm" href="#" target="_blank" rel="noopener">Open WhatsApp Summary</a>
+          <button type="button" class="btn btn-outline btn-sm" id="wa-summary-refresh-btn">Refresh Preview</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module">
+    import { requireRole, clearSession } from "../assets/js/auth-guard.js";
+    import { createBarcodeScanner, searchMemberRecords } from "../assets/js/barcode-scanner.js";
+    import { printThermalSlip } from "../assets/js/thermal-print.js";
+    import {
+      isSupabaseReady,
+      fetchMembersWithDependantsFromCloud,
+      syncMemberToCloud,
+      recordLedgerEntryCloud,
+      recordCashupCloud,
+      writeAuditLogCloud
+    } from "../assets/js/cloud-store.js";
+
+    const session = requireRole(["staff", "admin"], { loginPath: "../staff-login.html" });
+    if (!session) throw new Error("Redirecting unauthenticated user");
+
+    document.getElementById("staff-session-info").textContent =
+      `${session.displayName} (${session.role.toUpperCase()}) • ${session.branchCode}`;
+    document.getElementById("cashup-operator-note").textContent =
+      `Cash box handled by ${session.displayName} (${session.role}) at ${session.branchCode}.`;
+
+    const cloudPillEl = document.getElementById("cloud-status-pill");
+    cloudPillEl.textContent = isSupabaseReady() ? "Supabase Connected" : "Local Cache Only";
+
+    document.getElementById("logout-btn").addEventListener("click", () => {
+      clearSession(true, "../staff-login.html");
+    });
+
+    const MEMBERS_STORAGE_KEY = "grace_funerals_members_v1";
+    const PAYMENTS_STORAGE_KEY = "grace_funerals_payments_v1";
+    const CALLBACKS_STORAGE_KEY = "grace_funerals_callbacks_v1";
+    const OWNER_WA_NUMBER = "27797905124";
+
+    const initialMembers = [
+      {
+        clientId: "OSFS241449",
+        barcodeValue: "OSFS241449",
+        mku: "OSFS241449",
+        policyNumber: "GFS0001193",
+        fullName: "MOLELEKI GABRIEL FULUMANE",
+        idOrPassport: "8005057000080",
+        phone: "+27739492199",
+        packageName: "Plan A M&S Less than 65yrs",
+        monthlyPremiumZar: 200,
+        joiningFeeZar: 100,
+        joiningFeePaid: true,
+        status: "in_arrears",
+        waitingPeriodEnd: "2027-05-23",
+        dependants: []
+      }
+    ];
+
+    function normalizeMembers(rawList) {
+      return (rawList || []).map((m) => ({
+        ...m,
+        barcodeValue: m.barcodeValue || m.clientId,
+        mku: m.mku || m.clientId,
+        joiningFeeZar: Number(m.joiningFeeZar ?? 100),
+        joiningFeePaid: m.joiningFeePaid !== undefined ? Boolean(m.joiningFeePaid) : true,
+        dependants: Array.isArray(m.dependants) ? m.dependants : []
+      }));
+    }
+
+    function loadLocalMembers() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(MEMBERS_STORAGE_KEY) || "[]");
+        return normalizeMembers(saved.length ? saved : initialMembers);
+      } catch {
+        return normalizeMembers(initialMembers);
+      }
+    }
+
+    function saveLocalMembers() {
+      try { localStorage.setItem(MEMBERS_STORAGE_KEY, JSON.stringify(members)); } catch {}
+    }
+
+    function loadPayments() {
+      try {
+        const list = JSON.parse(localStorage.getItem(PAYMENTS_STORAGE_KEY) || "[]");
+        return Array.isArray(list) ? list : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function savePayments(list) {
+      try { localStorage.setItem(PAYMENTS_STORAGE_KEY, JSON.stringify(list)); } catch {}
+    }
+
+    let members = loadLocalMembers();
+    let paymentsLog = loadPayments();
+    let drawerCashZar = 0;
+    let receiptCount = 0;
+    let cashupLocked = false;
+
+    const toastEl = document.getElementById("action-toast");
+    const resultsEl = document.getElementById("lookup-results");
+    const lookupInput = document.getElementById("lookup-input");
+    const dropdownEl = document.getElementById("lookup-dropdown");
+    const paperSelect = document.getElementById("paper-width-select");
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+    }
+
+    function logAudit(action, entityType, entityId, details = {}) {
+      writeAuditLogCloud({
+        actorName: session.displayName,
+        actorRole: session.role,
+        branchCode: session.branchCode,
+        action,
+        entityType,
+        entityId,
+        details
+      });
+    }
+
+    function renderRecentPayments() {
+      const listEl = document.getElementById("recent-payments-list");
+      document.getElementById("kpi-receipt-count").textContent = String(receiptCount);
+      if (!paymentsLog.length) {
+        listEl.innerHTML = `<li class="queue-item"><span class="muted">No payments recorded yet.</span></li>`;
+        return;
+      }
+      listEl.innerHTML = paymentsLog.slice(0, 10).map((p) => `
+        <li class="queue-item" style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+          <div>
+            <strong>${p.memberName}</strong> <span class="muted">(${p.policyNumber})</span>
+            <div class="muted" style="font-size:0.84rem;">Receipt ${p.receiptNumber} • ${p.periodCovered} • ${String(p.method || "").toUpperCase()}</div>
+          </div>
+          <strong>R${Number(p.amountZar || 0).toFixed(2)}</strong>
+        </li>
+      `).join("");
+    }
+
+    function buildOwnerWhatsappSummary() {
+      const previewEl = document.getElementById("wa-summary-preview");
+      const sendBtn = document.getElementById("wa-summary-send-btn");
+      if (!previewEl || !sendBtn) return;
+
+      const todayStr = new Date().toLocaleDateString("en-ZA");
+      const lines = [
+        `*Grace Funeral Service — Cash-Up Summary (${todayStr})*`,
+        `Branch: ${session.branchCode || "MATATIELE"} | Staff: ${session.displayName}`
+      ];
+
+      if (document.getElementById("sum-cash")?.checked) {
+        const statusText = document.getElementById("kpi-cashup-status")?.textContent?.trim() || "OPEN";
+        lines.push(
+          ``,
+          `*Cash & Drawer:*`,
+          `• Drawer Cash: R${Number(drawerCashZar || 0).toFixed(2)} (${statusText})`,
+          `• Receipts Printed This Shift: ${receiptCount}`
+        );
+      }
+
+      if (document.getElementById("sum-risk")?.checked) {
+        const riskMembers = (members || []).filter((m) =>
+          ["in_arrears", "lapsed", "arrears", "at_risk"].includes(String(m.status || "").toLowerCase())
+        );
+        lines.push(``, `*At-Risk / Problem Members (${riskMembers.length}):*`);
+        if (!riskMembers.length) {
+          lines.push(`• None recorded`);
+        } else {
+          riskMembers.slice(0, 8).forEach((m) => {
+            lines.push(`• ${m.fullName} (${m.policyNumber || m.clientId}) — ${m.status}`);
+          });
+        }
+      }
+
+      if (document.getElementById("sum-callbacks")?.checked) {
+        let callbacks = [];
+        try { callbacks = JSON.parse(localStorage.getItem(CALLBACKS_STORAGE_KEY) || "[]"); } catch {}
+        lines.push(``, `*Callback Requests (${callbacks.length}):*`);
+        if (!callbacks.length) {
+          lines.push(`• None waiting`);
+        } else {
+          callbacks.slice(0, 8).forEach((cb) => {
+            lines.push(`• ${cb.name || "Client"} (${cb.phone || "No number"})`);
+          });
+        }
+      }
+
+      const text = lines.join("\n");
+      previewEl.value = text;
+      sendBtn.href = `https://wa.me/${OWNER_WA_NUMBER}?text=${encodeURIComponent(text)}`;
+    }
+
+    function updateCashKpis() {
+      document.getElementById("kpi-drawer-cash").textContent = `R${drawerCashZar.toFixed(2)}`;
+      document.getElementById("cashup-summary-line").textContent =
+        `System says there should be R${drawerCashZar.toFixed(2)} cash in the drawer for ${session.displayName}.`;
+      buildOwnerWhatsappSummary();
+    }
+
+    function statusBadgeClass(status) {
+      if (status === "active") return "badge badge-active";
+      if (status === "lapsed") return "badge badge-lapsed";
+      return "badge badge-warn";
+    }
+
+    function renderBarcodesInView() {
+      document.querySelectorAll("svg[data-barcode]").forEach((svg) => {
+        const code = String(svg.dataset.barcode || "").trim();
+        if (!code) return;
+        if (window.JsBarcode) {
+          try {
+            window.JsBarcode(svg, code, {
+              format: "CODE128",
+              displayValue: true,
+              fontSize: 12,
+              height: 36,
+              margin: 2
+            });
+            return;
+          } catch {}
+        }
+      });
+    }
+
+    function closeDropdown() {
+      dropdownEl.classList.remove("open");
+      dropdownEl.innerHTML = "";
+    }
+
+    function renderDropdown(rawQuery) {
+      const q = rawQuery.trim();
+      if (!q) {
+        closeDropdown();
+        return;
+      }
+      const matches = searchMemberRecords(members, q).slice(0, 5);
+      if (!matches.length) {
+        dropdownEl.innerHTML = `<li class="dropdown-item"><span class="dropdown-sub">No matching names or policies found.</span></li>`;
+        dropdownEl.classList.add("open");
+        return;
+      }
+
+      dropdownEl.innerHTML = matches.map((m, i) => `
+        <li class="dropdown-item" role="option" data-pick-idx="${i}">
+          <div>
+            <strong>${m.fullName}</strong>
+            <div class="dropdown-sub">${m.policyNumber} • R${Number(m.monthlyPremiumZar || 0).toFixed(2)}/mo</div>
+          </div>
+          <span class="${statusBadgeClass(m.status)}">${m.status}</span>
+        </li>
+      `).join("");
+      dropdownEl.classList.add("open");
+
+      dropdownEl.querySelectorAll("[data-pick-idx]").forEach((item) => {
+        item.addEventListener("click", () => {
+          const picked = matches[Number(item.dataset.pickIdx)];
+          lookupInput.value = picked.fullName;
+          closeDropdown();
+          renderResults([picked]);
+        });
+      });
+    }
+
+    function renderResults(list) {
+      if (!list.length) {
+        resultsEl.innerHTML = `<p class="muted" style="margin-top:12px;">No matching member or policy found.</p>`;
+        return;
+      }
+
+      resultsEl.innerHTML = list.map((m, idx) => {
+        const needsJoiningFee = !m.joiningFeePaid && Number(m.joiningFeeZar) > 0;
+        const defaultPayAmount = needsJoiningFee
+          ? Number(m.joiningFeeZar) + Number(m.monthlyPremiumZar)
+          : Number(m.monthlyPremiumZar);
+
+        const joiningBannerHtml = needsJoiningFee
+          ? `<div class="joining-notice">
+               <strong>First Payment Due:</strong> R${Number(m.joiningFeeZar).toFixed(2)} Joining Fee + R${Number(m.monthlyPremiumZar).toFixed(2)} Monthly Premium = <strong>R${defaultPayAmount.toFixed(2)} Total</strong>
+             </div>`
+          : `<div class="muted" style="font-size:0.86rem; margin-top:4px;">Joining fee paid • Monthly premium: R${Number(m.monthlyPremiumZar).toFixed(2)}/mo</div>`;
+
+        return `
+          <div class="member-item" data-idx="${idx}">
+            <div class="member-top">
+              <div>
+                <strong>${m.fullName}</strong> <span class="muted">(${m.policyNumber} • ${m.clientId})</span>
+                <div class="muted" style="font-size:0.88rem;">${m.packageName} • ${m.phone}</div>
+              </div>
+              <span class="${statusBadgeClass(m.status)}">${m.status}</span>
+            </div>
+
+            ${joiningBannerHtml}
+
+            <div class="barcode-preview" aria-label="Account barcode for ${m.barcodeValue}">
+              <svg data-barcode="${m.barcodeValue}"></svg>
+            </div>
+            <div style="margin-top:8px;">
+              <button type="button" class="btn btn-outline btn-sm" data-print-slip="${idx}">Print Barcode Slip</button>
+            </div>
+
+            <div class="quick-pay">
+              <select data-pay-type="${idx}" aria-label="What is being paid">
+                ${needsJoiningFee
+                  ? `<option value="joining_and_premium">Joining Fee + 1st Month (R${defaultPayAmount.toFixed(2)})</option>
+                     <option value="joining_only">Joining Fee Only (R${Number(m.joiningFeeZar).toFixed(2)})</option>
+                     <option value="monthly_premium">Monthly Premium Only (R${Number(m.monthlyPremiumZar).toFixed(2)})</option>`
+                  : `<option value="monthly_premium">Monthly Premium (R${Number(m.monthlyPremiumZar).toFixed(2)})</option>`
+                }
+              </select>
+              <input type="number" step="0.01" min="1" value="${defaultPayAmount}" data-pay-amt="${idx}" aria-label="Payment amount" />
+              <select data-pay-method="${idx}" aria-label="Payment method">
+                <option value="cash">Cash (Drawer)</option>
+                <option value="eft">EFT</option>
+                <option value="card">Card</option>
+              </select>
+              <button type="button" class="btn btn-primary btn-sm" data-record-pay="${idx}">Record &amp; Print Receipt</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      renderBarcodesInView();
+
+      resultsEl.querySelectorAll("[data-pay-type]").forEach((sel) => {
+        sel.addEventListener("change", () => {
+          const idx = Number(sel.dataset.payType);
+          const m = list[idx];
+          const amtInput = resultsEl.querySelector(`[data-pay-amt="${idx}"]`);
+          if (!amtInput || !m) return;
+          if (sel.value === "joining_and_premium") {
+            amtInput.value = Number(m.joiningFeeZar) + Number(m.monthlyPremiumZar);
+          } else if (sel.value === "joining_only") {
+            amtInput.value = Number(m.joiningFeeZar);
+          } else {
+            amtInput.value = Number(m.monthlyPremiumZar);
+          }
+        });
+      });
+
+      resultsEl.querySelectorAll("[data-print-slip]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const m = list[Number(btn.dataset.printSlip)];
+          const slipEl = resultsEl.querySelectorAll(".member-item")[Number(btn.dataset.printSlip)]?.querySelector("svg[data-barcode]");
+          const barcodeMarkup = slipEl ? slipEl.outerHTML : `<div>${m.barcodeValue}</div>`;
+          printThermalSlip({
+            widthMm: Number(paperSelect.value),
+            slipType: "member_card",
+            branchCode: session.branchCode,
+            clientId: m.clientId,
+            fullName: m.fullName,
+            policyNumber: m.policyNumber,
+            barcodeValue: m.barcodeValue,
+            barcodeMarkup,
+            packageName: m.packageName,
+            policyStatus: m.status,
+            waitingPeriodEnd: m.waitingPeriodEnd
+          });
+          showToast(`Printed ${paperSelect.value}mm barcode slip (${m.barcodeValue}) for ${m.fullName}.`);
+        });
+      });
+
+      resultsEl.querySelectorAll("[data-record-pay]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const idx = Number(btn.dataset.recordPay);
+          const m = list[idx];
+          const payType = resultsEl.querySelector(`[data-pay-type="${idx}"]`).value;
+          const amt = Number(resultsEl.querySelector(`[data-pay-amt="${idx}"]`).value || 0);
+          const method = resultsEl.querySelector(`[data-pay-method="${idx}"]`).value;
+          if (amt <= 0) {
+            showToast("Please enter an amount more than R0.");
+            return;
+          }
+          if (method === "cash" && !cashupLocked) {
+            drawerCashZar += amt;
+            updateCashKpis();
+          }
+          if (payType === "joining_and_premium" || payType === "joining_only") {
+            m.joiningFeePaid = true;
+          }
+          saveLocalMembers();
+
+          const payLabel =
+            payType === "joining_and_premium"
+              ? "Joining Fee + 1st Month Premium"
+              : payType === "joining_only"
+                ? "Joining Fee"
+                : "Monthly Premium";
+
+          const rcpNo = `RCP-${Date.now().toString().slice(-5)}`;
+          receiptCount += 1;
+          paymentsLog.unshift({
+            receiptNumber: rcpNo,
+            memberName: m.fullName,
+            policyNumber: m.policyNumber,
+            periodCovered: payLabel,
+            amountZar: amt,
+            method,
+            date: new Date().toISOString().slice(0, 10)
+          });
+          savePayments(paymentsLog);
+          renderRecentPayments();
+
+          printThermalSlip({
+            widthMm: Number(paperSelect.value),
+            slipType: "payment_receipt",
+            branchCode: session.branchCode,
+            clientId: m.clientId,
+            fullName: m.fullName,
+            policyNumber: m.policyNumber,
+            barcodeValue: m.barcodeValue,
+            receiptNumber: rcpNo,
+            amountZar: amt,
+            paymentMethod: method.toUpperCase(),
+            periodCovered: payLabel
+          });
+          renderResults(searchMemberRecords(members, lookupInput.value));
+
+          try {
+            await recordLedgerEntryCloud({
+              receipt_number: rcpNo,
+              policy_number: m.policyNumber,
+              payment_type: payType,
+              amount_zar: amt,
+              payment_method: method,
+              period_covered: payLabel,
+              recorded_by: session.displayName,
+              branch_code: session.branchCode
+            });
+            if (m.joiningFeePaid) {
+              await syncMemberToCloud(m);
+            }
+            logAudit("CREATE", "ledger_entry", rcpNo, { policyNumber: m.policyNumber, amountZar: amt, method, payType });
+            showToast(`Saved R${amt.toFixed(2)} (${payLabel} • ${method}) for ${m.fullName} • Receipt ${rcpNo}.`);
+          } catch (err) {
+            showToast(`Receipt ${rcpNo} printed locally; cloud sync pending (${err.message}).`);
+          }
+        });
+      });
+    }
+
+    function runLookup(query) {
+      lookupInput.value = query;
+      renderResults(searchMemberRecords(members, query));
+    }
+
+    lookupInput.addEventListener("input", () => {
+      renderDropdown(lookupInput.value);
+      renderResults(searchMemberRecords(members, lookupInput.value));
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".search-box-wrap")) closeDropdown();
+    });
+
+    document.getElementById("search-btn").addEventListener("click", () => {
+      closeDropdown();
+      runLookup(lookupInput.value);
+    });
+    document.getElementById("clear-btn").addEventListener("click", () => {
+      closeDropdown();
+      runLookup("");
+    });
+    lookupInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        closeDropdown();
+        runLookup(lookupInput.value);
+      }
+    });
+
+    createBarcodeScanner({
+      onScan: (code) => {
+        closeDropdown();
+        runLookup(code);
+        showToast(`Barcode scanned: ${code}`);
+      }
+    });
+
+    document.getElementById("submit-cashup-btn").addEventListener("click", async () => {
+      const counted = Number(document.getElementById("counted-cash-input").value);
+      const reason = document.getElementById("variance-reason-input").value.trim();
+      if (Number.isNaN(counted) || counted < 0) {
+        showToast("Please type how much cash you counted in the box first.");
+        return;
+      }
+      const diff = Number((counted - drawerCashZar).toFixed(2));
+      const diffLabel =
+        diff === 0
+          ? "Exact match (R0.00 difference)"
+          : diff > 0
+            ? `R${diff.toFixed(2)} extra cash (over)`
+            : `R${Math.abs(diff).toFixed(2)} missing cash (short)`;
+
+      if (diff !== 0 && !reason) {
+        showToast(`Cash does not match (${diffLabel}). Please write a short reason before saving.`);
+        return;
+      }
+      cashupLocked = true;
+      const statusVal = session.role === "admin" ? "approved" : "saved";
+      document.getElementById("kpi-cashup-status").textContent = statusVal.toUpperCase();
+      buildOwnerWhatsappSummary();
+
+      try {
+        await recordCashupCloud({
+          branch_code: session.branchCode,
+          operator_name: session.displayName,
+          expected_cash_zar: drawerCashZar,
+          counted_cash_zar: counted,
+          variance_zar: diff,
+          variance_reason: reason || null,
+          status: statusVal
+        });
+        logAudit("CREATE", "cashup", `${session.branchCode}-${new Date().toISOString().slice(0, 10)}`, {
+          expected: drawerCashZar,
+          counted,
+          variance: diff
+        });
+      } catch {}
+
+      showToast(`Cash count saved by ${session.displayName}: System R${drawerCashZar.toFixed(2)}, Counted R${counted.toFixed(2)} — ${diffLabel}.`);
+    });
+
+    ["sum-cash", "sum-risk", "sum-callbacks"].forEach((id) => {
+      document.getElementById(id)?.addEventListener("change", buildOwnerWhatsappSummary);
+    });
+    document.getElementById("wa-summary-refresh-btn")?.addEventListener("click", buildOwnerWhatsappSummary);
+
+    async function hydrateFromCloud() {
+      if (!isSupabaseReady()) return;
+      try {
+        const cloudMembers = await fetchMembersWithDependantsFromCloud();
+        if (Array.isArray(cloudMembers) && cloudMembers.length) {
+          members = normalizeMembers(cloudMembers);
+          saveLocalMembers();
+          renderResults(searchMemberRecords(members, lookupInput.value));
+          buildOwnerWhatsappSummary();
+        }
+      } catch {
+        cloudPillEl.textContent = "Cloud Fallback (Local)";
+      }
+    }
+
+    updateCashKpis();
+    renderRecentPayments();
+    renderResults(members);
+    buildOwnerWhatsappSummary();
+    hydrateFromCloud();
+  </script>
+</body>
+</html>
