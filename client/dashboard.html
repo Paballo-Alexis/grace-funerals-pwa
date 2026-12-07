@@ -43,13 +43,21 @@
     }
     .btn-primary { background: var(--color-royal); color: #ffffff; }
     .btn-outline { background: var(--bg-surface); color: var(--color-royal); border-color: var(--border-warm); }
+    .btn-gold { background: var(--bg-gold-soft); color: var(--color-brown-ink); border-color: var(--color-gold); }
 
     .hero-head {
-      padding: 24px 0 16px;
+      padding: 24px 0 14px;
       display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; flex-wrap: wrap;
     }
     h1 { font-family: var(--font-display); font-size: 1.8rem; color: var(--color-royal); font-weight: 600; }
     .muted { color: var(--color-brown-muted); font-size: 0.9rem; }
+
+    .quick-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
 
     .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; align-items: start; }
     .card {
@@ -142,6 +150,47 @@
       border-color: var(--color-royal);
     }
 
+    /* EFT Payment Window / Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(28, 22, 19, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: min(520px, 100%);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-card);
+      padding: 24px;
+      box-shadow: var(--shadow-soft);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .eft-box {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-warm);
+      font-size: 0.92rem;
+      display: grid;
+      gap: 6px;
+    }
+    .eft-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed var(--border-warm);
+    }
+    .eft-row:last-child { border-bottom: none; padding-bottom: 0; }
+
     @media (max-width: 820px) {
       .grid-2 { grid-template-columns: 1fr; }
       .claim-steps { grid-template-columns: 1fr; }
@@ -156,6 +205,9 @@
         <span class="portal-tag">Member Policy Portal</span>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <a class="btn btn-outline" href="./documents.html">Documents</a>
+        <a class="btn btn-outline" href="./appointments.html">Appointments</a>
+        <button type="button" class="btn btn-gold" id="open-eft-header-btn">Pay via EFT</button>
         <a class="btn btn-outline" href="../media.html">Notices &amp; Media</a>
         <button type="button" class="btn btn-outline" id="logout-btn">Sign Out</button>
       </div>
@@ -169,6 +221,12 @@
         <p class="muted" id="member-sub">Loading your policy details...</p>
       </div>
       <span id="policy-status-badge" class="badge badge-active">ACTIVE</span>
+    </div>
+
+    <div class="quick-actions" aria-label="Portal shortcuts">
+      <a class="btn btn-primary" href="./documents.html">My Documents (ID &amp; Dependants)</a>
+      <a class="btn btn-outline" href="./appointments.html">Book or View Appointments</a>
+      <button type="button" class="btn btn-gold" id="open-eft-action-btn">EFT Payment Details</button>
     </div>
 
     <div class="grid-2">
@@ -240,6 +298,37 @@
     </div>
   </main>
 
+  <!-- EFT Payment Details Window -->
+  <div class="modal-backdrop" id="eft-modal" role="dialog" aria-modal="true" aria-labelledby="eft-modal-title">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+        <h2 id="eft-modal-title" style="font-family:var(--font-display); font-size:1.35rem; color:var(--color-royal); margin:0;">EFT Payment Details</h2>
+        <button type="button" class="btn btn-outline" id="close-eft-btn">Close</button>
+      </div>
+      <p class="muted" style="margin-top:6px;">
+        Use your Policy Number or Member ID as your EFT payment reference so our Matatiele team can match your payment quickly.
+      </p>
+
+      <div class="eft-box">
+        <div class="eft-row"><span>Account Holder</span><strong>Grace Group Trading (Pty) Ltd</strong></div>
+        <div class="eft-row"><span>Payment Reference</span><strong id="eft-ref">—</strong></div>
+        <div class="eft-row"><span>Suggested Monthly Amount</span><strong id="eft-amount">R0.00</strong></div>
+        <div class="eft-row"><span>Bank / Branch Details</span><strong id="eft-bank-note">Confirm with Matatiele Branch (079 790 5124)</strong></div>
+      </div>
+
+      <p class="muted" style="margin-top:10px; font-size:0.84rem;">
+        Tip: After making an EFT, you can send your proof of payment on WhatsApp (079 790 5124) or attach it under My Documents.
+      </p>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
+        <button type="button" class="btn btn-primary" id="copy-eft-ref-btn">Copy Payment Reference</button>
+        <a class="btn btn-outline" href="./documents.html">Go to Documents</a>
+        <a class="btn btn-outline" href="https://wa.me/27797905124" target="_blank" rel="noopener">WhatsApp Proof</a>
+      </div>
+      <div id="eft-copy-msg" class="muted" style="margin-top:8px; font-weight:600; color:var(--color-royal);"></div>
+    </div>
+  </div>
+
   <script type="module">
     import { requireRole, clearSession } from "../assets/js/auth-guard.js";
     import { printThermalSlip } from "../assets/js/thermal-print.js";
@@ -274,6 +363,38 @@
       waitingPeriodEnd: "—",
       dependants: []
     };
+
+    const eftModal = document.getElementById("eft-modal");
+    const eftCopyMsg = document.getElementById("eft-copy-msg");
+
+    function openEftModal() {
+      const ref = member.policyNumber || member.clientId || "GRACE-MEMBER";
+      document.getElementById("eft-ref").textContent = ref;
+      document.getElementById("eft-amount").textContent = `R${Number(member.monthlyPremiumZar || 0).toFixed(2)}`;
+      eftCopyMsg.textContent = "";
+      eftModal.classList.add("open");
+    }
+
+    function closeEftModal() {
+      eftModal.classList.remove("open");
+    }
+
+    document.getElementById("open-eft-header-btn").addEventListener("click", openEftModal);
+    document.getElementById("open-eft-action-btn").addEventListener("click", openEftModal);
+    document.getElementById("close-eft-btn").addEventListener("click", closeEftModal);
+    eftModal.addEventListener("click", (e) => {
+      if (e.target === eftModal) closeEftModal();
+    });
+
+    document.getElementById("copy-eft-ref-btn").addEventListener("click", async () => {
+      const ref = document.getElementById("eft-ref").textContent.trim();
+      try {
+        await navigator.clipboard.writeText(ref);
+        eftCopyMsg.textContent = `Copied reference: ${ref}`;
+      } catch {
+        eftCopyMsg.textContent = `Reference: ${ref} (select and copy manually)`;
+      }
+    });
 
     function renderBarcode(code) {
       const svg = document.getElementById("member-barcode-svg");
