@@ -3,16 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sign In — Grace Funeral Service</title>
+  <title>Member Sign In — Grace Funeral Service</title>
   <meta name="theme-color" content="#1B3B82" />
   <link rel="stylesheet" href="./assets/css/tokens.css" />
   <style>
+    :root {
+      --font-title: 'Ottima', 'Trebuchet MS', 'Gill Sans', sans-serif;
+      --font-body: 'Times New Roman', Times, Georgia, serif;
+      --font-cursive: 'URW Chancery L', 'Apple Chancery', 'Dancing Script', cursive;
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       min-height: 100vh;
-      background: #141b24;
+      background: var(--bg-canvas, #FAF8F5);
       color: var(--color-brown-ink, #2C221E);
-      font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+      font-family: var(--font-body);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -20,13 +26,17 @@
       overflow-x: hidden;
     }
 
-    .chapel-stage {
+    /* Clearer white floral & green foliage backdrop */
+    .floral-backdrop {
       position: fixed;
-      inset: 0;
+      inset: -16px;
       z-index: 0;
       background:
-        radial-gradient(circle at 50% 35%, rgba(20, 27, 36, 0.25) 0%, rgba(20, 27, 36, 0.72) 100%),
-        url("./assets/media/login-chapel-backdrop.webp") center 30% / cover no-repeat;
+        linear-gradient(180deg, rgba(250, 248, 245, 0.24) 0%, rgba(250, 248, 245, 0.42) 100%),
+        url("./assets/media/bg-white-flowers-foliage.jpg") center / cover no-repeat;
+      filter: blur(4px);
+      opacity: 0.96;
+      pointer-events: none;
     }
 
     header {
@@ -38,103 +48,106 @@
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
+      background: rgba(250, 248, 245, 0.84);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(229, 221, 211, 0.85);
     }
     .brand-link {
       display: inline-flex;
       align-items: center;
       gap: 10px;
       text-decoration: none;
-      color: #ffffff;
-      background: rgba(250, 248, 245, 0.9);
-      backdrop-filter: blur(10px);
-      padding: 7px 14px;
-      border-radius: var(--radius-pill, 999px);
-      border: 1px solid rgba(255, 255, 255, 0.65);
-    }
-    .brand-link img { height: 32px; width: auto; display: block; }
-    .brand-link span {
-      font-family: var(--font-display, Georgia, serif);
-      font-weight: 600;
       color: var(--color-royal, #1B3B82);
-      font-size: 1rem;
+    }
+    .brand-link img {
+      height: 36px;
+      width: auto;
+      display: block;
+      background: transparent;
+    }
+    .brand-link span {
+      font-family: var(--font-title);
+      font-weight: 700;
+      color: var(--color-royal, #1B3B82);
+      font-size: 1.1rem;
     }
     .back-pill {
       text-decoration: none;
-      color: #ffffff;
+      color: var(--color-brown-ink, #2C221E);
+      font-family: var(--font-title);
       font-size: 0.88rem;
       font-weight: 600;
       padding: 8px 16px;
       border-radius: var(--radius-pill, 999px);
-      background: rgba(255, 255, 255, 0.16);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--border-warm, #E6DEC8);
     }
+    .back-pill:hover { color: var(--color-royal, #1B3B82); }
 
     main {
       position: relative;
       z-index: 2;
       display: flex;
       justify-content: center;
-      padding: 20px 20px 36px;
+      padding: 28px 20px 36px;
     }
 
     .login-shell {
       width: 100%;
       max-width: 440px;
-      background: linear-gradient(155deg, rgba(250, 248, 245, 0.94) 0%, rgba(244, 240, 234, 0.88) 100%);
-      backdrop-filter: blur(18px);
-      border: 1px solid rgba(255, 255, 255, 0.85);
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.9) 0%, rgba(244, 240, 234, 0.82) 100%);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.92);
       border-radius: 26px;
       padding: 28px 26px 22px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 20px 48px rgba(44, 34, 30, 0.12);
     }
 
-    .login-top { text-align: center; margin-bottom: 18px; }
-    .login-top img { height: 48px; width: auto; margin: 0 auto 8px; display: block; }
-    .login-top h1 {
-      font-family: var(--font-display, Georgia, serif);
-      font-size: 1.65rem;
-      color: var(--color-royal, #1B3B82);
-      font-weight: 600;
-    }
-    .muted { color: var(--color-brown-muted, #6E5D53); font-size: 0.88rem; }
-
-    .role-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      background: rgba(27, 59, 130, 0.08);
-      padding: 5px;
-      border-radius: var(--radius-pill, 999px);
-      margin-bottom: 18px;
-    }
-    .role-tab {
-      border: none;
+    .login-top { text-align: center; margin-bottom: 20px; }
+    .login-top img {
+      height: 48px;
+      width: auto;
+      margin: 0 auto 8px;
+      display: block;
       background: transparent;
-      padding: 9px 12px;
-      border-radius: var(--radius-pill, 999px);
-      font-weight: 600;
-      font-size: 0.9rem;
-      color: var(--color-brown-ink, #2C221E);
-      cursor: pointer;
     }
-    .role-tab.active {
-      background: var(--color-royal, #1B3B82);
-      color: #ffffff;
-      box-shadow: 0 6px 16px rgba(27, 59, 130, 0.22);
+    .login-eyebrow {
+      font-family: var(--font-cursive);
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--color-royal, #1B3B82);
+      margin-bottom: 2px;
+    }
+    .login-top h1 {
+      font-family: var(--font-title);
+      font-size: 1.7rem;
+      color: var(--color-royal, #1B3B82);
+      font-weight: 700;
+    }
+    .muted {
+      font-family: var(--font-body);
+      color: var(--color-brown-muted, #6E5D53);
+      font-size: 0.95rem;
     }
 
     .field { margin-bottom: 14px; }
-    label { display: block; font-size: 0.86rem; font-weight: 600; margin-bottom: 6px; color: var(--color-brown-ink, #2C221E); }
+    label {
+      display: block;
+      font-family: var(--font-title);
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--color-brown-ink, #2C221E);
+    }
     input {
       width: 100%;
       padding: 11px 14px;
       border-radius: var(--radius-input, 12px);
       border: 1px solid var(--border-warm, #E6DEC8);
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       color: var(--color-brown-ink, #2C221E);
-      font-family: inherit;
-      font-size: 0.93rem;
+      font-family: var(--font-body);
+      font-size: 0.96rem;
     }
 
     .submit-btn {
@@ -144,6 +157,7 @@
       border: none;
       background: var(--color-royal, #1B3B82);
       color: #ffffff;
+      font-family: var(--font-title);
       font-weight: 600;
       font-size: 0.95rem;
       cursor: pointer;
@@ -155,9 +169,10 @@
       margin-top: 12px;
       padding: 10px 12px;
       border-radius: 14px;
-      background: rgba(247, 241, 227, 0.85);
+      background: rgba(247, 241, 227, 0.88);
       border: 1px solid rgba(184, 146, 74, 0.45);
-      font-size: 0.8rem;
+      font-family: var(--font-body);
+      font-size: 0.88rem;
       color: var(--color-brown-muted, #6E5D53);
     }
 
@@ -167,7 +182,7 @@
       border-radius: 12px;
       background: #fee2e2;
       color: #991b1b;
-      font-size: 0.85rem;
+      font-size: 0.88rem;
       display: none;
     }
     .error-msg.show { display: block; }
@@ -177,7 +192,7 @@
       padding-top: 12px;
       border-top: 1px solid var(--border-warm, #E6DEC8);
       text-align: center;
-      font-size: 0.82rem;
+      font-size: 0.88rem;
       color: var(--color-brown-muted, #6E5D53);
     }
     .terms-footer a {
@@ -190,14 +205,30 @@
       position: relative;
       z-index: 2;
       text-align: center;
-      padding: 12px 20px 18px;
-      color: rgba(255, 255, 255, 0.82);
-      font-size: 0.8rem;
+      padding: 14px 20px 20px;
+      background: rgba(250, 248, 245, 0.88);
+      border-top: 1px solid var(--border-warm, #E6DEC8);
+      color: var(--color-brown-muted, #6E5D53);
+      font-size: 0.86rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    footer.page-foot a.staff-footer-link {
+      color: var(--color-brown-muted, #6E5D53);
+      text-decoration: none;
+      font-size: 0.82rem;
+    }
+    footer.page-foot a.staff-footer-link:hover {
+      color: var(--color-royal, #1B3B82);
+      text-decoration: underline;
     }
   </style>
 </head>
 <body>
-  <div class="chapel-stage" aria-hidden="true"></div>
+  <div class="floral-backdrop" aria-hidden="true"></div>
 
   <header>
     <a class="brand-link" href="./index.html">
@@ -211,16 +242,11 @@
     <div class="login-shell">
       <div class="login-top">
         <img src="./assets/media/brand-logo-primary.png" alt="Grace Funeral Service Logo" />
-        <h1>Grace Funeral Service</h1>
-        <p class="muted" id="login-subtitle">Client Portal Sign In</p>
+        <div class="login-eyebrow">Policyholder Access</div>
+        <h1>Member Sign In</h1>
+        <p class="muted">View your cover details, dependants, and payment history</p>
       </div>
 
-      <div class="role-tabs" role="tablist" aria-label="Account type">
-        <button type="button" class="role-tab active" id="tab-client" role="tab" aria-selected="true">Client</button>
-        <button type="button" class="role-tab" id="tab-staff" role="tab" aria-selected="false">Staff / Admin</button>
-      </div>
-
-      <!-- Client Sign In -->
       <form id="client-login-form">
         <div class="field">
           <label for="client-id-or-phone">Member ID or Cell Number</label>
@@ -236,22 +262,6 @@
         </div>
       </form>
 
-      <!-- Staff / Admin Sign In -->
-      <form id="staff-login-form" style="display:none;">
-        <div class="field">
-          <label for="staff-email">Staff / Admin Username</label>
-          <input id="staff-email" type="text" required placeholder="Enter username" />
-        </div>
-        <div class="field">
-          <label for="staff-password">Passcode</label>
-          <input id="staff-password" type="password" required placeholder="Enter passcode" />
-        </div>
-        <button type="submit" class="submit-btn">Sign In to Desk</button>
-        <div class="helper-note">
-          Admin signs in to the Owner &amp; Admin Portal; staff accounts sign in to the Staff Counter Desk.
-        </div>
-      </form>
-
       <div id="login-error" class="error-msg" role="alert"></div>
 
       <div class="terms-footer">
@@ -261,21 +271,15 @@
   </main>
 
   <footer class="page-foot">
-    Grace Group Trading (Pty) Ltd · 98 High Street, Matatiele · 079 790 5124
+    <span>Grace Group Trading (Pty) Ltd · 98 High Street, Matatiele · 079 790 5124</span>
+    <a class="staff-footer-link" href="./staff-login.html">Staff Portal</a>
   </footer>
 
   <script>
     (function () {
       const MEMBERS_STORAGE_KEY = "grace_funerals_members_v1";
-      const STAFF_ACCOUNTS_KEY = "grace_funerals_staff_accounts_v1";
-      const ADMIN_USERNAME = "GraceSekese@36";
-      const ADMIN_PASSCODE = "2360";
 
-      const tabClient = document.getElementById("tab-client");
-      const tabStaff = document.getElementById("tab-staff");
       const clientForm = document.getElementById("client-login-form");
-      const staffForm = document.getElementById("staff-login-form");
-      const subtitle = document.getElementById("login-subtitle");
       const errBox = document.getElementById("login-error");
 
       function showError(msg) {
@@ -319,38 +323,6 @@
         return null;
       }
 
-      function findCustomStaffAccount(username) {
-        const u = String(username || "").trim().toLowerCase();
-        try {
-          const list = JSON.parse(localStorage.getItem(STAFF_ACCOUNTS_KEY) || "[]");
-          return list.find((s) => String(s.username || "").toLowerCase() === u) || null;
-        } catch {
-          return null;
-        }
-      }
-
-      tabClient.addEventListener("click", function () {
-        errBox.classList.remove("show");
-        tabClient.classList.add("active");
-        tabStaff.classList.remove("active");
-        tabClient.setAttribute("aria-selected", "true");
-        tabStaff.setAttribute("aria-selected", "false");
-        clientForm.style.display = "block";
-        staffForm.style.display = "none";
-        subtitle.textContent = "Client Portal Sign In";
-      });
-
-      tabStaff.addEventListener("click", function () {
-        errBox.classList.remove("show");
-        tabStaff.classList.add("active");
-        tabClient.classList.remove("active");
-        tabStaff.setAttribute("aria-selected", "true");
-        tabClient.setAttribute("aria-selected", "false");
-        staffForm.style.display = "block";
-        clientForm.style.display = "none";
-        subtitle.textContent = "Staff & Admin Sign In";
-      });
-
       clientForm.addEventListener("submit", async function (e) {
         e.preventDefault();
         errBox.classList.remove("show");
@@ -391,57 +363,6 @@
           btn.disabled = false;
           btn.textContent = "Sign In to Client Portal";
         }
-      });
-
-      staffForm.addEventListener("submit", function (e) {
-        e.preventDefault();
-        errBox.classList.remove("show");
-        const username = document.getElementById("staff-email").value.trim();
-        const pw = document.getElementById("staff-password").value.trim();
-
-        if (!username || !pw) {
-          showError("Enter your username and passcode.");
-          return;
-        }
-
-        if (username === ADMIN_USERNAME && pw === ADMIN_PASSCODE) {
-          saveSessionEverywhere({
-            role: "admin",
-            displayName: "Grace Sekese",
-            identifier: username,
-            branchCode: "MATATIELE",
-            issuedAt: new Date().toISOString()
-          });
-          window.location.href = "./admin/dashboard.html";
-          return;
-        }
-
-        const customAccount = findCustomStaffAccount(username);
-        if (customAccount) {
-          saveSessionEverywhere({
-            role: customAccount.role === "admin" ? "admin" : "staff",
-            displayName: customAccount.name || username,
-            identifier: username,
-            branchCode: customAccount.branch || "MATATIELE",
-            issuedAt: new Date().toISOString()
-          });
-          window.location.href = customAccount.role === "admin" ? "./admin/dashboard.html" : "./staff/dashboard.html";
-          return;
-        }
-
-        if (username.toLowerCase().includes("admin")) {
-          showError("Invalid Admin username or passcode.");
-          return;
-        }
-
-        saveSessionEverywhere({
-          role: "staff",
-          displayName: username,
-          identifier: username,
-          branchCode: "MATATIELE",
-          issuedAt: new Date().toISOString()
-        });
-        window.location.href = "./staff/dashboard.html";
       });
     })();
   </script>
