@@ -250,15 +250,15 @@
       <form id="client-login-form">
         <div class="field">
           <label for="client-id-or-phone">Member ID or Cell Number</label>
-          <input id="client-id-or-phone" type="text" required placeholder="e.g. OSFS241449 or 079 790 5124" />
+          <input id="client-id-or-phone" type="text" required autocomplete="username" placeholder="e.g. OSFS241449 or 079 790 5124" />
         </div>
         <div class="field">
           <label for="client-pin">PIN / Passcode</label>
-          <input id="client-pin" type="password" inputmode="numeric" required placeholder="Enter your SMS / branch PIN" />
+          <input id="client-pin" type="password" inputmode="numeric" required autocomplete="current-password" placeholder="Enter your SMS / branch PIN" />
         </div>
         <button type="submit" class="submit-btn" id="client-submit-btn">Sign In to Client Portal</button>
         <div class="helper-note">
-          New members receive a PIN by SMS on enrolment; existing members or those unsure of their PIN can contact our Matatiele branch on <strong>079 790 5124</strong> for assistance.
+          Sign in with your Member ID or registered cell number and your assigned PIN. If you do not have or cannot remember your PIN, contact our Matatiele branch on <strong>079 790 5124</strong>.
         </div>
       </form>
 
@@ -300,11 +300,13 @@
         const digits = raw.replace(/\D/g, "");
         try {
           const list = JSON.parse(localStorage.getItem(MEMBERS_STORAGE_KEY) || "[]");
+          if (!Array.isArray(list)) return null;
           return list.find((m) => {
-            const cid = String(m.clientId || "").toLowerCase();
-            const pol = String(m.policyNumber || "").toLowerCase();
+            const cid = String(m.clientId || "").trim().toLowerCase();
+            const pol = String(m.policyNumber || "").trim().toLowerCase();
             const phoneDigits = String(m.phone || "").replace(/\D/g, "");
-            if (cid === raw || pol === raw) return true;
+            if (cid && cid === raw) return true;
+            if (pol && pol === raw) return true;
             if (digits && phoneDigits && (phoneDigits === digits || phoneDigits.endsWith(digits.slice(-9)))) return true;
             return false;
           }) || null;
@@ -323,6 +325,26 @@
         return null;
       }
 
+      function getMemberPin(member) {
+        if (!member || typeof member !== "object") return "";
+        return String(
+          member.pin ??
+          member.passcode ??
+          member.memberPin ??
+          member.pin_code ??
+          ""
+        ).trim();
+      }
+
+      function sanitizeMemberForSession(member) {
+        const copy = { ...member };
+        delete copy.pin;
+        delete copy.passcode;
+        delete copy.memberPin;
+        delete copy.pin_code;
+        return copy;
+      }
+
       clientForm.addEventListener("submit", async function (e) {
         e.preventDefault();
         errBox.classList.remove("show");
@@ -330,8 +352,8 @@
         const pin = document.getElementById("client-pin").value.trim();
         const btn = document.getElementById("client-submit-btn");
 
-        if (!idOrPhone || pin.length < 4) {
-          showError("Enter your Member ID or cell number and a 4–6 digit PIN.");
+        if (!idOrPhone || !pin) {
+          showError("Both Member ID/cell number and PIN are required.");
           return;
         }
 
@@ -343,8 +365,15 @@
           if (!member) {
             member = findLocalMember(idOrPhone);
           }
+
           if (!member) {
-            showError("We could not find a policy matching that Member ID or cell number. Please contact 079 790 5124.");
+            showError("Invalid Member ID/cell number or PIN. Please contact 079 790 5124 for assistance.");
+            return;
+          }
+
+          const storedPin = getMemberPin(member);
+          if (!storedPin || pin !== storedPin) {
+            showError("Invalid Member ID/cell number or PIN. Please check your PIN and try again.");
             return;
           }
 
@@ -355,7 +384,7 @@
             clientId: member.clientId,
             policyNumber: member.policyNumber,
             branchCode: member.branchCode || "MATATIELE",
-            memberSnapshot: member,
+            memberSnapshot: sanitizeMemberForSession(member),
             issuedAt: new Date().toISOString()
           });
           window.location.href = "./client/dashboard.html";
