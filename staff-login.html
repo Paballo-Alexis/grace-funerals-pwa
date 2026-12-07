@@ -234,15 +234,15 @@
       <form id="staff-login-form">
         <div class="field">
           <label for="staff-email">Staff / Admin Username</label>
-          <input id="staff-email" type="text" required placeholder="Enter username" />
+          <input id="staff-email" type="text" required autocomplete="username" placeholder="Enter username" />
         </div>
         <div class="field">
           <label for="staff-password">Passcode</label>
-          <input id="staff-password" type="password" required placeholder="Enter passcode" />
+          <input id="staff-password" type="password" required autocomplete="current-password" placeholder="Enter passcode" />
         </div>
         <button type="submit" class="submit-btn">Sign In to Desk</button>
         <div class="helper-note">
-          Admin accounts open the Owner &amp; Admin Portal; counter staff accounts open the Staff Counter Desk.
+          Both username and passcode must match an authorized account. Admin accounts open the Owner &amp; Admin Portal; counter staff accounts open the Staff Counter Desk.
         </div>
       </form>
 
@@ -280,65 +280,72 @@
         }
       }
 
-      function findCustomStaffAccount(username) {
-        const u = String(username || "").trim().toLowerCase();
+      function loadStaffAccounts() {
         try {
           const list = JSON.parse(localStorage.getItem(STAFF_ACCOUNTS_KEY) || "[]");
-          return list.find((s) => String(s.username || "").toLowerCase() === u) || null;
+          return Array.isArray(list) ? list : [];
         } catch {
-          return null;
+          return [];
         }
       }
 
       staffForm.addEventListener("submit", function (e) {
         e.preventDefault();
         errBox.classList.remove("show");
+
         const username = document.getElementById("staff-email").value.trim();
-        const pw = document.getElementById("staff-password").value.trim();
+        const pw = document.getElementById("staff-password").value;
 
         if (!username || !pw) {
-          showError("Enter your username and passcode.");
+          showError("Both username and passcode are required.");
           return;
         }
 
-        if (username === ADMIN_USERNAME && pw === ADMIN_PASSCODE) {
-          saveSessionEverywhere({
-            role: "admin",
-            displayName: "Grace Sekese",
-            identifier: username,
-            branchCode: "MATATIELE",
-            issuedAt: new Date().toISOString()
-          });
-          window.location.href = "./admin/dashboard.html";
+        // 1. Check Admin credentials (both username and passcode must match)
+        if (username.toLowerCase() === ADMIN_USERNAME.toLowerCase()) {
+          if (username === ADMIN_USERNAME && pw === ADMIN_PASSCODE) {
+            saveSessionEverywhere({
+              role: "admin",
+              displayName: "Grace Sekese",
+              identifier: username,
+              branchCode: "MATATIELE",
+              issuedAt: new Date().toISOString()
+            });
+            window.location.href = "./admin/dashboard.html";
+          } else {
+            showError("Invalid username or passcode.");
+          }
           return;
         }
 
-        const customAccount = findCustomStaffAccount(username);
-        if (customAccount) {
-          saveSessionEverywhere({
-            role: customAccount.role === "admin" ? "admin" : "staff",
-            displayName: customAccount.name || username,
-            identifier: username,
-            branchCode: customAccount.branch || "MATATIELE",
-            issuedAt: new Date().toISOString()
-          });
-          window.location.href = customAccount.role === "admin" ? "./admin/dashboard.html" : "./staff/dashboard.html";
+        // 2. Check created staff accounts (both username and stored passcode/password must match)
+        const normalizedUser = username.toLowerCase();
+        const customAccount = loadStaffAccounts().find(
+          (s) => String(s.username || "").trim().toLowerCase() === normalizedUser
+        );
+
+        if (!customAccount) {
+          showError("Invalid username or passcode.");
           return;
         }
 
-        if (username.toLowerCase().includes("admin")) {
-          showError("Invalid Admin username or passcode.");
+        const storedSecret = String(customAccount.passcode ?? customAccount.password ?? "");
+        if (!storedSecret || pw !== storedSecret) {
+          showError("Invalid username or passcode.");
           return;
         }
 
         saveSessionEverywhere({
-          role: "staff",
-          displayName: username,
-          identifier: username,
-          branchCode: "MATATIELE",
+          role: customAccount.role === "admin" ? "admin" : "staff",
+          displayName: customAccount.name || customAccount.username,
+          identifier: customAccount.username,
+          branchCode: customAccount.branch || "MATATIELE",
           issuedAt: new Date().toISOString()
         });
-        window.location.href = "./staff/dashboard.html";
+
+        window.location.href = customAccount.role === "admin"
+          ? "./admin/dashboard.html"
+          : "./staff/dashboard.html";
       });
     })();
   </script>
