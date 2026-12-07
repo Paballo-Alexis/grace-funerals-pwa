@@ -3,82 +3,154 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Staff Operations Dashboard — Grace Funeral Service</title>
+  <title>Staff Administration &amp; Policies Desk — Grace Funeral Service</title>
   <meta name="theme-color" content="#1B3B82" />
   <link rel="stylesheet" href="../assets/css/tokens.css" />
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <style>
+    :root {
+      --font-title: 'Ottima', 'Trebuchet MS', 'Gill Sans', sans-serif;
+      --font-body: 'Times New Roman', Times, Georgia, serif;
+      --font-cursive: 'URW Chancery L', 'Apple Chancery', 'Dancing Script', cursive;
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
     body {
       background: var(--bg-canvas);
       color: var(--color-brown-ink);
-      font-family: var(--font-sans);
-      line-height: 1.5;
+      font-family: var(--font-body);
+      line-height: 1.6;
+      position: relative;
+      overflow-x: hidden;
     }
-    .container { max-width: 1200px; margin: 0 auto; padding: 0 20px 40px; }
+
+    .floral-backdrop {
+      position: fixed;
+      inset: -16px;
+      z-index: 0;
+      background:
+        linear-gradient(180deg, rgba(250, 248, 245, 0.72) 0%, rgba(250, 248, 245, 0.84) 100%),
+        url("../assets/media/bg-white-flowers-foliage.jpg") center / cover no-repeat;
+      filter: blur(5px);
+      opacity: 0.92;
+      pointer-events: none;
+    }
+
+    header, main { position: relative; z-index: 1; }
+    .container { max-width: 960px; margin: 0 auto; padding: 0 20px 56px; }
+
     header {
-      position: sticky; top: 0; z-index: 20;
-      background: rgba(250, 248, 245, 0.94);
-      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(250, 248, 245, 0.92);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border-warm);
     }
     .nav {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 14px; padding: 12px 0; flex-wrap: wrap;
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 20px;
+      flex-wrap: wrap;
     }
     .brand-left { display: flex; align-items: center; gap: 12px; }
-    .brand-left img { height: 38px; width: auto; display: block; }
+    .brand-left img { height: 38px; width: auto; display: block; background: transparent; }
     .portal-tag {
-      font-size: 0.78rem; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.06em; color: var(--color-royal);
-      background: var(--bg-subtle); border: 1px solid var(--border-warm);
-      padding: 4px 10px; border-radius: var(--radius-pill);
+      font-family: var(--font-title);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--color-royal);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-warm);
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
     }
-    .nav-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 0.88rem; }
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.88rem; }
     .staff-pill {
-      background: var(--bg-gold-soft); border: 1px solid var(--color-gold);
-      padding: 5px 12px; border-radius: var(--radius-pill); font-weight: 600;
+      background: var(--bg-gold-soft);
+      border: 1px solid var(--color-gold);
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      font-family: var(--font-title);
+      font-weight: 600;
+      font-size: 0.8rem;
     }
+
     .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 8px 15px; border-radius: var(--radius-pill); border: 1px solid transparent;
-      font-weight: 600; font-size: 0.88rem; cursor: pointer; text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: var(--radius-pill);
+      border: 1px solid transparent;
+      font-family: var(--font-title);
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+      text-decoration: none;
     }
     .btn-primary { background: var(--color-royal); color: #fff; }
     .btn-gold { background: var(--bg-gold-soft); color: var(--color-brown-ink); border-color: var(--color-gold); }
-    .btn-outline { background: var(--bg-surface); color: var(--color-royal); border-color: var(--border-warm); }
-    .btn-sm { padding: 6px 12px; font-size: 0.82rem; }
+    .btn-outline { background: rgba(255, 255, 255, 0.94); color: var(--color-royal); border-color: var(--border-warm); }
+    .btn-sm { padding: 7px 13px; font-size: 0.82rem; }
 
-    .page-head { padding: 24px 0 14px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: flex-end; }
-    h1 { font-family: var(--font-display); font-size: 1.85rem; color: var(--color-royal); font-weight: 600; }
-    .muted { color: var(--color-brown-muted); font-size: 0.92rem; }
+    .page-head { padding: 26px 0 16px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: flex-end; }
+    .eyebrow {
+      font-family: var(--font-cursive);
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: var(--color-royal);
+      margin-bottom: 2px;
+    }
+    h1 { font-family: var(--font-title); font-size: clamp(1.75rem, 3.2vw, 2.2rem); color: var(--color-royal); font-weight: 700; }
+    .muted { color: var(--color-brown-muted); font-size: 0.95rem; }
 
     .kpi-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 14px; margin-bottom: 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
     }
     .kpi {
-      background: var(--bg-surface); border: 1px solid var(--border-warm);
-      border-radius: var(--radius-card); padding: 16px; box-shadow: var(--shadow-soft);
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-card);
+      padding: 16px;
+      box-shadow: var(--shadow-soft);
     }
-    .kpi .label { font-size: 0.8rem; color: var(--color-brown-muted); font-weight: 600; }
-    .kpi .val { font-size: 1.5rem; font-weight: 700; color: var(--color-royal); margin-top: 4px; font-family: var(--font-mono); }
+    .kpi .label { font-family: var(--font-title); font-size: 0.8rem; color: var(--color-brown-muted); font-weight: 600; }
+    .kpi .val { font-family: var(--font-title); font-size: 1.5rem; font-weight: 700; color: var(--color-royal); margin-top: 4px; }
 
-    .main-grid { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 18px; align-items: start; }
+    .linear-stack { display: flex; flex-direction: column; gap: 20px; }
     .card {
-      background: var(--bg-surface); border: 1px solid var(--border-warm);
-      border-radius: var(--radius-card); padding: 20px; box-shadow: var(--shadow-soft);
-      margin-bottom: 18px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-card);
+      padding: 24px 26px;
+      box-shadow: var(--shadow-soft);
     }
-    .card h2 { font-family: var(--font-display); font-size: 1.25rem; color: var(--color-royal); margin-bottom: 6px; font-weight: 600; }
+    .card h2 { font-family: var(--font-title); font-size: 1.38rem; color: var(--color-royal); margin-bottom: 6px; font-weight: 700; }
 
     .search-box-wrap { position: relative; flex: 1; min-width: 220px; }
-    .search-row { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; align-items: flex-start; }
+    .search-row { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; align-items: flex-start; }
     input, select, textarea {
       width: 100%;
-      padding: 10px 12px; border-radius: var(--radius-input);
-      border: 1px solid var(--border-warm); background: var(--bg-canvas);
-      color: var(--color-brown-ink); font-family: inherit; font-size: 0.92rem;
+      padding: 10px 12px;
+      border-radius: var(--radius-input);
+      border: 1px solid var(--border-warm);
+      background: var(--bg-canvas);
+      color: var(--color-brown-ink);
+      font-family: var(--font-body);
+      font-size: 0.94rem;
     }
     .search-row > input, .search-row > select, .search-row > button { width: auto; }
     .search-box-wrap input { width: 100%; }
@@ -103,49 +175,43 @@
       border-bottom: 1px solid var(--border-warm);
       cursor: pointer;
       display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
     }
     .dropdown-item:last-child { border-bottom: none; }
     .dropdown-item:hover { background: var(--bg-subtle); }
-    .dropdown-sub { font-size: 0.78rem; color: var(--color-brown-muted); }
+    .dropdown-sub { font-size: 0.82rem; color: var(--color-brown-muted); }
 
     .form-2col {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 10px;
-      margin-top: 12px;
+      gap: 12px;
+      margin-top: 14px;
       align-items: end;
     }
     .field-label {
       display: block;
-      font-size: 0.8rem;
+      font-family: var(--font-title);
+      font-size: 0.82rem;
       font-weight: 600;
       color: var(--color-brown-muted);
       margin-bottom: 4px;
     }
 
     .member-item {
-      border: 1px solid var(--border-warm); border-radius: 14px;
-      padding: 14px; margin-top: 12px; background: var(--bg-canvas);
+      border: 1px solid var(--border-warm);
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 14px;
+      background: var(--bg-canvas);
     }
     .member-top { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; }
     .badge {
-      display: inline-block; padding: 3px 9px; border-radius: var(--radius-pill);
-      font-size: 0.76rem; font-weight: 700; text-transform: uppercase;
+      display: inline-block; padding: 3px 10px; border-radius: var(--radius-pill);
+      font-family: var(--font-title); font-size: 0.76rem; font-weight: 700; text-transform: uppercase;
     }
     .badge-active { background: #dcfce7; color: #166534; }
     .badge-warn { background: var(--bg-gold-soft); color: var(--color-brown-ink); border: 1px solid var(--color-gold); }
     .badge-lapsed { background: #fee2e2; color: #991b1b; }
-
-    .joining-notice {
-      margin-top: 8px;
-      padding: 8px 11px;
-      border-radius: 10px;
-      background: var(--bg-gold-soft);
-      border: 1px solid var(--color-gold);
-      font-size: 0.83rem;
-      color: var(--color-brown-ink);
-    }
 
     .dep-box {
       margin-top: 12px;
@@ -155,39 +221,25 @@
       border: 1px solid var(--border-warm);
     }
     .dep-box-title {
-      font-size: 0.84rem;
+      font-family: var(--font-title);
+      font-size: 0.88rem;
       font-weight: 700;
       color: var(--color-royal);
       margin-bottom: 6px;
     }
-    .dep-list {
-      list-style: none;
-      display: grid;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
+    .dep-list { list-style: none; display: grid; gap: 6px; margin-bottom: 10px; }
     .dep-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      font-size: 0.84rem;
-      padding: 6px 10px;
-      border-radius: 8px;
-      background: var(--bg-canvas);
-      border: 1px solid var(--border-warm);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      font-size: 0.88rem; padding: 7px 10px; border-radius: 8px;
+      background: var(--bg-canvas); border: 1px solid var(--border-warm);
     }
     .dep-add-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
       gap: 8px;
       align-items: center;
     }
-    .dep-add-grid input, .dep-add-grid select {
-      padding: 7px 10px;
-      font-size: 0.84rem;
-    }
+    .dep-add-grid input, .dep-add-grid select { padding: 8px 10px; font-size: 0.88rem; }
 
     .barcode-preview {
       margin-top: 10px;
@@ -200,11 +252,7 @@
       align-items: center;
       gap: 4px;
     }
-    .barcode-preview svg {
-      max-width: 240px;
-      height: 52px;
-      display: block;
-    }
+    .barcode-preview svg { max-width: 240px; height: 52px; display: block; }
 
     .qr-box {
       margin-top: 8px;
@@ -217,69 +265,53 @@
       gap: 12px;
       flex-wrap: wrap;
     }
-    .qr-box img {
-      width: 96px;
-      height: 96px;
-      border-radius: 8px;
-      border: 1px solid var(--border-warm);
-    }
+    .qr-box img { width: 96px; height: 96px; border-radius: 8px; border: 1px solid var(--border-warm); }
 
-    .quick-pay {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
-      gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border-warm);
-    }
-    .queue-list { list-style: none; margin-top: 10px; display: grid; gap: 10px; }
+    .queue-list { list-style: none; margin-top: 12px; display: grid; gap: 10px; }
     .queue-item {
-      padding: 11px 13px; border-radius: 12px;
-      background: var(--bg-canvas); border: 1px solid var(--border-warm);
-      font-size: 0.88rem;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-warm);
+      font-size: 0.9rem;
     }
     .equip-item {
       display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
-      padding: 8px 11px; border-radius: 10px;
+      padding: 9px 12px; border-radius: 10px;
       background: var(--bg-canvas); border: 1px solid var(--border-warm);
-      font-size: 0.86rem;
+      font-size: 0.9rem;
     }
     .flag-pill {
-      display: inline-block;
-      margin-top: 4px;
-      padding: 3px 8px;
-      border-radius: 8px;
-      background: #fee2e2;
-      color: #991b1b;
-      font-size: 0.78rem;
-      font-weight: 600;
+      display: inline-block; margin-top: 4px; padding: 3px 8px; border-radius: 8px;
+      background: #fee2e2; color: #991b1b; font-size: 0.8rem; font-weight: 600;
     }
     .ok-pill {
-      display: inline-block;
-      margin-top: 4px;
-      padding: 3px 8px;
-      border-radius: 8px;
-      background: #dcfce7;
-      color: #166534;
-      font-size: 0.78rem;
-      font-weight: 600;
+      display: inline-block; margin-top: 4px; padding: 3px 8px; border-radius: 8px;
+      background: #dcfce7; color: #166534; font-size: 0.8rem; font-weight: 600;
     }
     .toast {
-      margin-top: 12px; padding: 10px 14px; border-radius: 12px;
-      background: var(--bg-gold-soft); border: 1px solid var(--color-gold);
-      font-size: 0.88rem; display: none;
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--bg-gold-soft);
+      border: 1px solid var(--color-gold);
+      font-size: 0.9rem;
+      display: none;
     }
     .toast.show { display: block; }
-
-    @media (max-width: 900px) {
-      .main-grid { grid-template-columns: 1fr; }
-    }
   </style>
 </head>
 <body>
+  <div class="floral-backdrop" aria-hidden="true"></div>
+
   <header>
-    <div class="container nav">
+    <div class="nav">
       <div class="brand-left">
         <a href="../index.html"><img src="../assets/media/brand-logo-primary.png" alt="Grace Funeral Service" /></a>
-        <span class="portal-tag">Staff &amp; Admin Desk</span>
+        <span class="portal-tag">Staff Admin &amp; Policies Desk</span>
       </div>
       <div class="nav-actions">
+        <a class="btn btn-gold btn-sm" href="./payments.html">Payments &amp; Cash-Up Desk</a>
         <span class="staff-pill" id="staff-session-info">Loading session...</span>
         <span class="staff-pill" id="cloud-status-pill" style="background:var(--bg-subtle);border-color:var(--border-warm);">Checking Cloud...</span>
         <button type="button" class="btn btn-outline btn-sm" id="logout-btn">Sign Out</button>
@@ -290,10 +322,11 @@
   <main class="container">
     <div class="page-head">
       <div>
-        <h1>Branch Operations &amp; Scan Desk</h1>
-        <p class="muted">Create member accounts, link dependants, record payments, manage funeral equipment checklists, and track claims.</p>
+        <div class="eyebrow">Policies, Dependants, Claims &amp; Services</div>
+        <h1>Staff Administration Desk</h1>
+        <p class="muted">Focused linear workspace for enrolling members, linking family dependants, managing equipment checklists, claims, and digital programs.</p>
       </div>
-      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+      <div>
         <select id="paper-width-select" aria-label="Thermal paper width">
           <option value="58">58mm Thermal Slip</option>
           <option value="80">80mm Thermal Slip</option>
@@ -303,12 +336,8 @@
 
     <section class="kpi-grid">
       <div class="kpi">
-        <div class="label">Cash in Drawer Today</div>
-        <div class="val" id="kpi-drawer-cash">R0.00</div>
-      </div>
-      <div class="kpi">
-        <div class="label">End-of-Day Cash Check</div>
-        <div class="val" id="kpi-cashup-status" style="font-size: 1.15rem;">OPEN SHIFT</div>
+        <div class="label">Active Policies Shown</div>
+        <div class="val" id="kpi-member-count">0</div>
       </div>
       <div class="kpi">
         <div class="label">Open Funeral Claims</div>
@@ -320,275 +349,223 @@
       </div>
     </section>
 
-    <div class="main-grid">
-      <div>
-        <!-- New Member Account Creation -->
-        <section class="card">
-          <h2>Create New Member Account</h2>
-          <p class="muted">Add a new main member with once-off joining fee, monthly premium, 6-month waiting date, and account barcode.</p>
-          <form id="new-member-form">
-            <div class="form-2col">
-              <div>
-                <label class="field-label" for="nm-name">Full Name</label>
-                <input id="nm-name" type="text" required placeholder="e.g. Nthakoana Sekese" />
-              </div>
-              <div>
-                <label class="field-label" for="nm-id">ID / Passport Number</label>
-                <input id="nm-id" type="text" required placeholder="e.g. 9001015009081" />
-              </div>
-              <div>
-                <label class="field-label" for="nm-phone">Cell / WhatsApp Number</label>
-                <input id="nm-phone" type="tel" required placeholder="e.g. 079 790 5124" />
-              </div>
-              <div>
-                <label class="field-label" for="nm-package">Cover Plan, Monthly &amp; Joining Fee</label>
-                <select id="nm-package">
-                  <option value="Plan A Individual (<65)|170|100">Plan A Individual (&lt;65) — R170/mo + R100 joining</option>
-                  <option value="Plan A M&S (<65)|200|100">Plan A M&amp;S (&lt;65) — R200/mo + R100 joining</option>
-                  <option value="Plan B Family|130|100">Plan B Family — R130/mo + R100 joining</option>
-                  <option value="Plan C All Ages|100|80">Plan C All Ages — R100/mo + R80 joining</option>
-                </select>
-              </div>
+    <div class="linear-stack">
+      <!-- 1. Create New Member Account -->
+      <section class="card" id="sec-new-member">
+        <div class="eyebrow" style="font-size:1.15rem;">Step 1</div>
+        <h2>Create New Member Account</h2>
+        <p class="muted">Add a new main member with joining fee, monthly premium, 6-month waiting date, and account barcode.</p>
+        <form id="new-member-form">
+          <div class="form-2col">
+            <div>
+              <label class="field-label" for="nm-name">Full Name</label>
+              <input id="nm-name" type="text" required placeholder="e.g. Nthakoana Sekese" />
             </div>
-            <div style="margin-top: 12px;">
-              <button type="submit" class="btn btn-primary">Create Account &amp; Generate Barcode</button>
+            <div>
+              <label class="field-label" for="nm-id">ID / Passport Number</label>
+              <input id="nm-id" type="text" required placeholder="e.g. 9001015009081" />
             </div>
-          </form>
-        </section>
+            <div>
+              <label class="field-label" for="nm-phone">Cell / WhatsApp Number</label>
+              <input id="nm-phone" type="tel" required placeholder="e.g. 079 790 5124" />
+            </div>
+            <div>
+              <label class="field-label" for="nm-package">Cover Plan, Monthly &amp; Joining Fee</label>
+              <select id="nm-package">
+                <option value="Plan A Individual (<65)|170|100">Plan A Individual (&lt;65) — R170/mo + R100 joining</option>
+                <option value="Plan A M&S (<65)|200|100">Plan A M&amp;S (&lt;65) — R200/mo + R100 joining</option>
+                <option value="Plan B Family|130|100">Plan B Family — R130/mo + R100 joining</option>
+                <option value="Plan C All Ages|100|80">Plan C All Ages — R100/mo + R80 joining</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top: 14px;">
+            <button type="submit" class="btn btn-primary">Create Account &amp; Generate Barcode</button>
+          </div>
+        </form>
+      </section>
 
-        <!-- Barcode Scan, Member Lookup & Dependant Linking -->
-        <section class="card">
-          <h2>Find Member, Link Family &amp; Record Payment</h2>
-          <p class="muted">Type a name (big or small letters), ID, or policy number to view family dependants, add new dependants, or take a payment.</p>
-          <div class="search-row">
+      <!-- 2. Member Lookup & Dependant Linking -->
+      <section class="card" id="sec-dependants">
+        <div class="eyebrow" style="font-size:1.15rem;">Step 2</div>
+        <h2>Policy Lookup &amp; Family Dependants</h2>
+        <p class="muted">Search by name, ID, or policy number to view or link dependants and print member barcode slips.</p>
+        <div class="search-row">
+          <div class="search-box-wrap">
+            <input
+              id="lookup-input"
+              type="search"
+              autocomplete="off"
+              data-barcode-target="true"
+              placeholder="Type name, ID, or policy # (e.g. GFS0001193)..."
+            />
+            <ul class="dropdown-list" id="lookup-dropdown" role="listbox" aria-label="Matching members"></ul>
+          </div>
+          <button type="button" class="btn btn-primary" id="search-btn">Search</button>
+          <button type="button" class="btn btn-outline" id="clear-btn">Show All</button>
+        </div>
+        <div id="lookup-results"></div>
+        <div id="action-toast" class="toast" role="status" aria-live="polite"></div>
+      </section>
+
+      <!-- 3. Funeral Equipment & Fleet Checklist -->
+      <section class="card" id="sec-equipment">
+        <div class="eyebrow" style="font-size:1.15rem;">Step 3</div>
+        <h2>Funeral Equipment &amp; Fleet Checklist</h2>
+        <p class="muted">Set up vehicles and equipment for a service, tick off loaded items, and send the checklist via WhatsApp.</p>
+
+        <div class="form-2col">
+          <div>
+            <label class="field-label" for="eq-service-name">Service / Family Name</label>
+            <input id="eq-service-name" type="text" placeholder="e.g. Late Mokoena Service — Matatiele" />
+          </div>
+          <div>
+            <label class="field-label" for="eq-service-date">Service Date &amp; Time</label>
+            <input id="eq-service-date" type="text" placeholder="e.g. Sat 12 Dec • 07:30 departure" />
+          </div>
+          <div>
+            <label class="field-label" for="eq-recipient-phone">Send To Staff / Owner WhatsApp #</label>
+            <input id="eq-recipient-phone" type="tel" value="079 790 5124" placeholder="e.g. 079 790 5124" />
+          </div>
+        </div>
+
+        <form id="add-equip-item-form" class="dep-add-grid" style="margin-top:12px;">
+          <input type="text" id="eq-item-name" required placeholder="Add equipment or vehicle (e.g. Hearse #1, Tent & Poles, Lowering Gear)" />
+          <input type="text" id="eq-item-qty" value="1" placeholder="Qty / Note (e.g. 2 sets)" />
+          <button type="submit" class="btn btn-outline btn-sm">+ Add Item</button>
+        </form>
+
+        <ul class="queue-list" id="equipment-items-list"></ul>
+
+        <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+          <a id="send-equip-wa-btn" class="btn btn-primary btn-sm" href="#" target="_blank" rel="noopener">Send Equipment List on WhatsApp</a>
+          <button type="button" class="btn btn-outline btn-sm" id="reset-equip-checks-btn">Uncheck All for Next Funeral</button>
+        </div>
+      </section>
+
+      <!-- 4. Funeral Claims Desk -->
+      <section class="card" id="sec-claims">
+        <div class="eyebrow" style="font-size:1.15rem;">Step 4</div>
+        <h2>Funeral Claims Desk</h2>
+        <p class="muted">Select a policy, choose who passed away, check waiting period/status flags, and update claim stages.</p>
+        <form id="new-claim-form">
+          <div class="form-2col">
             <div class="search-box-wrap">
+              <label class="field-label" for="cl-policy-search">Search Policy / Main Member</label>
               <input
-                id="lookup-input"
+                id="cl-policy-search"
                 type="search"
                 autocomplete="off"
-                data-barcode-target="true"
-                placeholder="Type name (e.g. m), ID, or policy # (e.g. GFS0001193)..."
+                required
+                placeholder="Type name, ID, or policy #..."
               />
-              <ul class="dropdown-list" id="lookup-dropdown" role="listbox" aria-label="Matching members"></ul>
-            </div>
-            <button type="button" class="btn btn-primary" id="search-btn">Search</button>
-            <button type="button" class="btn btn-outline" id="clear-btn">Show All</button>
-          </div>
-          <div id="lookup-results"></div>
-          <div id="action-toast" class="toast" role="status" aria-live="polite"></div>
-        </section>
-
-        <!-- Funeral Equipment & Fleet Checklist -->
-        <section class="card" id="equipment-checklist-card">
-          <h2>Funeral Equipment &amp; Fleet Checklist</h2>
-          <p class="muted">Set up what vehicles and equipment are needed for a funeral/service, tick items as loaded, and send the list via WhatsApp so nothing is forgotten.</p>
-
-          <div class="form-2col">
-            <div>
-              <label class="field-label" for="eq-service-name">Service / Family Name</label>
-              <input id="eq-service-name" type="text" placeholder="e.g. Late Mokoena Service — Matatiele" />
+              <input id="cl-policy-id" type="hidden" />
+              <ul class="dropdown-list" id="cl-policy-dropdown" role="listbox" aria-label="Matching policies"></ul>
             </div>
             <div>
-              <label class="field-label" for="eq-service-date">Service Date &amp; Time</label>
-              <input id="eq-service-date" type="text" placeholder="e.g. Sat 12 Dec • 07:30 departure" />
+              <label class="field-label" for="cl-person">Who Passed Away?</label>
+              <select id="cl-person" required></select>
             </div>
             <div>
-              <label class="field-label" for="eq-recipient-phone">Send To Staff / Owner WhatsApp #</label>
-              <input id="eq-recipient-phone" type="tel" value="079 790 5124" placeholder="e.g. 079 790 5124" />
-            </div>
-          </div>
-
-          <form id="add-equip-item-form" class="dep-add-grid" style="margin-top:12px;">
-            <input type="text" id="eq-item-name" required placeholder="Add equipment or vehicle (e.g. Hearse #1, Tent & Poles, Lowering Gear)" />
-            <input type="text" id="eq-item-qty" value="1" placeholder="Qty / Note (e.g. 2 sets)" />
-            <button type="submit" class="btn btn-outline btn-sm">+ Add Item</button>
-          </form>
-
-          <ul class="queue-list" id="equipment-items-list"></ul>
-
-          <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
-            <a id="send-equip-wa-btn" class="btn btn-primary btn-sm" href="#" target="_blank" rel="noopener">Send Equipment List on WhatsApp</a>
-            <button type="button" class="btn btn-outline btn-sm" id="reset-equip-checks-btn">Uncheck All for Next Funeral</button>
-          </div>
-        </section>
-
-        <!-- Claims Desk -->
-        <section class="card">
-          <h2>Funeral Claims Desk</h2>
-          <p class="muted">Type a member's name, ID, or policy number to select the policy, then pick who passed away and log the claim.</p>
-          <form id="new-claim-form">
-            <div class="form-2col">
-              <div class="search-box-wrap">
-                <label class="field-label" for="cl-policy-search">Search Policy / Main Member</label>
-                <input
-                  id="cl-policy-search"
-                  type="search"
-                  autocomplete="off"
-                  required
-                  placeholder="Type name, ID, or policy #..."
-                />
-                <input id="cl-policy-id" type="hidden" />
-                <ul class="dropdown-list" id="cl-policy-dropdown" role="listbox" aria-label="Matching policies"></ul>
-              </div>
-              <div>
-                <label class="field-label" for="cl-person">Who Passed Away?</label>
-                <select id="cl-person" required></select>
-              </div>
-              <div>
-                <label class="field-label" for="cl-dod">Date of Death</label>
-                <input id="cl-dod" type="date" required />
-              </div>
-              <div>
-                <label class="field-label" for="cl-cause">Cause of Death</label>
-                <select id="cl-cause">
-                  <option value="natural">Natural Death</option>
-                  <option value="accidental">Accidental Death</option>
-                </select>
-              </div>
-              <div>
-                <label class="field-label" for="cl-claimant">Family Contact Name &amp; Phone</label>
-                <input id="cl-claimant" type="text" required placeholder="e.g. Lerato Mokoena (079 790 5124)" />
-              </div>
-              <div>
-                <button type="submit" class="btn btn-primary" style="width:100%;">Open Funeral Claim</button>
-              </div>
-            </div>
-          </form>
-          <ul class="queue-list" id="claims-list"></ul>
-        </section>
-
-        <!-- End-of-Day Cash Count -->
-        <section class="card">
-          <h2>End-of-Day Cash Count</h2>
-          <p class="muted" id="cashup-operator-note">Count all notes and coins in the cash box and compare with the system total.</p>
-          <div class="form-2col">
-            <div>
-              <label class="field-label" for="counted-cash-input">Cash Counted by Hand (R)</label>
-              <input id="counted-cash-input" type="number" step="0.01" min="0" placeholder="e.g. 665.00" />
+              <label class="field-label" for="cl-dod">Date of Death</label>
+              <input id="cl-dod" type="date" required />
             </div>
             <div>
-              <label class="field-label" for="variance-reason-input">Reason if Cash Doesn't Match</label>
-              <input id="variance-reason-input" type="text" placeholder="e.g. Gave R20 change or banked early" />
-            </div>
-            <div>
-              <button type="button" class="btn btn-gold" id="submit-cashup-btn" style="width:100%;">Save Cash Count</button>
-            </div>
-          </div>
-          <p class="muted" id="cashup-summary-line" style="margin-top: 10px;"></p>
-        </section>
-      </div>
-
-      <aside>
-        <!-- Multi-Select End-of-Day WhatsApp Summary -->
-        <section class="card" id="wa-summary-card">
-          <h2>Send End-of-Day WhatsApp Summary</h2>
-          <p class="muted">Tick what you want to report to Grace Sekese (079 790 5124) before logging off, then open WhatsApp.</p>
-
-          <div style="display:grid; gap:8px; margin-top:12px; font-size:0.9rem;">
-            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--color-brown-ink);">
-              <input type="checkbox" id="sum-cash" checked style="width:auto;" />
-              <span>Cash &amp; Drawer Summary Today</span>
-            </label>
-            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--color-brown-ink);">
-              <input type="checkbox" id="sum-risk" checked style="width:auto;" />
-              <span>At-Risk / Problem Members (Arrears &amp; Lapsed)</span>
-            </label>
-            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--color-brown-ink);">
-              <input type="checkbox" id="sum-callbacks" checked style="width:auto;" />
-              <span>Callback Requests</span>
-            </label>
-            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--color-brown-ink);">
-              <input type="checkbox" id="sum-schedule" style="width:auto;" />
-              <span>Appointments &amp; Upcoming Services</span>
-            </label>
-            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--color-brown-ink);">
-              <input type="checkbox" id="sum-claims" style="width:auto;" />
-              <span>Open Funeral Claims</span>
-            </label>
-          </div>
-
-          <div style="margin-top:12px;">
-            <label class="field-label" for="wa-summary-preview">Message Preview</label>
-            <textarea id="wa-summary-preview" rows="6" readonly style="font-size:0.84rem;"></textarea>
-          </div>
-
-          <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
-            <a id="wa-summary-send-btn" class="btn btn-primary btn-sm" href="#" target="_blank" rel="noopener">Open WhatsApp Summary</a>
-            <button type="button" class="btn btn-outline btn-sm" id="wa-summary-refresh-btn">Refresh Preview</button>
-          </div>
-        </section>
-
-        <!-- Staff-Only Media & Digital QR Program Builder -->
-        <section class="card">
-          <h2>Post Media / Digital QR Program</h2>
-          <p class="muted">Upload a poster/tribute photo, add an optional video link, and generate a QR program code (auto-clears after 14 days).</p>
-          <form id="staff-media-form" style="display:grid; gap:10px; margin-top:10px;">
-            <div>
-              <label class="field-label" for="sm-title">Full Name / Service Title</label>
-              <input id="sm-title" type="text" required placeholder="e.g. Memorial Service — Late Mrs. M. Mokoena" />
-            </div>
-            <div>
-              <label class="field-label" for="sm-visibility">Who Can See This?</label>
-              <select id="sm-visibility">
-                <option value="qr_only">QR Code Program Only (Hidden from Public Media Page)</option>
-                <option value="public">Public Media Page + QR Code Program</option>
+              <label class="field-label" for="cl-cause">Cause of Death</label>
+              <select id="cl-cause">
+                <option value="natural">Natural Death</option>
+                <option value="accidental">Accidental Death</option>
               </select>
             </div>
             <div>
-              <label class="field-label" for="sm-category">Category</label>
-              <select id="sm-category">
-                <option value="upcoming">Upcoming Service / Program</option>
-                <option value="facilitation">Facilitation Work</option>
-              </select>
+              <label class="field-label" for="cl-claimant">Family Contact Name &amp; Phone</label>
+              <input id="cl-claimant" type="text" required placeholder="e.g. Lerato Mokoena (079 790 5124)" />
             </div>
             <div>
-              <label class="field-label" for="sm-date">Service Date</label>
-              <input id="sm-date" type="date" required />
+              <button type="submit" class="btn btn-primary" style="width:100%;">Open Funeral Claim</button>
             </div>
-            <div>
-              <label class="field-label" for="sm-venue">Church / Home / Cemetery Venue</label>
-              <input id="sm-venue" type="text" placeholder="e.g. Matatiele Town Hall & Cemetery" />
-            </div>
-            <div>
-              <label class="field-label" for="sm-photo">Upload Poster / Tribute Photo (Optional)</label>
-              <input id="sm-photo" type="file" accept="image/*" />
-            </div>
-            <div>
-              <label class="field-label" for="sm-video">Tribute / Livestream Video Link (Optional)</label>
-              <input id="sm-video" type="url" placeholder="https://youtube.com/... or Facebook video link" />
-            </div>
-            <div>
-              <label class="field-label" for="sm-caption">Short Notice / Obituary Note</label>
-              <textarea id="sm-caption" rows="2" required placeholder="Service times, cortege departure, or tribute summary..."></textarea>
-            </div>
-            <div>
-              <label class="field-label" for="sm-program-order">Order of Service (For Digital Program Page)</label>
-              <textarea id="sm-program-order" rows="4" placeholder="1. Opening Prayer & Hymn&#10;2. Scripture Reading&#10;3. Obituary & Tributes&#10;4. Sermon & Committal"></textarea>
-            </div>
+          </div>
+        </form>
+        <ul class="queue-list" id="claims-list"></ul>
+      </section>
+
+      <!-- 5. Media & Digital QR Program Builder -->
+      <section class="card" id="sec-media">
+        <div class="eyebrow" style="font-size:1.15rem;">Step 5</div>
+        <h2>Post Media / Digital QR Program</h2>
+        <p class="muted">Publish a service notice or facilitation update and generate a QR program code (auto-clears after 14 days).</p>
+        <form id="staff-media-form" class="form-2col">
+          <div>
+            <label class="field-label" for="sm-title">Full Name / Service Title</label>
+            <input id="sm-title" type="text" required placeholder="e.g. Memorial Service — Late Mrs. M. Mokoena" />
+          </div>
+          <div>
+            <label class="field-label" for="sm-visibility">Who Can See This?</label>
+            <select id="sm-visibility">
+              <option value="qr_only">QR Code Program Only (Hidden from Public Media Page)</option>
+              <option value="public">Public Media Page + QR Code Program</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="sm-category">Category</label>
+            <select id="sm-category">
+              <option value="upcoming">Upcoming Service / Program</option>
+              <option value="facilitation">Facilitation Work</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="sm-date">Service Date</label>
+            <input id="sm-date" type="date" required />
+          </div>
+          <div>
+            <label class="field-label" for="sm-venue">Church / Home / Cemetery Venue</label>
+            <input id="sm-venue" type="text" placeholder="e.g. Matatiele Town Hall & Cemetery" />
+          </div>
+          <div>
+            <label class="field-label" for="sm-photo">Upload Poster / Tribute Photo (Optional)</label>
+            <input id="sm-photo" type="file" accept="image/*" />
+          </div>
+          <div>
+            <label class="field-label" for="sm-video">Tribute / Livestream Video Link (Optional)</label>
+            <input id="sm-video" type="url" placeholder="https://youtube.com/... or Facebook video link" />
+          </div>
+          <div>
+            <label class="field-label" for="sm-caption">Short Notice / Obituary Note</label>
+            <textarea id="sm-caption" rows="2" required placeholder="Service times, cortege departure, or tribute summary..."></textarea>
+          </div>
+          <div style="grid-column: 1 / -1;">
+            <label class="field-label" for="sm-program-order">Order of Service (For Digital Program Page)</label>
+            <textarea id="sm-program-order" rows="3" placeholder="1. Opening Prayer & Hymn&#10;2. Scripture Reading&#10;3. Obituary & Tributes&#10;4. Sermon & Committal"></textarea>
+          </div>
+          <div>
             <button type="submit" class="btn btn-primary btn-sm">Publish &amp; Generate QR Code</button>
-          </form>
-          <ul class="queue-list" id="staff-media-list"></ul>
-        </section>
+          </div>
+        </form>
+        <ul class="queue-list" id="staff-media-list"></ul>
+      </section>
 
-        <section class="card">
-          <h2>Payment Reminders (SMS)</h2>
-          <p class="muted">Short plain-text reminders with automatic opt-out support.</p>
-          <ul class="queue-list" id="reminders-queue"></ul>
-        </section>
+      <!-- 6. Payment Reminders (SMS) -->
+      <section class="card" id="sec-reminders">
+        <div class="eyebrow" style="font-size:1.15rem;">Step 6</div>
+        <h2>Payment Reminders (SMS)</h2>
+        <p class="muted">Compliant GSM-7 plain-text reminder preview with automatic STOP opt-out footer.</p>
+        <ul class="queue-list" id="reminders-queue"></ul>
+      </section>
 
-        <section class="card">
-          <h2>Records to Check</h2>
-          <p class="muted">Items that need a quick check by branch staff or the owner.</p>
-          <ul class="queue-list">
-            <li class="queue-item">
-              <strong>11 Incomplete Import Rows</strong> — Missing policy number or family link; check and fix or remove.
-            </li>
-            <li class="queue-item">
-              <strong>1 Old Unpaid Account (&gt;6 Months)</strong> — Unpaid for 3 months and archived over 6 months; review to restore or close.
-            </li>
-          </ul>
-        </section>
-      </aside>
+      <!-- 7. Records to Check -->
+      <section class="card" id="sec-review">
+        <div class="eyebrow" style="font-size:1.15rem;">Step 7</div>
+        <h2>Records to Check</h2>
+        <p class="muted">Items needing follow-up or cleanup by branch administration.</p>
+        <ul class="queue-list">
+          <li class="queue-item">
+            <strong>11 Incomplete Import Rows</strong> — Missing policy number or family link; check and fix or remove.
+          </li>
+          <li class="queue-item">
+            <strong>1 Old Unpaid Account (&gt;6 Months)</strong> — Unpaid for 3 months and archived over 6 months; review to restore or close.
+          </li>
+        </ul>
+      </section>
     </div>
   </main>
 
@@ -604,8 +581,6 @@
       syncMemberToCloud,
       syncDependantToCloud,
       deleteDependantFromCloud,
-      recordLedgerEntryCloud,
-      recordCashupCloud,
       fetchClaimsFromCloud,
       upsertClaimCloud,
       fetchMediaProgramsFromCloud,
@@ -614,25 +589,22 @@
       writeAuditLogCloud
     } from "../assets/js/cloud-store.js";
 
-    const session = requireRole(["staff", "admin"], { loginPath: "../login.html" });
+    const session = requireRole(["staff", "admin"], { loginPath: "../staff-login.html" });
     if (!session) throw new Error("Redirecting unauthenticated user");
 
     document.getElementById("staff-session-info").textContent =
       `${session.displayName} (${session.role.toUpperCase()}) • ${session.branchCode}`;
-    document.getElementById("cashup-operator-note").textContent =
-      `Cash box handled by ${session.displayName} (${session.role}) at ${session.branchCode}.`;
 
     const cloudPillEl = document.getElementById("cloud-status-pill");
     cloudPillEl.textContent = isSupabaseReady() ? "Supabase Connected" : "Local Cache Only";
 
     document.getElementById("logout-btn").addEventListener("click", () => {
-      clearSession(true, "../login.html");
+      clearSession(true, "../staff-login.html");
     });
 
     const MEMBERS_STORAGE_KEY = "grace_funerals_members_v1";
     const CLAIMS_STORAGE_KEY = "grace_funerals_claims_v1";
     const MEDIA_STORAGE_KEY = "grace_funerals_media_posts_v1";
-    const CALLBACKS_STORAGE_KEY = "grace_funerals_callbacks_v1";
     const EQUIPMENT_STORAGE_KEY = "grace_funerals_equipment_v1";
     const OWNER_WA_NUMBER = "27797905124";
     const FOURTEEN_DAYS_MS = 14 * 24 * 60 * 60 * 1000;
@@ -732,8 +704,7 @@
     let members = loadLocalMembers();
     let claims = loadLocalClaims();
     let equipmentList = loadEquipment();
-    let drawerCashZar = 0;
-    let cashupLocked = false;
+
     const toastEl = document.getElementById("action-toast");
     const resultsEl = document.getElementById("lookup-results");
     const lookupInput = document.getElementById("lookup-input");
@@ -757,84 +728,6 @@
       });
     }
 
-    function buildOwnerWhatsappSummary() {
-      const previewEl = document.getElementById("wa-summary-preview");
-      const sendBtn = document.getElementById("wa-summary-send-btn");
-      if (!previewEl || !sendBtn) return;
-
-      const todayStr = new Date().toLocaleDateString("en-ZA");
-      const lines = [
-        `*Grace Funeral Service — Daily Update (${todayStr})*`,
-        `Branch: ${session.branchCode || "MATATIELE"} | Staff: ${session.displayName}`
-      ];
-
-      if (document.getElementById("sum-cash")?.checked) {
-        const statusText = document.getElementById("kpi-cashup-status")?.textContent?.trim() || "OPEN";
-        lines.push(
-          ``,
-          `*Cash & Drawer:*`,
-          `• Drawer Cash: R${Number(drawerCashZar || 0).toFixed(2)} (${statusText})`
-        );
-      }
-
-      if (document.getElementById("sum-risk")?.checked) {
-        const riskMembers = (members || []).filter((m) =>
-          ["in_arrears", "lapsed", "arrears", "at_risk"].includes(String(m.status || "").toLowerCase())
-        );
-        lines.push(``, `*At-Risk / Problem Members (${riskMembers.length}):*`);
-        if (!riskMembers.length) {
-          lines.push(`• None recorded`);
-        } else {
-          riskMembers.slice(0, 8).forEach((m) => {
-            lines.push(`• ${m.fullName} (${m.policyNumber || m.clientId}) — ${m.status} | ${m.phone || "No phone"}`);
-          });
-        }
-      }
-
-      if (document.getElementById("sum-callbacks")?.checked) {
-        let callbacks = [];
-        try { callbacks = JSON.parse(localStorage.getItem(CALLBACKS_STORAGE_KEY) || "[]"); } catch {}
-        lines.push(``, `*Callback Requests (${callbacks.length}):*`);
-        if (!callbacks.length) {
-          lines.push(`• None waiting`);
-        } else {
-          callbacks.slice(0, 8).forEach((cb) => {
-            const name = cb.name || cb.fullName || "Client";
-            const phone = cb.phone || cb.cell || cb.number || "No number";
-            lines.push(`• ${name} (${phone})${cb.note ? ` — ${cb.note}` : ""}`);
-          });
-        }
-      }
-
-      if (document.getElementById("sum-schedule")?.checked) {
-        const upcoming = Array.isArray(staffMediaList) ? staffMediaList : [];
-        lines.push(``, `*Appointments & Upcoming Services (${upcoming.length}):*`);
-        if (!upcoming.length) {
-          lines.push(`• None scheduled`);
-        } else {
-          upcoming.slice(0, 6).forEach((item) => {
-            lines.push(`• ${item.title} (${item.eventDate || "TBD"})${item.venue ? ` @ ${item.venue}` : ""}`);
-          });
-        }
-      }
-
-      if (document.getElementById("sum-claims")?.checked) {
-        const openClaims = (claims || []).filter((c) => c.stage !== "closed");
-        lines.push(``, `*Open Funeral Claims (${openClaims.length}):*`);
-        if (!openClaims.length) {
-          lines.push(`• None open`);
-        } else {
-          openClaims.slice(0, 6).forEach((c) => {
-            lines.push(`• ${c.claimNumber}: ${c.deceasedName} (${c.policyNumber}) — ${c.stage || "submitted"}`);
-          });
-        }
-      }
-
-      const finalText = lines.join("\n");
-      previewEl.value = finalText;
-      sendBtn.href = `https://wa.me/${OWNER_WA_NUMBER}?text=${encodeURIComponent(finalText)}`;
-    }
-
     function updateEquipmentWhatsappLink() {
       const sendBtn = document.getElementById("send-equip-wa-btn");
       if (!sendBtn) return;
@@ -848,15 +741,11 @@
         `When: ${serviceDate}`,
         ``
       ];
-
       equipmentList.forEach((item) => {
-        const mark = item.checked ? "[x]" : "[ ]";
-        lines.push(`${mark} ${item.name}${item.qty ? ` (${item.qty})` : ""}`);
+        lines.push(`${item.checked ? "[x]" : "[ ]"} ${item.name}${item.qty ? ` (${item.qty})` : ""}`);
       });
-
       const missingCount = equipmentList.filter((i) => !i.checked).length;
       lines.push(``, `Unchecked / Pending Items: ${missingCount}`);
-
       sendBtn.href = `https://wa.me/${normalizePhone(recipientRaw)}?text=${encodeURIComponent(lines.join("\n"))}`;
     }
 
@@ -908,13 +797,7 @@
       const name = nameInput.value.trim();
       const qty = qtyInput.value.trim();
       if (!name) return;
-
-      equipmentList.push({
-        id: `eq-${Date.now().toString().slice(-5)}`,
-        name,
-        qty,
-        checked: false
-      });
+      equipmentList.push({ id: `eq-${Date.now().toString().slice(-5)}`, name, qty, checked: false });
       saveEquipment(equipmentList);
       nameInput.value = "";
       renderEquipmentList();
@@ -932,18 +815,6 @@
       document.getElementById(id)?.addEventListener("input", updateEquipmentWhatsappLink);
     });
 
-    ["sum-cash", "sum-risk", "sum-callbacks", "sum-schedule", "sum-claims"].forEach((id) => {
-      document.getElementById(id)?.addEventListener("change", buildOwnerWhatsappSummary);
-    });
-    document.getElementById("wa-summary-refresh-btn")?.addEventListener("click", buildOwnerWhatsappSummary);
-
-    function updateCashKpis() {
-      document.getElementById("kpi-drawer-cash").textContent = `R${drawerCashZar.toFixed(2)}`;
-      document.getElementById("cashup-summary-line").textContent =
-        `System says there should be R${drawerCashZar.toFixed(2)} cash in the drawer for ${session.displayName}.`;
-      buildOwnerWhatsappSummary();
-    }
-
     function statusBadgeClass(status) {
       if (status === "active") return "badge badge-active";
       if (status === "lapsed") return "badge badge-lapsed";
@@ -953,26 +824,16 @@
     function renderBarcodesInView() {
       document.querySelectorAll("svg[data-barcode]").forEach((svg) => {
         const code = String(svg.dataset.barcode || "").trim();
-        if (!code) return;
-        if (window.JsBarcode) {
-          try {
-            window.JsBarcode(svg, code, {
-              format: "CODE128",
-              displayValue: true,
-              fontSize: 12,
-              height: 36,
-              margin: 2
-            });
-            return;
-          } catch {}
-        }
-        let bars = "";
-        for (let i = 0; i < code.length; i++) {
-          const w = (code.charCodeAt(i) % 3) + 1;
-          bars += `<rect x="${i * 8}" y="4" width="${w}" height="28" fill="#1b3b82" />`;
-        }
-        svg.setAttribute("viewBox", `0 0 ${Math.max(120, code.length * 8 + 10)} 46`);
-        svg.innerHTML = `${bars}<text x="4" y="43" font-size="10" font-family="monospace">${code}</text>`;
+        if (!code || !window.JsBarcode) return;
+        try {
+          window.JsBarcode(svg, code, {
+            format: "CODE128",
+            displayValue: true,
+            fontSize: 12,
+            height: 36,
+            margin: 2
+          });
+        } catch {}
       });
     }
 
@@ -993,7 +854,6 @@
         dropdownEl.classList.add("open");
         return;
       }
-
       dropdownEl.innerHTML = matches.map((m, i) => `
         <li class="dropdown-item" role="option" data-pick-idx="${i}">
           <div>
@@ -1016,23 +876,13 @@
     }
 
     function renderResults(list) {
+      document.getElementById("kpi-member-count").textContent = String(list.length);
       if (!list.length) {
         resultsEl.innerHTML = `<p class="muted" style="margin-top:12px;">No matching member or policy found.</p>`;
         return;
       }
 
       resultsEl.innerHTML = list.map((m, idx) => {
-        const needsJoiningFee = !m.joiningFeePaid && Number(m.joiningFeeZar) > 0;
-        const defaultPayAmount = needsJoiningFee
-          ? Number(m.joiningFeeZar) + Number(m.monthlyPremiumZar)
-          : Number(m.monthlyPremiumZar);
-
-        const joiningBannerHtml = needsJoiningFee
-          ? `<div class="joining-notice">
-               <strong>First Payment Due:</strong> R${Number(m.joiningFeeZar).toFixed(2)} Joining Fee + R${Number(m.monthlyPremiumZar).toFixed(2)} Monthly Premium = <strong>R${defaultPayAmount.toFixed(2)} Total</strong>
-             </div>`
-          : `<div class="muted" style="font-size:0.82rem; margin-top:4px;">Joining fee paid • Monthly premium: R${Number(m.monthlyPremiumZar).toFixed(2)}/mo</div>`;
-
         const depsHtml = m.dependants.length
           ? m.dependants.map((d) => `
               <li class="dep-row">
@@ -1043,25 +893,24 @@
                 <button type="button" class="btn btn-outline btn-sm" data-remove-dep="${m.clientId}|${d.depId}">Remove</button>
               </li>
             `).join("")
-          : `<li class="muted" style="font-size:0.83rem;">No dependants linked yet. Add spouse, child, or extended family below.</li>`;
+          : `<li class="muted" style="font-size:0.86rem;">No dependants linked yet. Add spouse, child, or extended family below.</li>`;
 
         return `
           <div class="member-item" data-idx="${idx}">
             <div class="member-top">
               <div>
                 <strong>${m.fullName}</strong> <span class="muted">(${m.policyNumber} • ${m.clientId})</span>
-                <div class="muted" style="font-size:0.84rem;">${m.packageName} • Waiting ends: ${m.waitingPeriodEnd} • ${m.phone}</div>
+                <div class="muted" style="font-size:0.88rem;">${m.packageName} • Waiting ends: ${m.waitingPeriodEnd} • ${m.phone}</div>
               </div>
               <span class="${statusBadgeClass(m.status)}">${m.status}</span>
             </div>
 
-            ${joiningBannerHtml}
-
             <div class="barcode-preview" aria-label="Account barcode for ${m.barcodeValue}">
               <svg data-barcode="${m.barcodeValue}"></svg>
             </div>
-            <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+            <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
               <button type="button" class="btn btn-outline btn-sm" data-print-slip="${idx}">Print Barcode Slip</button>
+              <a class="btn btn-gold btn-sm" href="./payments.html">Go to Payments Desk</a>
             </div>
 
             <div class="dep-box">
@@ -1078,45 +927,11 @@
                 <button type="submit" class="btn btn-outline btn-sm">+ Add Dependant</button>
               </form>
             </div>
-
-            <div class="quick-pay">
-              <select data-pay-type="${idx}" aria-label="What is being paid">
-                ${needsJoiningFee
-                  ? `<option value="joining_and_premium">Joining Fee + 1st Month (R${defaultPayAmount.toFixed(2)})</option>
-                     <option value="joining_only">Joining Fee Only (R${Number(m.joiningFeeZar).toFixed(2)})</option>
-                     <option value="monthly_premium">Monthly Premium Only (R${Number(m.monthlyPremiumZar).toFixed(2)})</option>`
-                  : `<option value="monthly_premium">Monthly Premium (R${Number(m.monthlyPremiumZar).toFixed(2)})</option>`
-                }
-              </select>
-              <input type="number" step="0.01" min="1" value="${defaultPayAmount}" data-pay-amt="${idx}" aria-label="Payment amount" />
-              <select data-pay-method="${idx}" aria-label="Payment method">
-                <option value="cash">Cash (Drawer)</option>
-                <option value="eft">EFT</option>
-                <option value="card">Card</option>
-              </select>
-              <button type="button" class="btn btn-primary btn-sm" data-record-pay="${idx}">Record &amp; Print Receipt</button>
-            </div>
           </div>
         `;
       }).join("");
 
       renderBarcodesInView();
-
-      resultsEl.querySelectorAll("[data-pay-type]").forEach((sel) => {
-        sel.addEventListener("change", () => {
-          const idx = Number(sel.dataset.payType);
-          const m = list[idx];
-          const amtInput = resultsEl.querySelector(`[data-pay-amt="${idx}"]`);
-          if (!amtInput || !m) return;
-          if (sel.value === "joining_and_premium") {
-            amtInput.value = Number(m.joiningFeeZar) + Number(m.monthlyPremiumZar);
-          } else if (sel.value === "joining_only") {
-            amtInput.value = Number(m.joiningFeeZar);
-          } else {
-            amtInput.value = Number(m.monthlyPremiumZar);
-          }
-        });
-      });
 
       resultsEl.querySelectorAll("[data-add-dep-form]").forEach((form) => {
         form.addEventListener("submit", async (e) => {
@@ -1150,7 +965,7 @@
           try {
             await syncDependantToCloud(member.clientId, newDep);
             logAudit("CREATE", "dependant", newDep.depId, { policyNumber: member.policyNumber, relation: depRelation });
-            showToast(`Linked ${depName} (${depRelation}) to ${member.fullName}'s policy (saved to cloud).`);
+            showToast(`Linked ${depName} (${depRelation}) to ${member.fullName}'s policy.`);
           } catch (err) {
             showToast(`Linked ${depName} locally; cloud sync pending (${err.message}).`);
           }
@@ -1196,71 +1011,6 @@
             waitingPeriodEnd: m.waitingPeriodEnd
           });
           showToast(`Printed ${paperSelect.value}mm barcode slip (${m.barcodeValue}) for ${m.fullName}.`);
-        });
-      });
-
-      resultsEl.querySelectorAll("[data-record-pay]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          const idx = Number(btn.dataset.recordPay);
-          const m = list[idx];
-          const payType = resultsEl.querySelector(`[data-pay-type="${idx}"]`).value;
-          const amt = Number(resultsEl.querySelector(`[data-pay-amt="${idx}"]`).value || 0);
-          const method = resultsEl.querySelector(`[data-pay-method="${idx}"]`).value;
-          if (amt <= 0) {
-            showToast("Please enter an amount more than R0.");
-            return;
-          }
-          if (method === "cash" && !cashupLocked) {
-            drawerCashZar += amt;
-            updateCashKpis();
-          }
-          if (payType === "joining_and_premium" || payType === "joining_only") {
-            m.joiningFeePaid = true;
-          }
-          saveLocalMembers();
-
-          const payLabel =
-            payType === "joining_and_premium"
-              ? "Joining Fee + 1st Month Premium"
-              : payType === "joining_only"
-                ? "Joining Fee"
-                : "Monthly Premium";
-
-          const rcpNo = `RCP-${Date.now().toString().slice(-5)}`;
-          printThermalSlip({
-            widthMm: Number(paperSelect.value),
-            slipType: "payment_receipt",
-            branchCode: session.branchCode,
-            clientId: m.clientId,
-            fullName: m.fullName,
-            policyNumber: m.policyNumber,
-            barcodeValue: m.barcodeValue,
-            receiptNumber: rcpNo,
-            amountZar: amt,
-            paymentMethod: method.toUpperCase(),
-            periodCovered: payLabel
-          });
-          renderResults(searchMemberRecords(members, lookupInput.value));
-
-          try {
-            await recordLedgerEntryCloud({
-              receipt_number: rcpNo,
-              policy_number: m.policyNumber,
-              payment_type: payType,
-              amount_zar: amt,
-              payment_method: method,
-              period_covered: payLabel,
-              recorded_by: session.displayName,
-              branch_code: session.branchCode
-            });
-            if (m.joiningFeePaid) {
-              await syncMemberToCloud(m);
-            }
-            logAudit("CREATE", "ledger_entry", rcpNo, { policyNumber: m.policyNumber, amountZar: amt, method, payType });
-            showToast(`Saved R${amt.toFixed(2)} (${payLabel} • ${method}) for ${m.fullName} • Receipt ${rcpNo}.`);
-          } catch (err) {
-            showToast(`Receipt ${rcpNo} printed locally; cloud sync pending (${err.message}).`);
-          }
         });
       });
     }
@@ -1332,44 +1082,35 @@
     });
 
     document.addEventListener("click", (e) => {
-      if (!e.target.closest("#new-claim-form .search-box-wrap")) {
-        clPolicyDropdown.classList.remove("open");
-      }
+      if (!e.target.closest("#new-claim-form .search-box-wrap")) clPolicyDropdown.classList.remove("open");
     });
 
     function renderClaims() {
       const openCount = claims.filter((c) => c.stage !== "closed").length;
       document.getElementById("kpi-open-claims").textContent = `${openCount} Active`;
-      buildOwnerWhatsappSummary();
-
       if (!claims.length) {
         claimsListEl.innerHTML = `<li class="queue-item"><span class="muted">No claims logged yet.</span></li>`;
         return;
       }
-
       claimsListEl.innerHTML = claims.map((c) => {
         const flagsHtml = c.flags.length
           ? c.flags.map((f) => `<span class="flag-pill">Check: ${f}</span>`).join(" ")
           : `<span class="ok-pill">Cover &amp; Waiting Period Clear</span>`;
-
         const stageOptions = CLAIM_STAGES.map(
           (st) => `<option value="${st.key}" ${st.key === c.stage ? "selected" : ""}>${st.label}</option>`
         ).join("");
-
         return `
           <li class="queue-item">
             <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:center;">
               <div>
                 <strong>${c.claimNumber} — ${c.deceasedName}</strong>
-                <div class="muted" style="font-size:0.82rem;">
+                <div class="muted" style="font-size:0.84rem;">
                   Policy ${c.policyNumber} • Date of Death: ${c.dateOfDeath} (${c.causeType}) • Family contact: ${c.claimant}
                 </div>
                 <div>${flagsHtml}</div>
               </div>
               <div style="min-width:185px;">
-                <select data-claim-stage="${c.claimNumber}" aria-label="Claim stage">
-                  ${stageOptions}
-                </select>
+                <select data-claim-stage="${c.claimNumber}" aria-label="Claim stage">${stageOptions}</select>
               </div>
             </div>
           </li>
@@ -1404,7 +1145,6 @@
         return;
       }
       selectClaimMember(member);
-
       const [, deceasedName, waitingEnd] = clPersonSelect.value.split("|");
       const dateOfDeath = document.getElementById("cl-dod").value;
       const causeType = document.getElementById("cl-cause").value;
@@ -1439,7 +1179,7 @@
       try {
         await upsertClaimCloud(newClaim);
         logAudit("CREATE", "claim", newClaim.claimNumber, { policyNumber: member.policyNumber, deceasedName });
-        showToast(`Opened claim ${newClaim.claimNumber} for ${deceasedName} (saved to cloud).`);
+        showToast(`Opened claim ${newClaim.claimNumber} for ${deceasedName}.`);
       } catch (err) {
         showToast(`Opened claim locally; cloud sync pending (${err.message}).`);
       }
@@ -1457,7 +1197,6 @@
       const suffix = String(Date.now()).slice(-6);
       const clientId = `OSFS${suffix}`;
       const policyNumber = `GFS${suffix}`;
-
       const waitingDate = new Date();
       waitingDate.setMonth(waitingDate.getMonth() + 6);
       const waitingPeriodEnd = waitingDate.toISOString().slice(0, 10);
@@ -1486,14 +1225,11 @@
       e.target.reset();
       lookupInput.value = fullName;
       renderResults([created]);
-      buildOwnerWhatsappSummary();
 
       try {
         await syncMemberToCloud(created);
         logAudit("CREATE", "policy", policyNumber, { clientId, packageName, joiningFeeZar, monthlyPremiumZar });
-        showToast(
-          `Created ${fullName} (${policyNumber}) in cloud. Due today: R${(joiningFeeZar + monthlyPremiumZar).toFixed(2)}.`
-        );
+        showToast(`Created ${fullName} (${policyNumber}) in cloud.`);
       } catch (err) {
         showToast(`Created ${fullName} locally; cloud sync pending (${err.message}).`);
       }
@@ -1501,10 +1237,7 @@
 
     function readAndResizePhoto(file) {
       return new Promise((resolve) => {
-        if (!file) {
-          resolve("");
-          return;
-        }
+        if (!file) { resolve(""); return; }
         const reader = new FileReader();
         reader.onload = () => {
           const img = new Image();
@@ -1514,8 +1247,7 @@
             const canvas = document.createElement("canvas");
             canvas.width = Math.round(img.width * scale);
             canvas.height = Math.round(img.height * scale);
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
             resolve(canvas.toDataURL("image/jpeg", 0.78));
           };
           img.onerror = () => resolve("");
@@ -1549,7 +1281,6 @@
     }
 
     function renderStaffMediaList() {
-      buildOwnerWhatsappSummary();
       if (!staffMediaList.length) {
         staffMediaListEl.innerHTML = `<li class="queue-item"><span class="muted">No active media notices or QR programs right now.</span></li>`;
         return;
@@ -1560,12 +1291,12 @@
         return `
           <li class="queue-item">
             <strong>${item.title}</strong>
-            <div class="muted" style="font-size:0.8rem;">
+            <div class="muted" style="font-size:0.82rem;">
               ${item.eventDate} • ${item.visibility === "qr_only" ? "QR Program Only" : "Public + QR"} • Code: <strong>${item.programCode || item.id}</strong>
             </div>
             <div class="qr-box">
               <img src="${qrImgUrl}" alt="QR code for ${item.title}" />
-              <div style="font-size:0.8rem; flex:1; min-width:140px;">
+              <div style="font-size:0.84rem; flex:1; min-width:140px;">
                 <div>Save or print this QR code onto the printed funeral booklet.</div>
                 <div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;">
                   <a class="btn btn-outline btn-sm" href="${progUrl}" target="_blank" rel="noopener">Open Program</a>
@@ -1609,8 +1340,8 @@
       const programCode = `GFS-${String(now).slice(-5)}`;
 
       const fallbackImg = category === "upcoming"
-        ? "./assets/media/pkg-family-sanctuary-card.webp"
-        : "./assets/media/about-parlour-exterior.webp";
+        ? "../assets/media/founder-grace-portrait.jpg"
+        : "../assets/media/tent-funeral-setup.jpg";
 
       let finalImageUrl = fallbackImg;
       if (photoFile && isSupabaseReady()) {
@@ -1664,9 +1395,7 @@
     });
 
     document.addEventListener("click", (e) => {
-      if (!e.target.closest(".search-box-wrap")) {
-        closeDropdown();
-      }
+      if (!e.target.closest(".search-box-wrap")) closeDropdown();
     });
 
     document.getElementById("search-btn").addEventListener("click", () => {
@@ -1692,50 +1421,6 @@
       }
     });
 
-    document.getElementById("submit-cashup-btn").addEventListener("click", async () => {
-      const counted = Number(document.getElementById("counted-cash-input").value);
-      const reason = document.getElementById("variance-reason-input").value.trim();
-      if (Number.isNaN(counted) || counted < 0) {
-        showToast("Please type how much cash you counted in the box first.");
-        return;
-      }
-      const diff = Number((counted - drawerCashZar).toFixed(2));
-      const diffLabel =
-        diff === 0
-          ? "Exact match (R0.00 difference)"
-          : diff > 0
-            ? `R${diff.toFixed(2)} extra cash (over)`
-            : `R${Math.abs(diff).toFixed(2)} missing cash (short)`;
-
-      if (diff !== 0 && !reason) {
-        showToast(`Cash does not match (${diffLabel}). Please write a short reason before saving.`);
-        return;
-      }
-      cashupLocked = true;
-      const statusVal = session.role === "admin" ? "approved" : "saved";
-      document.getElementById("kpi-cashup-status").textContent = statusVal.toUpperCase();
-      buildOwnerWhatsappSummary();
-
-      try {
-        await recordCashupCloud({
-          branch_code: session.branchCode,
-          operator_name: session.displayName,
-          expected_cash_zar: drawerCashZar,
-          counted_cash_zar: counted,
-          variance_zar: diff,
-          variance_reason: reason || null,
-          status: statusVal
-        });
-        logAudit("CREATE", "cashup", `${session.branchCode}-${new Date().toISOString().slice(0, 10)}`, {
-          expected: drawerCashZar,
-          counted,
-          variance: diff
-        });
-      } catch {}
-
-      showToast(`Cash count saved by ${session.displayName}: System R${drawerCashZar.toFixed(2)}, Counted R${counted.toFixed(2)} — ${diffLabel}.`);
-    });
-
     const sampleSms = buildCompliantSms(
       "Grace Funeral: Pol GFS0001193 due soon. Contact branch to keep cover active.",
       { referenceId: "REM-01" }
@@ -1743,7 +1428,7 @@
     document.getElementById("reminders-queue").innerHTML = `
       <li class="queue-item">
         <strong>Payment Reminder (${sampleSms.charCount}/160 GSM-7 chars)</strong>
-        <div class="muted" style="margin-top:4px; font-family:var(--font-mono); font-size:0.8rem;">${sampleSms.message}</div>
+        <div class="muted" style="margin-top:4px; font-family:monospace; font-size:0.82rem;">${sampleSms.message}</div>
       </li>
     `;
 
@@ -1755,7 +1440,6 @@
           fetchClaimsFromCloud(),
           fetchMediaProgramsFromCloud()
         ]);
-
         if (Array.isArray(cloudMembers) && cloudMembers.length) {
           members = normalizeMembers(cloudMembers);
           saveLocalMembers();
@@ -1772,19 +1456,16 @@
           saveLocalMedia();
           renderStaffMediaList();
         }
-        buildOwnerWhatsappSummary();
       } catch {
         cloudPillEl.textContent = "Cloud Fallback (Local)";
       }
     }
 
-    updateCashKpis();
     refreshClaimSelectors();
     renderResults(members);
     renderClaims();
     renderEquipmentList();
     renderStaffMediaList();
-    buildOwnerWhatsappSummary();
     hydrateFromCloud();
   </script>
 </body>
