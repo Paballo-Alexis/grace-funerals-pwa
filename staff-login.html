@@ -243,7 +243,7 @@
         </div>
         <button type="submit" id="staff-submit-btn" class="submit-btn">Sign In to Desk</button>
         <div class="helper-note">
-          Credentials are verified securely on the server. Admin accounts open the Owner &amp; Admin Portal; counter staff accounts open the Staff Counter Desk.
+          Both username and passcode must match an authorized account. Admin accounts open the Owner &amp; Admin Portal; counter staff accounts open the Staff Counter Desk.
         </div>
       </form>
 
@@ -261,7 +261,13 @@
 
   <script>
     (function () {
-      const EDGE_LOGIN_URL = "https://lruesfcfituexpmgpmru.supabase.co/functions/v1/staff-login";
+      const SUPABASE_URL = "https://lruesfcfituexpmgpmru.supabase.co";
+      // Replace with your Supabase publishable key (sb_publishable_...)
+      const SUPABASE_KEY = "YOUR_SUPABASE_PUBLISHABLE_KEY";
+
+      const STAFF_ACCOUNTS_KEY = "grace_funerals_staff_accounts_v1";
+      const ADMIN_USERNAME = "GraceSekese@36";
+      const ADMIN_PASSCODE = "2360";
 
       const staffForm = document.getElementById("staff-login-form");
       const submitBtn = document.getElementById("staff-submit-btn");
@@ -280,14 +286,56 @@
         }
       }
 
+      function loadLocalStaffAccounts() {
+        try {
+          const list = JSON.parse(localStorage.getItem(STAFF_ACCOUNTS_KEY) || "[]");
+          return Array.isArray(list) ? list : [];
+        } catch {
+          return [];
+        }
+      }
+
+      async function fetchCloudStaffAccounts() {
+        if (!SUPABASE_KEY || SUPABASE_KEY === "YOUR_SUPABASE_PUBLISHABLE_KEY") {
+          return [];
+        }
+        try {
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/staff_accounts?select=*`, {
+            headers: {
+              "apikey": SUPABASE_KEY,
+              "Authorization": `Bearer ${SUPABASE_KEY}`
+            }
+          });
+          if (!res.ok) return [];
+          const data = await res.json();
+          return Array.isArray(data) ? data : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function completeLogin(account, usernameInput) {
+        const role = String(account.role || "staff").toLowerCase() === "admin" ? "admin" : "staff";
+        saveSessionEverywhere({
+          role,
+          displayName: account.name || account.full_name || account.display_name || usernameInput,
+          identifier: account.username || account.email || usernameInput,
+          branchCode: account.branch || account.branch_code || "MATATIELE",
+          issuedAt: new Date().toISOString()
+        });
+        window.location.href = role === "admin"
+          ? "./admin/dashboard.html"
+          : "./staff/dashboard.html";
+      }
+
       staffForm.addEventListener("submit", async function (e) {
         e.preventDefault();
         errBox.classList.remove("show");
 
         const username = document.getElementById("staff-email").value.trim();
-        const passcode = document.getElementById("staff-password").value;
+        const pw = document.getElementById("staff-password").value;
 
-        if (!username || !passcode) {
+        if (!username || !pw) {
           showError("Both username and passcode are required.");
           return;
         }
@@ -296,32 +344,40 @@
         submitBtn.textContent = "Signing In...";
 
         try {
-          const res = await fetch(EDGE_LOGIN_URL, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ username, passcode })
-          });
-          const data = await res.json().catch(() => ({}));
-
-          if (!res.ok || !data.ok) {
-            showError(data.message || "Invalid username or passcode.");
+          // 1. Check built-in Owner/Admin credentials (exact username + passcode)
+          if (username === ADMIN_USERNAME && pw === ADMIN_PASSCODE) {
+            completeLogin({
+              name: "Grace Sekese",
+              username: ADMIN_USERNAME,
+              role: "admin",
+              branch: "MATATIELE"
+            }, username);
             return;
           }
 
-          const role = data.role === "admin" ? "admin" : "staff";
-          saveSessionEverywhere({
-            role,
-            displayName: data.displayName || username,
-            identifier: data.identifier || username,
-            branchCode: data.branchCode || "MATATIELE",
-            issuedAt: new Date().toISOString()
+          // 2. Check Supabase staff_accounts first, then local fallback
+          const cloudRows = await fetchCloudStaffAccounts();
+          const localRows = loadLocalStaffAccounts();
+          const combined = [...cloudRows, ...localRows];
+
+          const normalizedUser = username.toLowerCase();
+          const matched = combined.find((s) => {
+            const acctUser = String(s.username || s.email || "").trim().toLowerCase();
+            return acctUser && acctUser === normalizedUser;
           });
 
-          window.location.href = role === "admin"
-            ? "./admin/dashboard.html"
-            : "./staff/dashboard.html";
-        } catch {
-          showError("Unable to reach sign-in service. Please try again.");
+          if (!matched) {
+            showError("Invalid username or passcode.");
+            return;
+          }
+
+          const storedSecret = String(matched.passcode ?? matched.password ?? matched.pin ?? "");
+          if (!storedSecret || pw !== storedSecret) {
+            showError("Invalid username or passcode.");
+            return;
+          }
+
+          completeLogin(matched, username);
         } finally {
           submitBtn.disabled = false;
           submitBtn.textContent = "Sign In to Desk";
