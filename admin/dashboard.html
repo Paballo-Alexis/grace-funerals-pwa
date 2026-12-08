@@ -308,8 +308,8 @@
   <main class="container">
     <div class="page-head">
       <div>
-        <h1 id="admin-greeting">Grace Funeral Service — Owner Overview</h1>
-        <p class="muted">98 High Street, Matatiele, 4730 · Review callbacks, at-risk accounts, payments, schedules, claims, and staff access.</p>
+        <h1 id="admin-greeting">Grace Group Trading — Owner Overview</h1>
+        <p class="muted">98 High Street, Matatiele, 4730 · Scroll down to review callbacks, at-risk accounts, payments, schedules, claims, and staff access.</p>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <a class="btn btn-gold btn-sm" href="https://wa.me/27797905124" target="_blank" rel="noopener">WhatsApp (079 790 5124)</a>
@@ -440,7 +440,6 @@
 
   <script type="module">
     const SUPABASE_URL = "https://lruesfcfituexpmgpmru.supabase.co";
-    // Replace with your Supabase publishable key (sb_publishable_...)
     const SUPABASE_KEY = "sb_publishable_cRPs6bAOb0mkN2GWcRQtug_ydpVkOYF";
 
     const sbHeaders = {
@@ -511,7 +510,6 @@
       return digits;
     }
 
-    /* ---------------- Supabase Helpers ---------------- */
     async function sbFetch(path, options = {}) {
       const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
         ...options,
@@ -528,11 +526,12 @@
     function normalizeStaffRow(row) {
       return {
         id: row.id,
-        name: row.name || row.full_name || row.display_name || row.username || "Staff",
-        username: row.username || row.email || "",
-        passcode: row.passcode || row.password || row.pin || "",
+        name: row.display_name || row.name || row.username || "Staff",
+        username: row.username || "",
+        passcode: row.passcode_hash || row.password_hash || row.passcode || "",
         role: row.role || "staff",
-        branch: row.branch || row.branch_code || "MATATIELE"
+        branch: row.branch_code || row.branch || "MATATIELE",
+        isActive: row.is_active !== false
       };
     }
 
@@ -589,7 +588,7 @@
 
     async function syncStaffAccountsFromSupabase() {
       try {
-        const rows = await sbFetch("staff_accounts?select=*");
+        const rows = await sbFetch("staff_accounts?select=*&order=created_at.asc");
         staffAccounts = Array.isArray(rows) ? rows.map(normalizeStaffRow) : [];
         try { localStorage.setItem(STAFF_ACCOUNTS_KEY, JSON.stringify(staffAccounts)); } catch {}
         renderStaffAccounts();
@@ -608,11 +607,11 @@
 
     document.getElementById("create-staff-form").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const name = document.getElementById("st-name").value.trim();
+      const displayName = document.getElementById("st-name").value.trim();
       const username = document.getElementById("st-user").value.trim();
       const role = document.getElementById("st-role").value;
-      const passcode = document.getElementById("st-pass").value.trim();
-      if (!name || !username || !passcode) return;
+      const passcodeHash = document.getElementById("st-pass").value.trim();
+      if (!displayName || !username || !passcodeHash) return;
 
       const submitBtn = document.getElementById("create-staff-btn");
       submitBtn.disabled = true;
@@ -622,23 +621,24 @@
         const inserted = await sbFetch("staff_accounts", {
           method: "POST",
           body: JSON.stringify({
-            name,
             username,
-            passcode,
+            display_name: displayName,
             role,
-            branch: "MATATIELE"
+            branch_code: "MATATIELE",
+            passcode_hash: passcodeHash,
+            is_active: true
           })
         });
 
         const created = Array.isArray(inserted) && inserted.length
           ? normalizeStaffRow(inserted[0])
-          : { id: `st-${Date.now()}`, name, username, passcode, role, branch: "MATATIELE" };
+          : { id: `st-${Date.now()}`, name: displayName, username, passcode: passcodeHash, role, branch: "MATATIELE" };
 
         staffAccounts.push(created);
         try { localStorage.setItem(STAFF_ACCOUNTS_KEY, JSON.stringify(staffAccounts)); } catch {}
         renderStaffAccounts();
         e.target.reset();
-        showToast(`Created ${role} account for ${name} (${username}) in Supabase.`);
+        showToast(`Created ${role} account for ${displayName} (${username}) in Supabase.`);
       } catch (err) {
         console.error("[Admin Staff Create]", err);
         showToast(`Failed to save staff account to Supabase: ${err.message}`, true);
@@ -648,7 +648,6 @@
       }
     });
 
-    /* ---------------- Callbacks, Risk, Payments, Schedule & Claims ---------------- */
     function loadCallbacks() {
       try {
         const list = JSON.parse(localStorage.getItem(CALLBACKS_KEY) || "[]");
