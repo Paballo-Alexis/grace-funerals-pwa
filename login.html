@@ -26,7 +26,6 @@
       overflow-x: hidden;
     }
 
-    /* Clearer white floral & green foliage backdrop */
     .floral-backdrop {
       position: fixed;
       inset: -16px;
@@ -164,6 +163,7 @@
       margin-top: 4px;
     }
     .submit-btn:hover { background: var(--color-royal-dark, #132A5E); }
+    .submit-btn:disabled { opacity: 0.65; cursor: not-allowed; }
 
     .helper-note {
       margin-top: 12px;
@@ -277,6 +277,7 @@
 
   <script>
     (function () {
+      const EDGE_CLIENT_LOGIN_URL = "https://lruesfcfituexpmgpmru.supabase.co/functions/v1/client-login";
       const MEMBERS_STORAGE_KEY = "grace_funerals_members_v1";
 
       const clientForm = document.getElementById("client-login-form");
@@ -293,6 +294,17 @@
           try { sessionStorage.setItem(key, serialized); } catch {}
           try { localStorage.setItem(key, serialized); } catch {}
         }
+      }
+
+      function sanitizeMemberForSession(member) {
+        if (!member || typeof member !== "object") return {};
+        const copy = { ...member };
+        delete copy.pin;
+        delete copy.passcode;
+        delete copy.memberPin;
+        delete copy.pin_code;
+        delete copy.pin_hash;
+        return copy;
       }
 
       function findLocalMember(identifier) {
@@ -315,34 +327,14 @@
         }
       }
 
-      async function findCloudMember(identifier) {
-        try {
-          const store = await import("./assets/js/cloud-store.js");
-          if (typeof store.findMemberForLoginCloud === "function" && store.isSupabaseReady()) {
-            return await store.findMemberForLoginCloud(identifier);
-          }
-        } catch {}
-        return null;
-      }
-
-      function getMemberPin(member) {
-        if (!member || typeof member !== "object") return "";
-        return String(
-          member.pin ??
-          member.passcode ??
-          member.memberPin ??
-          member.pin_code ??
-          ""
-        ).trim();
-      }
-
-      function sanitizeMemberForSession(member) {
-        const copy = { ...member };
-        delete copy.pin;
-        delete copy.passcode;
-        delete copy.memberPin;
-        delete copy.pin_code;
-        return copy;
+      async function verifyClientViaEdge(identifier, pin) {
+        const res = await fetch(EDGE_CLIENT_LOGIN_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ identifier, pin })
+        });
+        const data = await res.json().catch(() => ({}));
+        return { ok: res.ok && Boolean(data.ok), data };
       }
 
       clientForm.addEventListener("submit", async function (e) {
@@ -361,30 +353,53 @@
         btn.textContent = "Signing In...";
 
         try {
-          let member = await findCloudMember(idOrPhone);
-          if (!member) {
-            member = findLocalMember(idOrPhone);
+          try {
+            const { ok, data } = await verifyClientViaEdge(idOrPhone, pin);
+            if (!ok || !data.member) {
+              showError(data.message || "Invalid Member ID/cell number or PIN. Please contact 079 790 5124 for assistance.");
+              return;
+            }
+
+            const safeMember = sanitizeMemberForSession(data.member);
+            saveSessionEverywhere({
+              role: "client",
+              displayName: safeMember.fullName || idOrPhone,
+              identifier: idOrPhone,
+              clientId: safeMember.clientId,
+              policyNumber: safeMember.policyNumber,
+              branchCode: safeMember.branchCode || "MATATIELE",
+              memberSnapshot: safeMember,
+              issuedAt: new Date().toISOString()
+            });
+            window.location.href = "./client/dashboard.html";
+            return;
+          } catch {
+            // Fall back to local cache only if the Edge Function is unreachable
           }
 
-          if (!member) {
+          const localMember = findLocalMember(idOrPhone);
+          const storedPin = String(
+            localMember?.pin ??
+            localMember?.passcode ??
+            localMember?.memberPin ??
+            localMember?.pin_code ??
+            ""
+          ).trim();
+
+          if (!localMember || !storedPin || pin !== storedPin) {
             showError("Invalid Member ID/cell number or PIN. Please contact 079 790 5124 for assistance.");
             return;
           }
 
-          const storedPin = getMemberPin(member);
-          if (!storedPin || pin !== storedPin) {
-            showError("Invalid Member ID/cell number or PIN. Please check your PIN and try again.");
-            return;
-          }
-
+          const safeMember = sanitizeMemberForSession(localMember);
           saveSessionEverywhere({
             role: "client",
-            displayName: member.fullName,
+            displayName: safeMember.fullName,
             identifier: idOrPhone,
-            clientId: member.clientId,
-            policyNumber: member.policyNumber,
-            branchCode: member.branchCode || "MATATIELE",
-            memberSnapshot: sanitizeMemberForSession(member),
+            clientId: safeMember.clientId,
+            policyNumber: safeMember.policyNumber,
+            branchCode: safeMember.branchCode || "MATATIELE",
+            memberSnapshot: safeMember,
             issuedAt: new Date().toISOString()
           });
           window.location.href = "./client/dashboard.html";
