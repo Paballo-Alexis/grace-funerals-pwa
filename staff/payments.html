@@ -113,6 +113,28 @@
     h1 { font-family: var(--font-title); font-size: clamp(1.75rem, 3.2vw, 2.2rem); color: var(--color-royal); font-weight: 700; }
     .muted { color: var(--color-brown-muted); font-size: 0.95rem; }
 
+    .jump-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .jump-bar a {
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border-warm);
+      color: var(--color-royal);
+      text-decoration: none;
+      font-family: var(--font-title);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .jump-bar a:hover {
+      background: var(--color-royal);
+      color: #ffffff;
+    }
+
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -137,6 +159,7 @@
       border-radius: var(--radius-card);
       padding: 24px 26px;
       box-shadow: var(--shadow-soft);
+      scroll-margin-top: 84px;
     }
     .card h2 { font-family: var(--font-title); font-size: 1.38rem; color: var(--color-royal); margin-bottom: 6px; font-weight: 700; }
 
@@ -297,6 +320,13 @@
       </div>
     </div>
 
+    <nav class="jump-bar" aria-label="Jump to section">
+      <a href="#sec-payments">Find Member &amp; Pay</a>
+      <a href="#sec-receipts">Recent Receipts</a>
+      <a href="#sec-cashup">End-of-Day Cash Count</a>
+      <a href="#sec-summary">WhatsApp Summary</a>
+    </nav>
+
     <section class="kpi-grid">
       <div class="kpi">
         <div class="label">Cash in Drawer Today</div>
@@ -313,9 +343,8 @@
     </section>
 
     <div class="linear-stack">
-      <!-- 1. Member Lookup & Payment Recording -->
+      <!-- Member Lookup & Payment Recording -->
       <section class="card" id="sec-payments">
-        <div class="eyebrow" style="font-size:1.15rem;">Step 1</div>
         <h2>Find Member &amp; Record Payment</h2>
         <p class="muted">Search by member name, ID, or policy number, record cash/EFT/card payments, and print a thermal receipt.</p>
         <div class="search-row">
@@ -336,9 +365,8 @@
         <div id="action-toast" class="toast" role="status" aria-live="polite"></div>
       </section>
 
-      <!-- 2. Recent Receipts Log -->
+      <!-- Recent Receipts Log -->
       <section class="card" id="sec-receipts">
-        <div class="eyebrow" style="font-size:1.15rem;">Step 2</div>
         <h2>Recent Payments &amp; Receipts</h2>
         <p class="muted">Payments recorded during this session for quick cash-up verification.</p>
         <ul class="queue-list" id="recent-payments-list">
@@ -346,9 +374,8 @@
         </ul>
       </section>
 
-      <!-- 3. End-of-Day Cash Count -->
+      <!-- End-of-Day Cash Count -->
       <section class="card" id="sec-cashup">
-        <div class="eyebrow" style="font-size:1.15rem;">Step 3</div>
         <h2>End-of-Day Cash Count</h2>
         <p class="muted" id="cashup-operator-note">Count all notes and coins in the cash box and compare with the system total.</p>
         <div class="form-2col">
@@ -367,9 +394,8 @@
         <p class="muted" id="cashup-summary-line" style="margin-top: 10px;"></p>
       </section>
 
-      <!-- 4. End-of-Day WhatsApp Summary -->
+      <!-- End-of-Day WhatsApp Summary -->
       <section class="card" id="sec-summary">
-        <div class="eyebrow" style="font-size:1.15rem;">Step 4</div>
         <h2>Send End-of-Day WhatsApp Summary</h2>
         <p class="muted">Tick what you want to send to Grace Sekese (079 790 5124) when finishing cash-up.</p>
         <div style="display:grid; gap:8px; margin-top:12px; font-size:0.95rem;">
