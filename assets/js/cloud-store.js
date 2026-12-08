@@ -450,4 +450,3 @@ export async function writeAuditLogCloud({ actorName, actorRole, branchCode, act
     // Keep staff flow non-blocking if a transient audit call fails
   }
 }
-```[cite: 6]
