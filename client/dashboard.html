@@ -150,7 +150,6 @@
       border-color: var(--color-royal);
     }
 
-    /* EFT Payment Window / Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -231,7 +230,6 @@
 
     <div class="grid-2">
       <div>
-        <!-- Policy Overview -->
         <section class="card">
           <h2>Policy Summary</h2>
           <div class="stat-grid">
@@ -254,7 +252,6 @@
           </div>
         </section>
 
-        <!-- Live Funeral Claim Status Tracker -->
         <section class="card" id="claims-section">
           <h2>Funeral Claim Status</h2>
           <p class="muted">Live updates from our Matatiele claims desk whenever a family claim is logged.</p>
@@ -263,7 +260,6 @@
           </ul>
         </section>
 
-        <!-- Covered Family Dependants -->
         <section class="card">
           <h2>Covered Family Dependants</h2>
           <p class="muted">Family members linked to this policy.</p>
@@ -272,7 +268,6 @@
       </div>
 
       <aside>
-        <!-- Digital Barcode Card -->
         <section class="card barcode-card">
           <h2>Digital Member Card</h2>
           <p class="muted">Show this barcode at our Matatiele branch counter for fast payment or assistance.</p>
@@ -284,21 +279,18 @@
           </div>
         </section>
 
-        <!-- Branch Support -->
         <section class="card">
           <h2>24/7 Family Assistance</h2>
           <p class="muted">Need to report a bereavement, update a dependant, or check a payment?</p>
           <p style="margin-top:10px; font-size:0.9rem;">
             <strong>Branch:</strong> 98 High Street, Matatiele, 4730<br />
-            <strong>WhatsApp / Call:</strong> 079 790 5124<br />
-            <strong>Underwritten by:</strong> SAFRICAN (FSP 13413)
+            <strong>WhatsApp / Call:</strong> 079 790 5124
           </p>
         </section>
       </aside>
     </div>
   </main>
 
-  <!-- EFT Payment Details Window -->
   <div class="modal-backdrop" id="eft-modal" role="dialog" aria-modal="true" aria-labelledby="eft-modal-title">
     <div class="modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
@@ -415,9 +407,9 @@
     }
 
     function renderMemberDetails() {
-      document.getElementById("member-name").textContent = member.fullName;
+      document.getElementById("member-name").textContent = member.fullName || "Welcome";
       document.getElementById("member-sub").textContent =
-        `Member ID: ${member.clientId} • Branch: ${member.branchCode || "MATATIELE"}`;
+        `Member ID: ${member.clientId || "—"} • Branch: ${member.branchCode || "MATATIELE"}`;
 
       const badge = document.getElementById("policy-status-badge");
       badge.textContent = (member.status || "active").toUpperCase();
@@ -442,8 +434,8 @@
       } else {
         depsEl.innerHTML = deps.map((d) => `
           <li class="list-row">
-            <strong>${d.fullName}</strong> (${d.relation})
-            <div class="muted" style="font-size:0.82rem;">ID/DOB: ${d.idOrDob} • Waiting ends: ${d.waitingPeriodEnd || "—"}</div>
+            <strong>${d.fullName}</strong> (${d.relation || "Dependant"})
+            <div class="muted" style="font-size:0.82rem;">ID/DOB: ${d.idOrDob || "—"} • Waiting ends: ${d.waitingPeriodEnd || "—"}</div>
           </li>
         `).join("");
       }
