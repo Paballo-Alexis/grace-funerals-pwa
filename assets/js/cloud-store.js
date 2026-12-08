@@ -6,6 +6,7 @@ export const SUPABASE_CONFIG = {
 };
 
 const PHOTO_BUCKET = "program-photos";
+const PRIVATE_DOCS_BUCKET = "member-docs";
 
 export function isSupabaseReady() {
   return Boolean(
@@ -57,6 +58,81 @@ export async function uploadProgramPhoto(file, programCode) {
   }
 
   return `${SUPABASE_CONFIG.url}/storage/v1/object/public/${PHOTO_BUCKET}/${filePath}`;
+}
+
+export async function uploadPrivateMemberDocument({ file, policyNumber, personId, slot, uploadedBy }) {
+  if (!file || !isSupabaseReady()) return null;
+
+  const cleanPolicy = String(policyNumber || "MEMBER").replace(/[^a-zA-Z0-9_-]/g, "_");
+  const cleanPerson = String(personId || "self").replace(/[^a-zA-Z0-9_-]/g, "_");
+  const cleanSlot = String(slot || "other").replace(/[^a-zA-Z0-9_-]/g, "_");
+  const ext = (file.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const docId = `DOC-${Date.now()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+  const storagePath = `${cleanPolicy}/${cleanPerson}/${cleanSlot}/${docId}.${ext}`;
+
+  const uploadRes = await fetch(
+    `${SUPABASE_CONFIG.url}/storage/v1/object/${PRIVATE_DOCS_BUCKET}/${storagePath}`,
+    {
+      method: "POST",
+      headers: {
+        apikey: SUPABASE_CONFIG.anonKey,
+        Authorization: `Bearer ${SUPABASE_CONFIG.anonKey}`,
+        "Content-Type": file.type || "application/octet-stream",
+        "x-upsert": "true"
+      },
+      body: file
+    }
+  );
+
+  if (!uploadRes.ok) {
+    const errText = await uploadRes.text();
+    throw new Error(`Private document upload failed (${uploadRes.status}): ${errText}`);
+  }
+
+  await sbRequest("member_documents?on_conflict=doc_id", {
+    method: "POST",
+    prefer: "resolution=merge-duplicates,return=minimal",
+    body: {
+      doc_id: docId,
+      policy_number: policyNumber || "",
+      doc_type: `${cleanPerson}:${cleanSlot}`,
+      file_name: file.name,
+      file_path: storagePath,
+      uploaded_by: uploadedBy || policyNumber || "client"
+    }
+  });
+
+  return {
+    docId,
+    storagePath,
+    fileName: file.name
+  };
+}
+
+export async function getSignedMemberDocumentUrl(storagePath, expiresInSeconds = 120) {
+  if (!storagePath || !isSupabaseReady()) return "";
+  const res = await fetch(
+    `${SUPABASE_CONFIG.url}/storage/v1/object/sign/${PRIVATE_DOCS_BUCKET}/${storagePath}`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        apikey: SUPABASE_CONFIG.anonKey,
+        Authorization: `Bearer ${SUPABASE_CONFIG.anonKey}`
+      },
+      body: JSON.stringify({ expiresIn: expiresInSeconds })
+    }
+  );
+
+  if (!res.ok) {
+    throw new Error(`Could not sign document URL (${res.status})`);
+  }
+
+  const data = await res.json();
+  if (!data?.signedURL) return "";
+  return data.signedURL.startsWith("http")
+    ? data.signedURL
+    : `${SUPABASE_CONFIG.url}/storage/v1${data.signedURL}`;
 }
 
 export async function fetchMembersWithDependantsFromCloud() {
@@ -374,3 +450,4 @@ export async function writeAuditLogCloud({ actorName, actorRole, branchCode, act
     // Keep staff flow non-blocking if a transient audit call fails
   }
 }
+```[cite: 6]
