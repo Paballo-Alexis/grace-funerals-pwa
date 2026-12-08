@@ -25,7 +25,6 @@
       display: flex; align-items: center; justify-content: space-between;
       gap: 14px; padding: 12px 0; flex-wrap: wrap;
     }
-    .brand-left { display: flex; align-items: center; gap: 12px; }
     .brand-left img { height: 38px; width: auto; display: block; }
     .nav-links { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 0.9rem; }
     .nav-links a { color: var(--color-brown-ink); text-decoration: none; font-weight: 500; }
@@ -39,6 +38,7 @@
     .btn-gold { background: var(--bg-gold-soft); color: var(--color-brown-ink); border-color: var(--color-gold); }
     .btn-outline { background: var(--bg-surface); color: var(--color-royal); border-color: var(--border-warm); }
     .btn-sm { padding: 6px 12px; font-size: 0.82rem; }
+    .btn:disabled { opacity: 0.65; cursor: not-allowed; }
 
     .page-head { padding: 26px 0 18px; }
     .eyebrow { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-gold); font-weight: 700; margin-bottom: 4px; }
@@ -150,7 +150,7 @@
     <div class="grid-2">
       <section class="card">
         <h2>Upload a Document</h2>
-        <p class="muted">Select the family member first, choose the document type, and attach the file (PDF, JPG, PNG, or WEBP).</p>
+        <p class="muted">Select the family member first, choose the document type, and attach the file (PDF, JPG, PNG, or WEBP). Files are stored in private cloud storage.</p>
         <form id="upload-form" style="margin-top: 14px;">
           <div class="field">
             <label for="doc-person">Family Member</label>
@@ -171,7 +171,7 @@
             <input id="doc-file" name="file" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" required />
           </div>
 
-          <button type="submit" class="btn btn-primary">Add Document</button>
+          <button type="submit" class="btn btn-primary" id="doc-upload-btn">Upload to Private Storage</button>
           <div id="doc-feedback" class="banner" role="status" aria-live="polite"></div>
         </form>
       </section>
@@ -186,7 +186,12 @@
 
   <script type="module">
     import { requireRole, clearSession } from "../assets/js/auth-guard.js";
-    import { isSupabaseReady, findMemberForLoginCloud } from "../assets/js/cloud-store.js";
+    import {
+      isSupabaseReady,
+      findMemberForLoginCloud,
+      uploadPrivateMemberDocument,
+      getSignedMemberDocumentUrl
+    } from "../assets/js/cloud-store.js";
 
     const session = requireRole(["client"], { loginPath: "../login.html" });
     if (!session) throw new Error("Redirecting unauthenticated client");
@@ -227,6 +232,7 @@
     const feedbackEl = document.getElementById("doc-feedback");
     const peopleSectionsEl = document.getElementById("people-sections");
     const form = document.getElementById("upload-form");
+    const uploadBtn = document.getElementById("doc-upload-btn");
 
     function showFeedback(msg) {
       feedbackEl.textContent = msg;
@@ -310,15 +316,24 @@
           ? personDocs.map((d) => {
               const isPendingDel = d.status === "deletion_requested";
               const badgeClass = isPendingDel ? "badge badge-pending" : "badge badge-active";
-              const badgeText = isPendingDel ? "Deletion Requested" : "Saved";
+              const badgeText = isPendingDel
+                ? "Deletion Requested"
+                : d.storagePath
+                  ? "Private Cloud"
+                  : "Saved";
               return `
                 <li class="doc-item">
                   <div>
                     <strong>${d.fileName}</strong>
                     <div class="muted" style="font-size:0.8rem;">${slotLabelFor(person, d.slot)} • Added ${d.uploadedAt}</div>
                   </div>
-                  <div style="display:flex; align-items:center; gap:8px;">
+                  <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                     <span class="${badgeClass}">${badgeText}</span>
+                    ${
+                      d.storagePath
+                        ? `<button type="button" class="btn btn-outline btn-sm" data-view-doc="${d.id}">View File</button>`
+                        : ""
+                    }
                     ${
                       isPendingDel
                         ? ""
@@ -364,6 +379,23 @@
         });
       });
 
+      peopleSectionsEl.querySelectorAll("[data-view-doc]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const item = docs.find((x) => x.id === btn.dataset.viewDoc);
+          if (!item?.storagePath) return;
+          try {
+            const signedUrl = await getSignedMemberDocumentUrl(item.storagePath, 120);
+            if (signedUrl) {
+              window.open(signedUrl, "_blank", "noopener");
+            } else {
+              showFeedback("Could not generate a temporary view link for this document.");
+            }
+          } catch (err) {
+            showFeedback(err.message || "Unable to open document.");
+          }
+        });
+      });
+
       peopleSectionsEl.querySelectorAll("[data-req-del]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const docId = btn.dataset.reqDel;
@@ -383,7 +415,7 @@
 
     personSelect.addEventListener("change", syncSlotOptionsForPerson);
 
-    form.addEventListener("submit", (e) => {
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const people = getPeopleList();
       const personId = personSelect.value;
@@ -398,21 +430,43 @@
         return;
       }
 
-      docs.unshift({
-        id: `doc-${Date.now()}`,
-        personId: person.id,
-        personName: person.name,
-        slot,
-        fileName: file.name,
-        uploadedAt: new Date().toISOString().slice(0, 10),
-        status: "active",
-        deletionReason: null
-      });
+      uploadBtn.disabled = true;
+      uploadBtn.textContent = "Uploading...";
 
-      saveDocs(docs);
-      form.reset();
-      renderAll();
-      showFeedback(`Added "${file.name}" under ${person.name} — ${slotLabelFor(person, slot)}.`);
+      try {
+        let uploaded = null;
+        if (isSupabaseReady()) {
+          uploaded = await uploadPrivateMemberDocument({
+            file,
+            policyNumber: member.policyNumber || member.clientId || "MEMBER",
+            personId: person.id,
+            slot,
+            uploadedBy: member.fullName || member.clientId || "client"
+          });
+        }
+
+        docs.unshift({
+          id: uploaded?.docId || `doc-${Date.now()}`,
+          personId: person.id,
+          personName: person.name,
+          slot,
+          fileName: file.name,
+          storagePath: uploaded?.storagePath || "",
+          uploadedAt: new Date().toISOString().slice(0, 10),
+          status: "active",
+          deletionReason: null
+        });
+
+        saveDocs(docs);
+        form.reset();
+        renderAll();
+        showFeedback(`Uploaded "${file.name}" under ${person.name} — ${slotLabelFor(person, slot)}.`);
+      } catch (err) {
+        showFeedback(err.message || "Document upload failed. Please try again.");
+      } finally {
+        uploadBtn.disabled = false;
+        uploadBtn.textContent = "Upload to Private Storage";
+      }
     });
 
     async function hydrateDependants() {
