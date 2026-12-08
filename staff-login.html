@@ -3,22 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Owner &amp; Admin Portal — Grace Funeral Service</title>
+  <title>Staff &amp; Admin Portal Sign In — Grace Funeral Service</title>
   <meta name="theme-color" content="#1B3B82" />
-  <link rel="stylesheet" href="../assets/css/tokens.css" />
+  <link rel="stylesheet" href="./assets/css/tokens.css" />
   <style>
     :root {
       --font-title: 'Ottima', 'Trebuchet MS', 'Gill Sans', sans-serif;
       --font-body: 'Times New Roman', Times, Georgia, serif;
+      --font-cursive: 'URW Chancery L', 'Apple Chancery', 'Dancing Script', cursive;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
     body {
+      min-height: 100vh;
       background: var(--bg-canvas, #FAF8F5);
       color: var(--color-brown-ink, #2C221E);
       font-family: var(--font-body);
-      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
       position: relative;
       overflow-x: hidden;
     }
@@ -28,89 +31,94 @@
       inset: -16px;
       z-index: 0;
       background:
-        linear-gradient(180deg, rgba(250, 248, 245, 0.72) 0%, rgba(250, 248, 245, 0.84) 100%),
-        url("../assets/media/bg-white-flowers-foliage.jpg") center / cover no-repeat;
-      filter: blur(5px);
-      opacity: 0.9;
+        linear-gradient(180deg, rgba(250, 248, 245, 0.28) 0%, rgba(250, 248, 245, 0.46) 100%),
+        url("./assets/media/bg-white-flowers-foliage.jpg") center / cover no-repeat;
+      filter: blur(4px);
+      opacity: 0.96;
       pointer-events: none;
     }
 
-    header, main { position: relative; z-index: 1; }
-    .container { max-width: 960px; margin: 0 auto; padding: 0 20px 56px; }
-
     header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: rgba(250, 248, 245, 0.92);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border-warm, #E6DEC8);
-    }
-    .nav {
-      max-width: 1120px;
-      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+      padding: 16px 22px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 12px 20px;
       flex-wrap: wrap;
+      background: rgba(250, 248, 245, 0.84);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(229, 221, 211, 0.85);
     }
-    .brand-left { display: flex; align-items: center; gap: 12px; }
-    .brand-left img { height: 42px; width: auto; display: block; background: transparent; }
-    .portal-tag {
-      font-family: var(--font-title);
-      font-size: 0.78rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--color-royal, #1B3B82);
-      background: var(--bg-gold-soft, #FDF6E2);
-      border: 1px solid var(--color-gold, #C59B27);
-      padding: 4px 12px;
-      border-radius: 999px;
-    }
-    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-
-    .btn {
+    .brand-link {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 9px 16px;
-      border-radius: 999px;
-      border: 1px solid transparent;
-      font-family: var(--font-title);
-      font-weight: 600;
-      font-size: 0.86rem;
-      cursor: pointer;
+      gap: 10px;
       text-decoration: none;
-    }
-    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-primary { background: var(--color-royal, #1B3B82); color: #ffffff; }
-    .btn-gold {
-      background: var(--bg-gold-soft, #FDF6E2);
-      color: var(--color-brown-ink, #2C221E);
-      border-color: var(--color-gold, #C59B27);
-    }
-    .btn-outline {
-      background: rgba(255, 255, 255, 0.94);
       color: var(--color-royal, #1B3B82);
-      border-color: var(--border-warm, #E6DEC8);
     }
-    .btn-sm { padding: 7px 13px; font-size: 0.82rem; }
-
-    .page-head {
-      padding: 28px 0 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 14px;
-      flex-wrap: wrap;
+    .brand-link img {
+      height: 36px;
+      width: auto;
+      display: block;
+      background: transparent;
     }
-    h1 {
+    .brand-link span {
       font-family: var(--font-title);
-      font-size: clamp(1.75rem, 3.2vw, 2.25rem);
+      font-weight: 700;
+      color: var(--color-royal, #1B3B82);
+      font-size: 1.1rem;
+    }
+    .back-pill {
+      text-decoration: none;
+      color: var(--color-brown-ink, #2C221E);
+      font-family: var(--font-title);
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: var(--radius-pill, 999px);
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--border-warm, #E6DEC8);
+    }
+
+    main {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: center;
+      padding: 28px 20px 36px;
+    }
+
+    .login-shell {
+      width: 100%;
+      max-width: 440px;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.9) 0%, rgba(244, 240, 234, 0.82) 100%);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      border-radius: 26px;
+      padding: 28px 26px 22px;
+      box-shadow: 0 20px 48px rgba(44, 34, 30, 0.12);
+    }
+
+    .login-top { text-align: center; margin-bottom: 20px; }
+    .login-top img {
+      height: 48px;
+      width: auto;
+      margin: 0 auto 8px;
+      display: block;
+      background: transparent;
+    }
+    .login-eyebrow {
+      font-family: var(--font-cursive);
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--color-royal, #1B3B82);
+      margin-bottom: 2px;
+    }
+    .login-top h1 {
+      font-family: var(--font-title);
+      font-size: 1.7rem;
       color: var(--color-royal, #1B3B82);
       font-weight: 700;
     }
@@ -120,169 +128,87 @@
       font-size: 0.95rem;
     }
 
-    .jump-bar {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 18px;
-    }
-    .jump-bar a {
-      padding: 6px 13px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.9);
-      border: 1px solid var(--border-warm, #E6DEC8);
-      color: var(--color-royal, #1B3B82);
-      text-decoration: none;
-      font-family: var(--font-title);
-      font-size: 0.82rem;
-      font-weight: 600;
-    }
-    .jump-bar a:hover {
-      background: var(--color-royal, #1B3B82);
-      color: #ffffff;
-    }
-    .jump-bar a.templates-pill {
-      background: var(--bg-gold-soft, #FDF6E2);
-      border-color: var(--color-gold, #C59B27);
-      color: var(--color-brown-ink, #2C221E);
-    }
-    .jump-bar a.templates-pill:hover {
-      background: var(--color-royal, #1B3B82);
-      color: #ffffff;
-      border-color: var(--color-royal, #1B3B82);
-    }
-
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 12px;
-      margin-bottom: 22px;
-    }
-    .kpi {
-      background: rgba(255, 255, 255, 0.92);
-      border: 1px solid var(--border-warm, #E6DEC8);
-      border-radius: 18px;
-      padding: 16px;
-      box-shadow: 0 8px 24px rgba(44, 34, 30, 0.05);
-    }
-    .kpi .label {
-      font-family: var(--font-title);
-      font-size: 0.8rem;
-      color: var(--color-brown-muted, #6E5D53);
-      font-weight: 600;
-    }
-    .kpi .val {
-      font-family: var(--font-title);
-      font-size: 1.55rem;
-      font-weight: 700;
-      color: var(--color-royal, #1B3B82);
-      margin-top: 4px;
-    }
-
-    .linear-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-    .card {
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(10px);
-      border: 1px solid var(--border-warm, #E6DEC8);
-      border-radius: 22px;
-      padding: 24px 26px;
-      box-shadow: 0 10px 28px rgba(44, 34, 30, 0.06);
-    }
-    .card h2 {
-      font-family: var(--font-title);
-      font-size: 1.38rem;
-      color: var(--color-royal, #1B3B82);
-      margin-bottom: 6px;
-      font-weight: 700;
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 12px;
-      margin-top: 14px;
-      align-items: end;
-    }
+    .field { margin-bottom: 14px; }
     label {
       display: block;
       font-family: var(--font-title);
-      font-size: 0.82rem;
+      font-size: 0.88rem;
       font-weight: 600;
-      color: var(--color-brown-muted, #6E5D53);
-      margin-bottom: 4px;
+      margin-bottom: 6px;
+      color: var(--color-brown-ink, #2C221E);
     }
-    input, select {
+    input {
       width: 100%;
-      padding: 10px 12px;
-      border-radius: 12px;
+      padding: 11px 14px;
+      border-radius: var(--radius-input, 12px);
       border: 1px solid var(--border-warm, #E6DEC8);
-      background: var(--bg-canvas, #FAF8F5);
+      background: rgba(255, 255, 255, 0.94);
       color: var(--color-brown-ink, #2C221E);
       font-family: var(--font-body);
-      font-size: 0.94rem;
+      font-size: 0.96rem;
     }
 
-    .list-clean {
-      list-style: none;
-      display: grid;
-      gap: 10px;
-      margin-top: 14px;
-      max-height: 360px;
-      overflow-y: auto;
+    .submit-btn {
+      width: 100%;
+      padding: 12px 18px;
+      border-radius: var(--radius-pill, 999px);
+      border: none;
+      background: var(--color-royal, #1B3B82);
+      color: #ffffff;
+      font-family: var(--font-title);
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      margin-top: 4px;
     }
-    .list-row {
-      padding: 13px 16px;
+    .submit-btn:hover { background: var(--color-royal-dark, #132A5E); }
+    .submit-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .helper-note {
+      margin-top: 12px;
+      padding: 10px 12px;
       border-radius: 14px;
-      background: var(--bg-canvas, #FAF8F5);
-      border: 1px solid var(--border-warm, #E6DEC8);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      font-size: 0.94rem;
+      background: rgba(247, 241, 227, 0.88);
+      border: 1px solid rgba(184, 146, 74, 0.45);
+      font-family: var(--font-body);
+      font-size: 0.88rem;
+      color: var(--color-brown-muted, #6E5D53);
     }
-    .role-badge {
-      display: inline-block;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-family: var(--font-title);
-      font-size: 0.74rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      background: var(--bg-gold-soft, #FDF6E2);
-      color: var(--color-brown-ink, #2C221E);
-      border: 1px solid var(--color-gold, #C59B27);
-    }
-    .risk-badge {
-      display: inline-block;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-family: var(--font-title);
-      font-size: 0.74rem;
-      font-weight: 700;
-      text-transform: uppercase;
+
+    .error-msg {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 12px;
       background: #fee2e2;
       color: #991b1b;
-    }
-    .toast {
-      margin-top: 12px;
-      padding: 10px 14px;
-      border-radius: 12px;
-      background: var(--bg-gold-soft, #FDF6E2);
-      border: 1px solid var(--color-gold, #C59B27);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       display: none;
     }
-    .toast.show { display: block; }
-    .toast.error {
-      background: #fee2e2;
-      border-color: #ef4444;
-      color: #7f1d1d;
+    .error-msg.show { display: block; }
+
+    .terms-footer {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-warm, #E6DEC8);
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--color-brown-muted, #6E5D53);
+    }
+    .terms-footer a {
+      color: var(--color-royal, #1B3B82);
+      font-weight: 600;
+      text-decoration: underline;
+    }
+
+    footer.page-foot {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 14px 20px 20px;
+      background: rgba(250, 248, 245, 0.88);
+      border-top: 1px solid var(--border-warm, #E6DEC8);
+      color: var(--color-brown-muted, #6E5D53);
+      font-size: 0.86rem;
     }
   </style>
 </head>
@@ -290,538 +216,171 @@
   <div class="floral-backdrop" aria-hidden="true"></div>
 
   <header>
-    <div class="nav">
-      <div class="brand-left">
-        <a href="../index.html"><img src="../assets/media/brand-logo-primary.png" alt="Grace Funeral Service" /></a>
-        <span class="portal-tag">Owner &amp; Admin Portal</span>
-      </div>
-      <div class="nav-actions">
-        <a class="btn btn-gold btn-sm js-templates-link" href="https://drive.google.com/drive/folders/1fD8dBnzUpBkqscn6kFDMHzokfb2DcpVx?usp=sharing" target="_blank" rel="noopener">Templates</a>
-        <a class="btn btn-primary btn-sm" href="../staff/payments.html">Staff Payments Desk</a>
-        <a class="btn btn-outline btn-sm" href="../staff/dashboard.html">Staff Admin Desk</a>
-        <a class="btn btn-outline btn-sm" href="../media.html">Public Media</a>
-        <button type="button" class="btn btn-outline btn-sm" id="logout-btn">Sign Out</button>
-      </div>
-    </div>
+    <a class="brand-link" href="./index.html">
+      <img src="./assets/media/brand-logo-primary.png" alt="Grace Funeral Service" />
+      <span>Grace Funeral Service</span>
+    </a>
+    <a class="back-pill" href="./index.html">← Back to Home</a>
   </header>
 
-  <main class="container">
-    <div class="page-head">
-      <div>
-        <h1 id="admin-greeting">Grace Group Trading — Owner Overview</h1>
-        <p class="muted">98 High Street, Matatiele, 4730 · Scroll down to review callbacks, at-risk accounts, payments, schedules, claims, and staff access.</p>
+  <main>
+    <div class="login-shell">
+      <div class="login-top">
+        <img src="./assets/media/brand-logo-primary.png" alt="Grace Funeral Service Logo" />
+        <div class="login-eyebrow">Branch Operations</div>
+        <h1>Staff &amp; Admin Sign In</h1>
+        <p class="muted">Matatiele Counter Desk &amp; Management Portal</p>
       </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <a class="btn btn-gold btn-sm" href="https://wa.me/27797905124" target="_blank" rel="noopener">WhatsApp (079 790 5124)</a>
-        <a class="btn btn-outline btn-sm" href="mailto:nthakoana.sekese@gmail.com">Email Owner</a>
-      </div>
-    </div>
 
-    <nav class="jump-bar" aria-label="Jump to section">
-      <a class="templates-pill js-templates-link" href="https://drive.google.com/drive/folders/1fD8dBnzUpBkqscn6kFDMHzokfb2DcpVx?usp=sharing" target="_blank" rel="noopener">Templates ↗</a>
-      <a href="#sec-callbacks">Callbacks</a>
-      <a href="#sec-risk">At-Risk Clients</a>
-      <a href="#sec-payments">Recent Payments</a>
-      <a href="#sec-schedule">Upcoming Services</a>
-      <a href="#sec-claims">Claims Oversight</a>
-      <a href="#sec-staff">Staff Accounts</a>
-      <a href="#sec-comms">Communications</a>
-    </nav>
-
-    <section class="kpi-grid">
-      <div class="kpi">
-        <div class="label">Callback Requests</div>
-        <div class="val" id="kpi-callbacks">0</div>
-      </div>
-      <div class="kpi">
-        <div class="label">At-Risk Clients</div>
-        <div class="val" id="kpi-risk">0</div>
-      </div>
-      <div class="kpi">
-        <div class="label">Recent Payments</div>
-        <div class="val" id="kpi-payments">0</div>
-      </div>
-      <div class="kpi">
-        <div class="label">Open Funeral Claims</div>
-        <div class="val" id="kpi-claims">0</div>
-      </div>
-      <div class="kpi">
-        <div class="label">Staff Accounts</div>
-        <div class="val" id="kpi-staff">0</div>
-      </div>
-    </section>
-
-    <div class="linear-stack">
-      <section class="card" id="sec-callbacks">
-        <h2>Callback Requests</h2>
-        <p class="muted">Clients and website visitors who requested a call back—tap Call or WhatsApp to reach them directly.</p>
-        <ul class="list-clean" id="admin-callbacks-list"></ul>
-      </section>
-
-      <section class="card" id="sec-risk">
-        <h2>At-Risk Clients (Call to Follow Up)</h2>
-        <p class="muted">Members behind on premiums (in arrears or lapsed) for personal check-in calls.</p>
-        <ul class="list-clean" id="admin-risk-clients-list"></ul>
-      </section>
-
-      <section class="card" id="sec-payments">
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">
-          <div>
-            <h2>Recent Payments &amp; Receipts</h2>
-            <p class="muted">Latest premium payments and receipts logged at the counter desk.</p>
-          </div>
-          <a class="btn btn-outline btn-sm" href="../staff/payments.html">Open Full Payments Desk →</a>
+      <form id="staff-login-form">
+        <div class="field">
+          <label for="staff-email">Staff / Admin Username</label>
+          <input id="staff-email" type="text" required autocomplete="username" placeholder="Enter username" />
         </div>
-        <ul class="list-clean" id="admin-payments-list"></ul>
-      </section>
-
-      <section class="card" id="sec-schedule">
-        <h2>Schedule &amp; Upcoming Services</h2>
-        <p class="muted">Posted service schedules from the staff media desk.</p>
-        <ul class="list-clean" id="schedule-list"></ul>
-      </section>
-
-      <section class="card" id="sec-claims">
-        <h2>Claims Oversight</h2>
-        <p class="muted">Latest funeral claims logged across the Matatiele branch.</p>
-        <ul class="list-clean" id="admin-claims-list"></ul>
-      </section>
-
-      <section class="card" id="sec-staff">
-        <h2>Create &amp; Manage Staff Accounts</h2>
-        <p class="muted">Add staff members who handle daily payments, client sign-ups, dependants, and claims on the Staff Desks. Accounts save directly to Supabase.</p>
-
-        <form id="create-staff-form">
-          <div class="form-grid">
-            <div>
-              <label for="st-name">Staff Full Name</label>
-              <input id="st-name" type="text" required placeholder="e.g. Thabo Mokoena" />
-            </div>
-            <div>
-              <label for="st-user">Username or Email</label>
-              <input id="st-user" type="text" required placeholder="e.g. thabo.desk" />
-            </div>
-            <div>
-              <label for="st-role">Access Role</label>
-              <select id="st-role">
-                <option value="staff">Staff (Counter &amp; Operations)</option>
-                <option value="admin">Admin (Full Oversight)</option>
-              </select>
-            </div>
-            <div>
-              <label for="st-pass">Initial Passcode</label>
-              <input id="st-pass" type="text" required placeholder="Set passcode" />
-            </div>
-          </div>
-          <div style="margin-top:14px;">
-            <button type="submit" class="btn btn-primary" id="create-staff-btn">Create Staff Account</button>
-          </div>
-        </form>
-
-        <div id="admin-toast" class="toast" role="status" aria-live="polite"></div>
-        <ul class="list-clean" id="staff-accounts-list"></ul>
-      </section>
-
-      <section class="card" id="sec-comms">
-        <h2>Owner Communications</h2>
-        <p class="muted">Direct contact channels for branch coordination and family support.</p>
-        <div style="margin-top:12px; font-size:0.95rem; display:grid; gap:8px;">
-          <div><strong>Owner Email:</strong> nthakoana.sekese@gmail.com</div>
-          <div><strong>Business WhatsApp:</strong> 079 790 5124</div>
-          <div><strong>Branch Address:</strong> 98 High Street, Matatiele, 4730</div>
+        <div class="field">
+          <label for="staff-password">Passcode</label>
+          <input id="staff-password" type="password" required autocomplete="current-password" placeholder="Enter passcode" />
         </div>
-        <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;">
-          <a class="btn btn-primary btn-sm" href="https://wa.me/27797905124?text=Grace%20Funeral%20Service%20Branch%20Update" target="_blank" rel="noopener">Open WhatsApp Chat</a>
-          <a class="btn btn-outline btn-sm" href="mailto:nthakoana.sekese@gmail.com?subject=Grace%20Funeral%20Service%20Report">Send Email Report</a>
+        <button type="submit" id="staff-submit-btn" class="submit-btn">Sign In to Desk</button>
+        <div class="helper-note">
+          Both username and passcode must match an authorized account. Admin accounts open the Owner &amp; Admin Portal; counter staff accounts open the Staff Counter Desk.
         </div>
-      </section>
+      </form>
+
+      <div id="login-error" class="error-msg" role="alert"></div>
+
+      <div class="terms-footer">
+        Looking for policyholder access? <a href="./login.html">Member Sign In</a>
+      </div>
     </div>
   </main>
 
-  <script type="module">
-    const SUPABASE_URL = "https://lruesfcfituexpmgpmru.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_cRPs6bAOb0mkN2GWcRQtug_ydpVkOYF";
+  <footer class="page-foot">
+    Grace Group Trading (Pty) Ltd · 98 High Street, Matatiele · 079 790 5124
+  </footer>
 
-    const sbHeaders = {
-      "apikey": SUPABASE_KEY,
-      "Authorization": `Bearer ${SUPABASE_KEY}`,
-      "Content-Type": "application/json",
-      "Prefer": "return=representation"
-    };
+  <script>
+    (function () {
+      const SUPABASE_URL = "https://lruesfcfituexpmgpmru.supabase.co";
+      const SUPABASE_KEY = "sb_publishable_cRPs6bAOb0mkN2GWcRQtug_ydpVkOYF";
 
-    const TEMPLATES_FOLDER_URL = "https://drive.google.com/drive/folders/1fD8dBnzUpBkqscn6kFDMHzokfb2DcpVx?usp=sharing";
-    document.querySelectorAll(".js-templates-link").forEach((el) => {
-      el.href = TEMPLATES_FOLDER_URL;
-    });
+      const STAFF_ACCOUNTS_KEY = "grace_funerals_staff_accounts_v1";
+      const ADMIN_USERNAME = "GraceSekese@36";
+      const ADMIN_PASSCODE = "2360";
 
-    const SESSION_KEYS = ["grace_funerals_session_v1", "grace_funerals_session", "gfs_session", "auth_session"];
-    const STAFF_ACCOUNTS_KEY = "grace_funerals_staff_accounts_v1";
-    const CALLBACKS_KEY = "grace_funerals_callbacks_v1";
-    const MEMBERS_KEY = "grace_funerals_members_v1";
-    const PAYMENTS_KEY = "grace_funerals_payments_v1";
-    const CLAIMS_KEY = "grace_funerals_claims_v1";
-    const MEDIA_KEY = "grace_funerals_media_posts_v1";
+      const staffForm = document.getElementById("staff-login-form");
+      const submitBtn = document.getElementById("staff-submit-btn");
+      const errBox = document.getElementById("login-error");
 
-    function readSession() {
-      for (const k of SESSION_KEYS) {
-        try {
-          const raw = sessionStorage.getItem(k) || localStorage.getItem(k);
-          if (raw) return JSON.parse(raw);
-        } catch {}
-      }
-      return null;
-    }
-
-    function clearAllSessions() {
-      for (const k of SESSION_KEYS) {
-        try { sessionStorage.removeItem(k); } catch {}
-        try { localStorage.removeItem(k); } catch {}
-      }
-    }
-
-    const session = readSession();
-    if (!session || !["admin", "staff"].includes(session.role)) {
-      window.location.href = "../staff-login.html";
-      throw new Error("Redirecting to staff login");
-    }
-
-    if (session.displayName) {
-      document.getElementById("admin-greeting").textContent =
-        `Welcome, ${session.displayName} — Owner & Admin Overview`;
-    }
-
-    document.getElementById("logout-btn").addEventListener("click", () => {
-      clearAllSessions();
-      window.location.href = "../staff-login.html";
-    });
-
-    const toastEl = document.getElementById("admin-toast");
-    function showToast(msg, isError = false) {
-      toastEl.textContent = msg;
-      toastEl.classList.toggle("error", isError);
-      toastEl.classList.add("show");
-    }
-
-    function normalizePhone(rawPhone) {
-      const digits = String(rawPhone || "").replace(/\D/g, "");
-      if (!digits) return "";
-      if (digits.startsWith("27")) return digits;
-      if (digits.startsWith("0")) return `27${digits.slice(1)}`;
-      return digits;
-    }
-
-    async function sbFetch(path, options = {}) {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
-        ...options,
-        headers: { ...sbHeaders, ...(options.headers || {}) }
-      });
-      if (!res.ok) {
-        const errText = await res.text();
-        throw new Error(`Supabase (${res.status}): ${errText}`);
-      }
-      const text = await res.text();
-      return text ? JSON.parse(text) : [];
-    }
-
-    function normalizeStaffRow(row) {
-      return {
-        id: row.id,
-        name: row.display_name || row.name || row.username || "Staff",
-        username: row.username || "",
-        passcode: row.password_hash || row.passcode || "",
-        role: row.role || "staff",
-        branch: row.branch_code || row.branch || "MATATIELE",
-        isActive: row.is_active !== false
-      };
-    }
-
-    let staffAccounts = [];
-    const staffListEl = document.getElementById("staff-accounts-list");
-
-    function renderStaffAccounts() {
-      document.getElementById("kpi-staff").textContent = String(staffAccounts.length);
-      if (!staffAccounts.length) {
-        staffListEl.innerHTML = `<li class="list-row"><span class="muted">No staff accounts found in Supabase yet.</span></li>`;
-        return;
+      function showError(msg) {
+        errBox.textContent = msg;
+        errBox.classList.add("show");
       }
 
-      staffListEl.innerHTML = staffAccounts.map((s) => `
-        <li class="list-row">
-          <div>
-            <strong>${s.name}</strong> <span class="muted">(${s.username} • ${s.branch || "MATATIELE"})</span>
-          </div>
-          <div style="display:flex; align-items:center; gap:8px;">
-            <span class="role-badge">${s.role}</span>
-            ${s.username !== "GraceSekese@36" ? `<button type="button" class="btn btn-outline btn-sm" data-del-id="${s.id}" data-del-user="${s.username}">Remove</button>` : ""}
-          </div>
-        </li>
-      `).join("");
-
-      staffListEl.querySelectorAll("[data-del-id]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          const id = btn.dataset.delId;
-          const username = btn.dataset.delUser;
-          btn.disabled = true;
-          btn.textContent = "Removing...";
-
-          try {
-            const filter = id && id !== "undefined"
-              ? `id=eq.${encodeURIComponent(id)}`
-              : `username=eq.${encodeURIComponent(username)}`;
-            await sbFetch(`staff_accounts?${filter}`, { method: "DELETE" });
-
-            staffAccounts = staffAccounts.filter((item) =>
-              id && id !== "undefined" ? String(item.id) !== String(id) : item.username !== username
-            );
-            try { localStorage.setItem(STAFF_ACCOUNTS_KEY, JSON.stringify(staffAccounts)); } catch {}
-            renderStaffAccounts();
-            showToast(`Removed ${username} from Supabase.`);
-          } catch (err) {
-            console.error("[Admin Staff Delete]", err);
-            btn.disabled = false;
-            btn.textContent = "Remove";
-            showToast(`Could not remove staff account: ${err.message}`, true);
-          }
-        });
-      });
-    }
-
-    async function syncStaffAccountsFromSupabase() {
-      try {
-        const rows = await sbFetch("staff_accounts?select=*&order=created_at.asc");
-        staffAccounts = Array.isArray(rows) ? rows.map(normalizeStaffRow) : [];
-        try { localStorage.setItem(STAFF_ACCOUNTS_KEY, JSON.stringify(staffAccounts)); } catch {}
-        renderStaffAccounts();
-      } catch (err) {
-        console.error("[Admin Staff Load]", err);
-        try {
-          const local = JSON.parse(localStorage.getItem(STAFF_ACCOUNTS_KEY) || "[]");
-          staffAccounts = Array.isArray(local) ? local : [];
-        } catch {
-          staffAccounts = [];
+      function saveSessionEverywhere(sessionObj) {
+        const serialized = JSON.stringify(sessionObj);
+        for (const key of ["grace_funerals_session_v1", "grace_funerals_session", "gfs_session", "auth_session"]) {
+          try { sessionStorage.setItem(key, serialized); } catch {}
+          try { localStorage.setItem(key, serialized); } catch {}
         }
-        renderStaffAccounts();
-        showToast(`Could not load staff_accounts from Supabase: ${err.message}`, true);
       }
-    }
 
-    document.getElementById("create-staff-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const displayName = document.getElementById("st-name").value.trim();
-      const username = document.getElementById("st-user").value.trim();
-      const role = document.getElementById("st-role").value;
-      const passwordHash = document.getElementById("st-pass").value.trim();
-      if (!displayName || !username || !passwordHash) return;
+      function loadLocalStaffAccounts() {
+        try {
+          const list = JSON.parse(localStorage.getItem(STAFF_ACCOUNTS_KEY) || "[]");
+          return Array.isArray(list) ? list : [];
+        } catch {
+          return [];
+        }
+      }
 
-      const submitBtn = document.getElementById("create-staff-btn");
-      submitBtn.disabled = true;
-      submitBtn.textContent = "Saving to Supabase...";
+      async function fetchCloudStaffAccounts() {
+        try {
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/staff_accounts?select=*`, {
+            headers: {
+              "apikey": SUPABASE_KEY,
+              "Authorization": `Bearer ${SUPABASE_KEY}`
+            }
+          });
+          if (!res.ok) return [];
+          const data = await res.json();
+          return Array.isArray(data) ? data : [];
+        } catch {
+          return [];
+        }
+      }
 
-      try {
-        const inserted = await sbFetch("staff_accounts", {
-          method: "POST",
-          body: JSON.stringify({
-            username,
-            display_name: displayName,
-            role,
-            branch_code: "MATATIELE",
-            password_hash: passwordHash,
-            is_active: true
-          })
+      function completeLogin(account, usernameInput) {
+        const role = String(account.role || "staff").toLowerCase() === "admin" ? "admin" : "staff";
+        saveSessionEverywhere({
+          role,
+          displayName: account.display_name || account.name || usernameInput,
+          identifier: account.username || usernameInput,
+          branchCode: account.branch_code || account.branch || "MATATIELE",
+          issuedAt: new Date().toISOString()
         });
-
-        const created = Array.isArray(inserted) && inserted.length
-          ? normalizeStaffRow(inserted[0])
-          : { id: `st-${Date.now()}`, name: displayName, username, passcode: passwordHash, role, branch: "MATATIELE" };
-
-        staffAccounts.push(created);
-        try { localStorage.setItem(STAFF_ACCOUNTS_KEY, JSON.stringify(staffAccounts)); } catch {}
-        renderStaffAccounts();
-        e.target.reset();
-        showToast(`Created ${role} account for ${displayName} (${username}) in Supabase.`);
-      } catch (err) {
-        console.error("[Admin Staff Create]", err);
-        showToast(`Failed to save staff account to Supabase: ${err.message}`, true);
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = "Create Staff Account";
-      }
-    });
-
-    function loadCallbacks() {
-      try {
-        const list = JSON.parse(localStorage.getItem(CALLBACKS_KEY) || "[]");
-        return Array.isArray(list) ? list : [];
-      } catch {
-        return [];
-      }
-    }
-
-    function saveCallbacks(list) {
-      try { localStorage.setItem(CALLBACKS_KEY, JSON.stringify(list)); } catch {}
-    }
-
-    function renderCallbacks(callbacks) {
-      const cbEl = document.getElementById("admin-callbacks-list");
-      document.getElementById("kpi-callbacks").textContent = String(callbacks.length);
-
-      if (!callbacks.length) {
-        cbEl.innerHTML = `<li class="list-row"><span class="muted">No callback requests waiting right now.</span></li>`;
-        return;
+        window.location.href = role === "admin"
+          ? "./admin/dashboard.html"
+          : "./staff/dashboard.html";
       }
 
-      cbEl.innerHTML = callbacks.map((cb, idx) => {
-        const waDigits = normalizePhone(cb.phone || cb.cell || cb.number);
-        const telDigits = String(cb.phone || cb.cell || cb.number || "").replace(/\D/g, "");
-        const who = cb.name || cb.fullName || cb.clientName || "Client";
-        const phoneText = cb.phone || cb.cell || cb.number || "No number";
-        const detail = cb.note || cb.reason || cb.message || cb.policyNumber || "Requested a call back";
-        const when = cb.createdAt ? ` • ${new Date(cb.createdAt).toLocaleDateString()}` : "";
+      staffForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        errBox.classList.remove("show");
 
-        return `
-          <li class="list-row">
-            <div>
-              <strong>${who}</strong> <span class="muted">• ${phoneText}${when}</span>
-              <div class="muted" style="font-size:0.86rem;">${detail}</div>
-            </div>
-            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-              ${telDigits ? `<a class="btn btn-gold btn-sm" href="tel:${telDigits}">Call</a>` : ""}
-              ${waDigits ? `<a class="btn btn-outline btn-sm" href="https://wa.me/${waDigits}" target="_blank" rel="noopener">WhatsApp</a>` : ""}
-              <button type="button" class="btn btn-outline btn-sm" data-done-cb="${idx}">Done</button>
-            </div>
-          </li>
-        `;
-      }).join("");
+        const username = document.getElementById("staff-email").value.trim();
+        const pw = document.getElementById("staff-password").value;
 
-      cbEl.querySelectorAll("[data-done-cb]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const idx = Number(btn.dataset.doneCb);
-          const updated = loadCallbacks().filter((_, i) => i !== idx);
-          saveCallbacks(updated);
-          renderCallbacks(updated);
-          showToast("Marked callback request as completed.");
-        });
+        if (!username || !pw) {
+          showError("Both username and passcode are required.");
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Signing In...";
+
+        try {
+          const cloudRows = await fetchCloudStaffAccounts();
+          const localRows = loadLocalStaffAccounts();
+          const combined = [...cloudRows, ...localRows];
+
+          const normalizedUser = username.toLowerCase();
+          const matched = combined.find((s) => {
+            const acctUser = String(s.username || "").trim().toLowerCase();
+            return acctUser && acctUser === normalizedUser;
+          });
+
+          if (matched) {
+            if (matched.is_active === false || matched.isActive === false) {
+              showError("This staff account is currently inactive.");
+              return;
+            }
+            const storedSecret = String(matched.passcode_hash ?? matched.password_hash ?? matched.passcode ?? "");
+            if (!storedSecret || pw !== storedSecret) {
+              showError("Invalid username or passcode.");
+              return;
+            }
+            completeLogin(matched, username);
+            return;
+          }
+
+          if (username === ADMIN_USERNAME && pw === ADMIN_PASSCODE) {
+            completeLogin({
+              display_name: "Grace Sekese",
+              username: ADMIN_USERNAME,
+              role: "admin",
+              branch_code: "MATATIELE"
+            }, username);
+            return;
+          }
+
+          showError("Invalid username or passcode.");
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Sign In to Desk";
+        }
       });
-    }
-
-    function renderRiskClients(members) {
-      const riskEl = document.getElementById("admin-risk-clients-list");
-      const atRisk = (members || []).filter((m) =>
-        ["in_arrears", "lapsed", "arrears", "at_risk"].includes(String(m.status || "").toLowerCase())
-      );
-      document.getElementById("kpi-risk").textContent = String(atRisk.length);
-
-      if (!atRisk.length) {
-        riskEl.innerHTML = `<li class="list-row"><span class="muted">No at-risk (arrears or lapsed) clients right now.</span></li>`;
-        return;
-      }
-
-      riskEl.innerHTML = atRisk.map((m) => {
-        const fullName = m.fullName || m.full_name || "Member";
-        const policyNo = m.policyNumber || m.policy_number || m.clientId || "—";
-        const phone = m.phone || "";
-        const waDigits = normalizePhone(phone);
-        const telDigits = String(phone).replace(/\D/g, "");
-        return `
-          <li class="list-row">
-            <div>
-              <strong>${fullName}</strong> <span class="muted">(${policyNo} • ${phone || "No phone"})</span>
-              <div class="muted" style="font-size:0.86rem;">${m.packageName || m.package_name || "Cover Plan"} • R${Number(m.monthlyPremiumZar || m.monthly_premium_zar || 0).toFixed(2)}/mo</div>
-            </div>
-            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-              <span class="risk-badge">${m.status}</span>
-              ${telDigits ? `<a class="btn btn-gold btn-sm" href="tel:${telDigits}">Call</a>` : ""}
-              ${waDigits ? `<a class="btn btn-outline btn-sm" href="https://wa.me/${waDigits}" target="_blank" rel="noopener">WhatsApp</a>` : ""}
-            </div>
-          </li>
-        `;
-      }).join("");
-    }
-
-    function renderPayments(payments) {
-      const payEl = document.getElementById("admin-payments-list");
-      document.getElementById("kpi-payments").textContent = String(payments.length);
-
-      if (!payments.length) {
-        payEl.innerHTML = `<li class="list-row"><span class="muted">No payments logged yet. Payments recorded on the Staff Payments Desk will appear here.</span></li>`;
-        return;
-      }
-
-      payEl.innerHTML = payments.slice(0, 8).map((p) => `
-        <li class="list-row">
-          <div>
-            <strong>${p.memberName || p.clientName || "Member"}</strong> <span class="muted">(${p.policyNumber || p.clientId || "—"})</span>
-            <div class="muted" style="font-size:0.86rem;">Receipt ${p.receiptNumber || p.id || "—"} • ${p.method || "Cash"} • ${p.date || p.paidAt || ""}</div>
-          </div>
-          <span class="role-badge">R${Number(p.amountZar || p.amount || 0).toFixed(2)}</span>
-        </li>
-      `).join("");
-    }
-
-    async function loadCountsAndLists() {
-      let members = [];
-      let payments = [];
-      let claims = [];
-      let media = [];
-
-      try { members = JSON.parse(localStorage.getItem(MEMBERS_KEY) || "[]"); } catch {}
-      try { payments = JSON.parse(localStorage.getItem(PAYMENTS_KEY) || "[]"); } catch {}
-      try { claims = JSON.parse(localStorage.getItem(CLAIMS_KEY) || "[]"); } catch {}
-      try { media = JSON.parse(localStorage.getItem(MEDIA_KEY) || "[]"); } catch {}
-
-      try {
-        const cloudMembers = await sbFetch("members?select=*");
-        if (Array.isArray(cloudMembers) && cloudMembers.length) members = cloudMembers;
-      } catch {}
-
-      try {
-        const cloudClaims = await sbFetch("claims?select=*");
-        if (Array.isArray(cloudClaims) && cloudClaims.length) claims = cloudClaims;
-      } catch {}
-
-      try {
-        const cloudMedia = await sbFetch("media_programs?select=*");
-        if (Array.isArray(cloudMedia) && cloudMedia.length) media = cloudMedia;
-      } catch {}
-
-      renderCallbacks(loadCallbacks());
-      renderRiskClients(members);
-      renderPayments(payments);
-
-      document.getElementById("kpi-claims").textContent = String(claims.filter((c) => c.stage !== "closed").length);
-
-      const schedEl = document.getElementById("schedule-list");
-      if (!media.length) {
-        schedEl.innerHTML = `<li class="list-row"><span class="muted">No upcoming service dates scheduled yet.</span></li>`;
-      } else {
-        schedEl.innerHTML = media.map((m) => `
-          <li class="list-row">
-            <div>
-              <strong>${m.title}</strong>
-              <div class="muted" style="font-size:0.86rem;">Date: ${m.eventDate || m.event_date || "TBD"} • Venue: ${m.venue || "Matatiele"}</div>
-            </div>
-            <span class="role-badge">${m.programCode || m.program_code || "Program"}</span>
-          </li>
-        `).join("");
-      }
-
-      const adminClaimsEl = document.getElementById("admin-claims-list");
-      if (!claims.length) {
-        adminClaimsEl.innerHTML = `<li class="list-row"><span class="muted">No claims recorded yet.</span></li>`;
-      } else {
-        adminClaimsEl.innerHTML = claims.slice(0, 6).map((c) => `
-          <li class="list-row">
-            <div>
-              <strong>${c.claimNumber || c.claim_number} — ${c.deceasedName || c.deceased_name}</strong>
-              <div class="muted" style="font-size:0.86rem;">Policy ${c.policyNumber || c.policy_number} • Stage: ${c.stage || "submitted"}</div>
-            </div>
-          </li>
-        `).join("");
-      }
-    }
-
-    syncStaffAccountsFromSupabase();
-    loadCountsAndLists();
+    })();
   </script>
 </body>
 </html>
