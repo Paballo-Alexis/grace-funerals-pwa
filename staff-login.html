@@ -1,100 +1,333 @@
-<script>
-  (function () {
-    const STAFF_ACCOUNTS_KEY = "grace_funerals_staff_accounts_v1";
-    const ADMIN_USERNAME = "GraceSekese@36";
-    // SHA-256 hex digest of salted passcode (replace with your own generated hash)
-    const ADMIN_PASSCODE_SALT = "gfs_matatiele_2026";
-    const ADMIN_PASSCODE_SHA256 = "REPLACE_WITH_SHA256_HEX";
-
-    const staffForm = document.getElementById("staff-login-form");
-    const errBox = document.getElementById("login-error");
-
-    function showError(msg) {
-      errBox.textContent = msg;
-      errBox.classList.add("show");
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Staff &amp; Admin Portal Sign In — Grace Funeral Service</title>
+  <meta name="theme-color" content="#1B3B82" />
+  <link rel="stylesheet" href="./assets/css/tokens.css" />
+  <style>
+    :root {
+      --font-title: 'Ottima', 'Trebuchet MS', 'Gill Sans', sans-serif;
+      --font-body: 'Times New Roman', Times, Georgia, serif;
+      --font-cursive: 'URW Chancery L', 'Apple Chancery', 'Dancing Script', cursive;
     }
 
-    async function sha256Hex(input) {
-      const data = new TextEncoder().encode(input);
-      const hashBuffer = await crypto.subtle.digest("SHA-256", data);
-      return Array.from(new Uint8Array(hashBuffer))
-        .map((b) => b.toString(16).padStart(2, "0"))
-        .join("");
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: var(--bg-canvas, #FAF8F5);
+      color: var(--color-brown-ink, #2C221E);
+      font-family: var(--font-body);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow-x: hidden;
     }
 
-    function saveSessionEverywhere(sessionObj) {
-      const serialized = JSON.stringify(sessionObj);
-      for (const key of ["grace_funerals_session_v1", "grace_funerals_session", "gfs_session", "auth_session"]) {
-        try { sessionStorage.setItem(key, serialized); } catch {}
-        try { localStorage.setItem(key, serialized); } catch {}
+    .floral-backdrop {
+      position: fixed;
+      inset: -16px;
+      z-index: 0;
+      background:
+        linear-gradient(180deg, rgba(250, 248, 245, 0.28) 0%, rgba(250, 248, 245, 0.46) 100%),
+        url("./assets/media/bg-white-flowers-foliage.jpg") center / cover no-repeat;
+      filter: blur(4px);
+      opacity: 0.96;
+      pointer-events: none;
+    }
+
+    header {
+      position: relative;
+      z-index: 2;
+      padding: 16px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: rgba(250, 248, 245, 0.84);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(229, 221, 211, 0.85);
+    }
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--color-royal, #1B3B82);
+    }
+    .brand-link img {
+      height: 36px;
+      width: auto;
+      display: block;
+      background: transparent;
+    }
+    .brand-link span {
+      font-family: var(--font-title);
+      font-weight: 700;
+      color: var(--color-royal, #1B3B82);
+      font-size: 1.1rem;
+    }
+    .back-pill {
+      text-decoration: none;
+      color: var(--color-brown-ink, #2C221E);
+      font-family: var(--font-title);
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: var(--radius-pill, 999px);
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--border-warm, #E6DEC8);
+    }
+
+    main {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: center;
+      padding: 28px 20px 36px;
+    }
+
+    .login-shell {
+      width: 100%;
+      max-width: 440px;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.9) 0%, rgba(244, 240, 234, 0.82) 100%);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      border-radius: 26px;
+      padding: 28px 26px 22px;
+      box-shadow: 0 20px 48px rgba(44, 34, 30, 0.12);
+    }
+
+    .login-top { text-align: center; margin-bottom: 20px; }
+    .login-top img {
+      height: 48px;
+      width: auto;
+      margin: 0 auto 8px;
+      display: block;
+      background: transparent;
+    }
+    .login-eyebrow {
+      font-family: var(--font-cursive);
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--color-royal, #1B3B82);
+      margin-bottom: 2px;
+    }
+    .login-top h1 {
+      font-family: var(--font-title);
+      font-size: 1.7rem;
+      color: var(--color-royal, #1B3B82);
+      font-weight: 700;
+    }
+    .muted {
+      font-family: var(--font-body);
+      color: var(--color-brown-muted, #6E5D53);
+      font-size: 0.95rem;
+    }
+
+    .field { margin-bottom: 14px; }
+    label {
+      display: block;
+      font-family: var(--font-title);
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--color-brown-ink, #2C221E);
+    }
+    input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: var(--radius-input, 12px);
+      border: 1px solid var(--border-warm, #E6DEC8);
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--color-brown-ink, #2C221E);
+      font-family: var(--font-body);
+      font-size: 0.96rem;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 12px 18px;
+      border-radius: var(--radius-pill, 999px);
+      border: none;
+      background: var(--color-royal, #1B3B82);
+      color: #ffffff;
+      font-family: var(--font-title);
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+    .submit-btn:hover { background: var(--color-royal-dark, #132A5E); }
+    .submit-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .helper-note {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(247, 241, 227, 0.88);
+      border: 1px solid rgba(184, 146, 74, 0.45);
+      font-family: var(--font-body);
+      font-size: 0.88rem;
+      color: var(--color-brown-muted, #6E5D53);
+    }
+
+    .error-msg {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: #fee2e2;
+      color: #991b1b;
+      font-size: 0.88rem;
+      display: none;
+    }
+    .error-msg.show { display: block; }
+
+    .terms-footer {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-warm, #E6DEC8);
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--color-brown-muted, #6E5D53);
+    }
+    .terms-footer a {
+      color: var(--color-royal, #1B3B82);
+      font-weight: 600;
+      text-decoration: underline;
+    }
+
+    footer.page-foot {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 14px 20px 20px;
+      background: rgba(250, 248, 245, 0.88);
+      border-top: 1px solid var(--border-warm, #E6DEC8);
+      color: var(--color-brown-muted, #6E5D53);
+      font-size: 0.86rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="floral-backdrop" aria-hidden="true"></div>
+
+  <header>
+    <a class="brand-link" href="./index.html">
+      <img src="./assets/media/brand-logo-primary.png" alt="Grace Funeral Service" />
+      <span>Grace Funeral Service</span>
+    </a>
+    <a class="back-pill" href="./index.html">← Back to Home</a>
+  </header>
+
+  <main>
+    <div class="login-shell">
+      <div class="login-top">
+        <img src="./assets/media/brand-logo-primary.png" alt="Grace Funeral Service Logo" />
+        <div class="login-eyebrow">Branch Operations</div>
+        <h1>Staff &amp; Admin Sign In</h1>
+        <p class="muted">Matatiele Counter Desk &amp; Management Portal</p>
+      </div>
+
+      <form id="staff-login-form">
+        <div class="field">
+          <label for="staff-email">Staff / Admin Username</label>
+          <input id="staff-email" type="text" required autocomplete="username" placeholder="Enter username" />
+        </div>
+        <div class="field">
+          <label for="staff-password">Passcode</label>
+          <input id="staff-password" type="password" required autocomplete="current-password" placeholder="Enter passcode" />
+        </div>
+        <button type="submit" id="staff-submit-btn" class="submit-btn">Sign In to Desk</button>
+        <div class="helper-note">
+          Credentials are verified securely on the server. Admin accounts open the Owner &amp; Admin Portal; counter staff accounts open the Staff Counter Desk.
+        </div>
+      </form>
+
+      <div id="login-error" class="error-msg" role="alert"></div>
+
+      <div class="terms-footer">
+        Looking for policyholder access? <a href="./login.html">Member Sign In</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="page-foot">
+    Grace Group Trading (Pty) Ltd · 98 High Street, Matatiele · 079 790 5124
+  </footer>
+
+  <script>
+    (function () {
+      const EDGE_LOGIN_URL = "https://lruesfcfituexpmgpmru.supabase.co/functions/v1/staff-login";
+
+      const staffForm = document.getElementById("staff-login-form");
+      const submitBtn = document.getElementById("staff-submit-btn");
+      const errBox = document.getElementById("login-error");
+
+      function showError(msg) {
+        errBox.textContent = msg;
+        errBox.classList.add("show");
       }
-    }
 
-    function loadStaffAccounts() {
-      try {
-        const list = JSON.parse(localStorage.getItem(STAFF_ACCOUNTS_KEY) || "[]");
-        return Array.isArray(list) ? list : [];
-      } catch {
-        return [];
-      }
-    }
-
-    staffForm.addEventListener("submit", async function (e) {
-      e.preventDefault();
-      errBox.classList.remove("show");
-
-      const username = document.getElementById("staff-email").value.trim();
-      const pw = document.getElementById("staff-password").value;
-
-      if (!username || !pw) {
-        showError("Both username and passcode are required.");
-        return;
+      function saveSessionEverywhere(sessionObj) {
+        const serialized = JSON.stringify(sessionObj);
+        for (const key of ["grace_funerals_session_v1", "grace_funerals_session", "gfs_session", "auth_session"]) {
+          try { sessionStorage.setItem(key, serialized); } catch {}
+          try { localStorage.setItem(key, serialized); } catch {}
+        }
       }
 
-      const candidateHash = await sha256Hex(`${ADMIN_PASSCODE_SALT}:${pw}`);
+      staffForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        errBox.classList.remove("show");
 
-      if (username.toLowerCase() === ADMIN_USERNAME.toLowerCase()) {
-        if (username === ADMIN_USERNAME && candidateHash === ADMIN_PASSCODE_SHA256) {
+        const username = document.getElementById("staff-email").value.trim();
+        const passcode = document.getElementById("staff-password").value;
+
+        if (!username || !passcode) {
+          showError("Both username and passcode are required.");
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Signing In...";
+
+        try {
+          const res = await fetch(EDGE_LOGIN_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username, passcode })
+          });
+          const data = await res.json().catch(() => ({}));
+
+          if (!res.ok || !data.ok) {
+            showError(data.message || "Invalid username or passcode.");
+            return;
+          }
+
+          const role = data.role === "admin" ? "admin" : "staff";
           saveSessionEverywhere({
-            role: "admin",
-            displayName: "Grace Sekese",
-            identifier: username,
-            branchCode: "MATATIELE",
+            role,
+            displayName: data.displayName || username,
+            identifier: data.identifier || username,
+            branchCode: data.branchCode || "MATATIELE",
             issuedAt: new Date().toISOString()
           });
-          window.location.href = "./admin/dashboard.html";
-        } else {
-          showError("Invalid username or passcode.");
+
+          window.location.href = role === "admin"
+            ? "./admin/dashboard.html"
+            : "./staff/dashboard.html";
+        } catch {
+          showError("Unable to reach sign-in service. Please try again.");
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Sign In to Desk";
         }
-        return;
-      }
-
-      const normalizedUser = username.toLowerCase();
-      const customAccount = loadStaffAccounts().find(
-        (s) => String(s.username || "").trim().toLowerCase() === normalizedUser
-      );
-
-      const storedHash = String(customAccount?.passcodeHash || "").trim();
-      const storedPlain = String(customAccount?.passcode ?? customAccount?.password ?? "");
-      const pwHash = await sha256Hex(`${ADMIN_PASSCODE_SALT}:${pw}`);
-      const matchesSecret = storedHash ? pwHash === storedHash : (storedPlain && pw === storedPlain);
-
-      if (!customAccount || !matchesSecret) {
-        showError("Invalid username or passcode.");
-        return;
-      }
-
-      saveSessionEverywhere({
-        role: customAccount.role === "admin" ? "admin" : "staff",
-        displayName: customAccount.name || customAccount.username,
-        identifier: customAccount.username,
-        branchCode: customAccount.branch || "MATATIELE",
-        issuedAt: new Date().toISOString()
       });
-
-      window.location.href = customAccount.role === "admin"
-        ? "./admin/dashboard.html"
-        : "./staff/dashboard.html";
-    });
-  })();
-</script>
+    })();
+  </script>
+</body>
+</html>
