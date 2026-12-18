@@ -279,6 +279,8 @@
     (function () {
       const EDGE_CLIENT_LOGIN_URL = "https://lruesfcfituexpmgpmru.supabase.co/functions/v1/client-login";
       const MEMBERS_STORAGE_KEY = "grace_funerals_members_v1";
+      // Keep false for production so offline localStorage cannot bypass server PIN verification.
+      const ALLOW_LOCAL_FALLBACK = false;
 
       const clientForm = document.getElementById("client-login-form");
       const errBox = document.getElementById("login-error");
@@ -334,7 +336,7 @@
           body: JSON.stringify({ identifier, pin })
         });
         const data = await res.json().catch(() => ({}));
-        return { ok: res.ok && Boolean(data.ok), data };
+        return { status: res.status, ok: res.ok && Boolean(data.ok), data };
       }
 
       clientForm.addEventListener("submit", async function (e) {
@@ -353,29 +355,44 @@
         btn.textContent = "Signing In...";
 
         try {
+          let networkFailed = false;
           try {
-            const { ok, data } = await verifyClientViaEdge(idOrPhone, pin);
-            if (!ok || !data.member) {
+            const { status, ok, data } = await verifyClientViaEdge(idOrPhone, pin);
+            if (ok && data.member) {
+              const safeMember = sanitizeMemberForSession(data.member);
+              saveSessionEverywhere({
+                role: "client",
+                displayName: safeMember.fullName || idOrPhone,
+                identifier: idOrPhone,
+                clientId: safeMember.clientId,
+                policyNumber: safeMember.policyNumber,
+                branchCode: safeMember.branchCode || "MATATIELE",
+                memberSnapshot: safeMember,
+                issuedAt: new Date().toISOString()
+              });
+              window.location.href = "./client/dashboard.html";
+              return;
+            }
+
+            if (status >= 400 && status < 500) {
               showError(data.message || "Invalid Member ID/cell number or PIN. Please contact 079 790 5124 for assistance.");
               return;
             }
 
-            const safeMember = sanitizeMemberForSession(data.member);
-            saveSessionEverywhere({
-              role: "client",
-              displayName: safeMember.fullName || idOrPhone,
-              identifier: idOrPhone,
-              clientId: safeMember.clientId,
-              policyNumber: safeMember.policyNumber,
-              branchCode: safeMember.branchCode || "MATATIELE",
-              memberSnapshot: safeMember,
-              issuedAt: new Date().toISOString()
-            });
-            window.location.href = "./client/dashboard.html";
-            return;
+            networkFailed = true;
+            if (!ALLOW_LOCAL_FALLBACK) {
+              showError(data.message || "Sign-in service is temporarily unavailable. Please try again or call 079 790 5124.");
+              return;
+            }
           } catch {
-            // Fall back to local cache only if the Edge Function is unreachable
+            networkFailed = true;
+            if (!ALLOW_LOCAL_FALLBACK) {
+              showError("Unable to reach sign-in service. Please check your connection or call 079 790 5124.");
+              return;
+            }
           }
+
+          if (!networkFailed) return;
 
           const localMember = findLocalMember(idOrPhone);
           const storedPin = String(
@@ -412,3 +429,4 @@
   </script>
 </body>
 </html>
+```[cite: 8]
