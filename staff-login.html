@@ -261,11 +261,8 @@
 
   <script>
     (function () {
-      const SUPABASE_URL = "https://lruesfcfituexpmgpmru.supabase.co";
-      const SUPABASE_KEY = "sb_publishable_cRPs6bAOb0mkN2GWcRQtug_ydpVkOYF";
-      const PASSCODE_SALT = "gfs_matatiele_salt";
+      const EDGE_LOGIN_URL = "https://lruesfcfituexpmgpmru.supabase.co/functions/v1/staff-login";
 
-      const STAFF_ACCOUNTS_KEY = "grace_funerals_staff_accounts_v1";
       const staffForm = document.getElementById("staff-login-form");
       const submitBtn = document.getElementById("staff-submit-btn");
       const errBox = document.getElementById("login-error");
@@ -273,14 +270,6 @@
       function showError(msg) {
         errBox.textContent = msg;
         errBox.classList.add("show");
-      }
-
-      async function sha256Hex(input) {
-        const bytes = new TextEncoder().encode(input);
-        const digest = await crypto.subtle.digest("SHA-256", bytes);
-        return Array.from(new Uint8Array(digest))
-          .map((b) => b.toString(16).padStart(2, "0"))
-          .join("");
       }
 
       function saveSessionEverywhere(sessionObj) {
@@ -291,53 +280,14 @@
         }
       }
 
-      function loadLocalStaffAccounts() {
-        try {
-          const list = JSON.parse(localStorage.getItem(STAFF_ACCOUNTS_KEY) || "[]");
-          return Array.isArray(list) ? list : [];
-        } catch {
-          return [];
-        }
-      }
-
-      async function fetchCloudStaffAccounts() {
-        try {
-          const res = await fetch(`${SUPABASE_URL}/rest/v1/staff_accounts?select=username,display_name,role,branch_code,passcode_hash,is_active`, {
-            headers: {
-              "apikey": SUPABASE_KEY,
-              "Authorization": `Bearer ${SUPABASE_KEY}`
-            }
-          });
-          if (!res.ok) return [];
-          const data = await res.json();
-          return Array.isArray(data) ? data : [];
-        } catch {
-          return [];
-        }
-      }
-
-      function completeLogin(account, usernameInput) {
-        const role = String(account.role || "staff").toLowerCase() === "admin" ? "admin" : "staff";
-        saveSessionEverywhere({
-          role,
-          displayName: account.display_name || account.name || usernameInput,
-          identifier: account.username || usernameInput,
-          branchCode: account.branch_code || account.branch || "MATATIELE",
-          issuedAt: new Date().toISOString()
-        });
-        window.location.href = role === "admin"
-          ? "./admin/dashboard.html"
-          : "./staff/dashboard.html";
-      }
-
       staffForm.addEventListener("submit", async function (e) {
         e.preventDefault();
         errBox.classList.remove("show");
 
         const username = document.getElementById("staff-email").value.trim();
-        const pw = document.getElementById("staff-password").value;
+        const passcode = document.getElementById("staff-password").value;
 
-        if (!username || !pw) {
+        if (!username || !passcode) {
           showError("Both username and passcode are required.");
           return;
         }
@@ -346,40 +296,32 @@
         submitBtn.textContent = "Signing In...";
 
         try {
-          const cloudRows = await fetchCloudStaffAccounts();
-          const localRows = loadLocalStaffAccounts();
-          const combined = [...cloudRows, ...localRows];
+          const res = await fetch(EDGE_LOGIN_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username, passcode })
+          });
+          const data = await res.json().catch(() => ({}));
 
-          const normalizedUser = username.toLowerCase();
-          const matched = combined.find((s) => {
-            const acctUser = String(s.username || "").trim().toLowerCase();
-            return acctUser && acctUser === normalizedUser;
+          if (!res.ok || !data.ok) {
+            showError(data.message || "Invalid username or passcode.");
+            return;
+          }
+
+          const role = String(data.role || "staff").toLowerCase() === "admin" ? "admin" : "staff";
+          saveSessionEverywhere({
+            role,
+            displayName: data.displayName || username,
+            identifier: data.identifier || username,
+            branchCode: data.branchCode || "MATATIELE",
+            issuedAt: new Date().toISOString()
           });
 
-          if (!matched) {
-            showError("Invalid username or passcode.");
-            return;
-          }
-          if (matched.is_active === false || matched.isActive === false) {
-            showError("This staff account is currently inactive.");
-            return;
-          }
-
-          const storedHash = String(matched.passcode_hash || "").trim().toLowerCase();
-          const storedPlain = String(matched.passcode ?? matched.password ?? "");
-          const saltedHash = await sha256Hex(`${PASSCODE_SALT}:${pw}`);
-          const unsaltedHash = await sha256Hex(pw);
-
-          const isValid = storedHash
-            ? (saltedHash === storedHash || unsaltedHash === storedHash)
-            : (storedPlain && pw === storedPlain);
-
-          if (!isValid) {
-            showError("Invalid username or passcode.");
-            return;
-          }
-
-          completeLogin(matched, username);
+          window.location.href = role === "admin"
+            ? "./admin/dashboard.html"
+            : "./staff/dashboard.html";
+        } catch {
+          showError("Unable to reach sign-in service. Please try again.");
         } finally {
           submitBtn.disabled = false;
           submitBtn.textContent = "Sign In to Desk";
