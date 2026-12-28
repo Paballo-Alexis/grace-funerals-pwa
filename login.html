@@ -41,7 +41,7 @@
     header {
       position: relative;
       z-index: 2;
-      padding: 16px 22px;
+      padding: 14px 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -57,6 +57,7 @@
       gap: 10px;
       text-decoration: none;
       color: var(--color-royal, #1B3B82);
+      min-height: 44px;
     }
     .brand-link img {
       height: 36px;
@@ -68,7 +69,7 @@
       font-family: var(--font-title);
       font-weight: 700;
       color: var(--color-royal, #1B3B82);
-      font-size: 1.1rem;
+      font-size: 1.05rem;
     }
     .back-pill {
       text-decoration: none;
@@ -76,7 +77,10 @@
       font-family: var(--font-title);
       font-size: 0.88rem;
       font-weight: 600;
-      padding: 8px 16px;
+      padding: 10px 16px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
       border-radius: var(--radius-pill, 999px);
       background: rgba(255, 255, 255, 0.9);
       border: 1px solid var(--border-warm, #E6DEC8);
@@ -88,7 +92,7 @@
       z-index: 2;
       display: flex;
       justify-content: center;
-      padding: 28px 20px 36px;
+      padding: 24px 16px 32px;
     }
 
     .login-shell {
@@ -98,7 +102,7 @@
       backdrop-filter: blur(14px);
       border: 1px solid rgba(255, 255, 255, 0.92);
       border-radius: 26px;
-      padding: 28px 26px 22px;
+      padding: 26px 22px 22px;
       box-shadow: 0 20px 48px rgba(44, 34, 30, 0.12);
     }
 
@@ -140,17 +144,19 @@
     }
     input {
       width: 100%;
+      min-height: 44px;
       padding: 11px 14px;
       border-radius: var(--radius-input, 12px);
       border: 1px solid var(--border-warm, #E6DEC8);
       background: rgba(255, 255, 255, 0.94);
       color: var(--color-brown-ink, #2C221E);
       font-family: var(--font-body);
-      font-size: 0.96rem;
+      font-size: 1rem;
     }
 
     .submit-btn {
       width: 100%;
+      min-height: 46px;
       padding: 12px 18px;
       border-radius: var(--radius-pill, 999px);
       border: none;
@@ -205,7 +211,7 @@
       position: relative;
       z-index: 2;
       text-align: center;
-      padding: 14px 20px 20px;
+      padding: 14px 18px 20px;
       background: rgba(250, 248, 245, 0.88);
       border-top: 1px solid var(--border-warm, #E6DEC8);
       color: var(--color-brown-muted, #6E5D53);
@@ -219,7 +225,10 @@
     footer.page-foot a.staff-footer-link {
       color: var(--color-brown-muted, #6E5D53);
       text-decoration: none;
-      font-size: 0.82rem;
+      font-size: 0.84rem;
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
     }
     footer.page-foot a.staff-footer-link:hover {
       color: var(--color-royal, #1B3B82);
@@ -281,18 +290,27 @@
       const MEMBERS_STORAGE_KEY = "grace_funerals_members_v1";
       // Keep false for production so offline localStorage cannot bypass server PIN verification.
       const ALLOW_LOCAL_FALLBACK = false;
+      const SESSION_KEYS = ["grace_funerals_session_v1", "grace_funerals_session", "gfs_session", "auth_session"];
 
       const clientForm = document.getElementById("client-login-form");
       const errBox = document.getElementById("login-error");
+      const btn = document.getElementById("client-submit-btn");
 
       function showError(msg) {
         errBox.textContent = msg;
         errBox.classList.add("show");
       }
 
+      function clearSessions() {
+        for (const key of SESSION_KEYS) {
+          try { sessionStorage.removeItem(key); } catch {}
+          try { localStorage.removeItem(key); } catch {}
+        }
+      }
+
       function saveSessionEverywhere(sessionObj) {
         const serialized = JSON.stringify(sessionObj);
-        for (const key of ["grace_funerals_session_v1", "grace_funerals_session", "gfs_session", "auth_session"]) {
+        for (const key of SESSION_KEYS) {
           try { sessionStorage.setItem(key, serialized); } catch {}
           try { localStorage.setItem(key, serialized); } catch {}
         }
@@ -344,7 +362,6 @@
         errBox.classList.remove("show");
         const idOrPhone = document.getElementById("client-id-or-phone").value.trim();
         const pin = document.getElementById("client-pin").value.trim();
-        const btn = document.getElementById("client-submit-btn");
 
         if (!idOrPhone || !pin) {
           showError("Both Member ID/cell number and PIN are required.");
@@ -375,6 +392,7 @@
             }
 
             if (status >= 400 && status < 500) {
+              clearSessions();
               showError(data.message || "Invalid Member ID/cell number or PIN. Please contact 079 790 5124 for assistance.");
               return;
             }
@@ -404,6 +422,7 @@
           ).trim();
 
           if (!localMember || !storedPin || pin !== storedPin) {
+            clearSessions();
             showError("Invalid Member ID/cell number or PIN. Please contact 079 790 5124 for assistance.");
             return;
           }
@@ -429,4 +448,3 @@
   </script>
 </body>
 </html>
-```[cite: 8]
