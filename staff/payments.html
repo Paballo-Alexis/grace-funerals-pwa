@@ -287,6 +287,34 @@
       color: var(--color-brown-ink);
     }
 
+    .month-picker-wrap {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-warm);
+    }
+    .month-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+    .month-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: #ffffff;
+      border: 1px solid var(--border-warm);
+      font-family: var(--font-title);
+      font-size: 0.8rem;
+      cursor: pointer;
+      user-select: none;
+    }
+    .month-pill input { width: auto; margin: 0; cursor: pointer; }
+
     .barcode-preview {
       margin-top: 10px;
       padding: 10px 12px;
@@ -407,7 +435,7 @@
       <!-- Member Lookup & Payment Recording -->
       <section class="card" id="sec-payments">
         <h2>Find Member &amp; Record Payment</h2>
-        <p class="muted">Search by member name, ID, or policy number, record cash/EFT/card payments, print a thermal receipt, and dispatch SMS.</p>
+        <p class="muted">Search by member name, ID, or policy number, pick months paid, record cash/EFT/card payments, print a receipt, and dispatch SMS.</p>
         <div class="search-row">
           <div class="search-box-wrap">
             <input
@@ -499,7 +527,6 @@
     } from "../assets/js/cloud-store.js";
 
     const SUPABASE_FUNCTIONS_URL = "https://lruesfcfituexpmgpmru.supabase.co/functions/v1";
-    // Replace with the exact public anon key from assets/js/cloud-store.js (never a service_role key)
     const SUPABASE_ANON_KEY = "sb_publishable_cRPs6bAOb0mkN2GWcRQtug_ydpVkOYF";
 
     const session = requireRole(["staff", "admin"], { loginPath: "../staff-login.html" });
@@ -602,6 +629,18 @@
       if (payType === "joining_only") return "joining_fee";
       if (payType === "joining_and_premium") return "mixed";
       return "premium";
+    }
+
+    function getRecentMonthOptions(count = 6) {
+      const now = new Date();
+      const list = [];
+      for (let i = count - 1; i >= 0; i--) {
+        const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1));
+        const ym = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+        const label = d.toLocaleString("en-ZA", { month: "short", timeZone: "UTC" });
+        list.push({ ym, label });
+      }
+      return list;
     }
 
     function updateNetworkPill() {
@@ -744,7 +783,8 @@
             receiptNumber: entry.receiptNumber,
             amount: entry.amountZar,
             phone: entry.phone,
-            paymentType: entry.smsPaymentType || "premium"
+            paymentType: entry.smsPaymentType || "premium",
+            periodsPaid: Array.isArray(entry.periodsPaid) ? entry.periodsPaid : []
           };
           try {
             const out = await invokeSendPaymentSms(smsPayload);
@@ -947,6 +987,8 @@
         return;
       }
 
+      const monthOptions = getRecentMonthOptions(6);
+
       resultsEl.innerHTML = list.map((m, idx) => {
         const needsJoiningFee = !m.joiningFeePaid && Number(m.joiningFeeZar) > 0;
         const defaultPayAmount = needsJoiningFee
@@ -959,6 +1001,13 @@
              </div>`
           : `<div class="muted" style="font-size:0.86rem; margin-top:4px;">Joining fee paid • Monthly premium: R${Number(m.monthlyPremiumZar).toFixed(2)}/mo</div>`;
 
+        const monthPillsHtml = monthOptions.map((opt) => `
+          <label class="month-pill">
+            <input type="checkbox" data-pay-month="${idx}" value="${opt.ym}" data-month-label="${opt.label}" />
+            <span>${opt.label}</span>
+          </label>
+        `).join("");
+
         return `
           <div class="member-item" data-idx="${idx}">
             <div class="member-top">
@@ -970,6 +1019,11 @@
             </div>
 
             ${joiningBannerHtml}
+
+            <div class="month-picker-wrap">
+              <div class="field-label" style="margin-bottom:0;">Months Being Paid (tick for multi-month / catch-up SMS)</div>
+              <div class="month-pills">${monthPillsHtml}</div>
+            </div>
 
             <div class="barcode-preview" aria-label="Account barcode for ${m.barcodeValue}">
               <svg data-barcode="${m.barcodeValue}"></svg>
@@ -1001,19 +1055,36 @@
 
       renderBarcodesInView();
 
+      function syncAmountFromSelection(idx, m) {
+        const sel = resultsEl.querySelector(`[data-pay-type="${idx}"]`);
+        const amtInput = resultsEl.querySelector(`[data-pay-amt="${idx}"]`);
+        if (!sel || !amtInput || !m) return;
+
+        const checkedCount = resultsEl.querySelectorAll(`[data-pay-month="${idx}"]:checked`).length;
+        const prem = Number(m.monthlyPremiumZar || 0);
+        const joinFee = Number(m.joiningFeeZar || 0);
+        const monthsMult = Math.max(1, checkedCount);
+
+        if (sel.value === "joining_only") {
+          amtInput.value = joinFee;
+        } else if (sel.value === "joining_and_premium") {
+          amtInput.value = joinFee + prem * monthsMult;
+        } else {
+          amtInput.value = prem * monthsMult;
+        }
+      }
+
       resultsEl.querySelectorAll("[data-pay-type]").forEach((sel) => {
         sel.addEventListener("change", () => {
           const idx = Number(sel.dataset.payType);
-          const m = list[idx];
-          const amtInput = resultsEl.querySelector(`[data-pay-amt="${idx}"]`);
-          if (!amtInput || !m) return;
-          if (sel.value === "joining_and_premium") {
-            amtInput.value = Number(m.joiningFeeZar) + Number(m.monthlyPremiumZar);
-          } else if (sel.value === "joining_only") {
-            amtInput.value = Number(m.joiningFeeZar);
-          } else {
-            amtInput.value = Number(m.monthlyPremiumZar);
-          }
+          syncAmountFromSelection(idx, list[idx]);
+        });
+      });
+
+      resultsEl.querySelectorAll("[data-pay-month]").forEach((cb) => {
+        cb.addEventListener("change", () => {
+          const idx = Number(cb.dataset.payMonth);
+          syncAmountFromSelection(idx, list[idx]);
         });
       });
 
@@ -1050,6 +1121,11 @@
             showToast("Please enter an amount more than R0.");
             return;
           }
+
+          const checkedMonths = Array.from(resultsEl.querySelectorAll(`[data-pay-month="${idx}"]:checked`));
+          const periodsPaid = checkedMonths.map((el) => el.value);
+          const monthLabels = checkedMonths.map((el) => el.dataset.monthLabel).filter(Boolean);
+
           if (method === "cash" && !cashupLocked) {
             drawerCashZar += amt;
             updateCashKpis();
@@ -1060,12 +1136,13 @@
           }
           saveLocalMembers();
 
-          const payLabel =
+          const baseLabel =
             payType === "joining_and_premium"
-              ? "Joining Fee + 1st Month Premium"
+              ? "Joining Fee + Premium"
               : payType === "joining_only"
                 ? "Joining Fee"
                 : "Monthly Premium";
+          const payLabel = monthLabels.length ? `${baseLabel} (${monthLabels.join(", ")})` : baseLabel;
           const smsPaymentType = mapSmsPaymentType(payType);
 
           const rcpNo = `RCP-${Date.now().toString().slice(-5)}`;
@@ -1076,6 +1153,7 @@
             policyNumber: m.policyNumber,
             phone: m.phone || "",
             periodCovered: payLabel,
+            periodsPaid,
             smsPaymentType,
             amountZar: amt,
             method,
@@ -1106,7 +1184,7 @@
             payment_type: payType,
             amount_zar: amt,
             payment_method: method,
-            period_covered: payLabel,
+            period_covered: periodsPaid.length ? periodsPaid.join(",") : payLabel,
             recorded_by: session.displayName,
             branch_code: session.branchCode
           };
@@ -1116,7 +1194,8 @@
             receiptNumber: rcpNo,
             amount: amt,
             phone: m.phone,
-            paymentType: smsPaymentType
+            paymentType: smsPaymentType,
+            periodsPaid
           };
 
           let ledgerOk = false;
@@ -1124,7 +1203,13 @@
             try {
               await recordLedgerEntryCloud(ledgerPayload);
               if (joiningUpdated) await syncMemberToCloud(m);
-              logAudit("CREATE", "ledger_entry", rcpNo, { policyNumber: m.policyNumber, amountZar: amt, method, payType });
+              logAudit("CREATE", "ledger_entry", rcpNo, {
+                policyNumber: m.policyNumber,
+                amountZar: amt,
+                method,
+                payType,
+                periodsPaid
+              });
               ledgerOk = true;
             } catch {}
           }
