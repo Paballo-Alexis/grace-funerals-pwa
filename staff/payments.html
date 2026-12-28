@@ -499,6 +499,8 @@
     } from "../assets/js/cloud-store.js";
 
     const SUPABASE_FUNCTIONS_URL = "https://lruesfcfituexpmgpmru.supabase.co/functions/v1";
+    // Replace with the exact public anon key from assets/js/cloud-store.js (never a service_role key)
+    const SUPABASE_ANON_KEY = "<YOUR_SUPABASE_ANON_KEY>";
 
     const session = requireRole(["staff", "admin"], { loginPath: "../staff-login.html" });
     if (!session) throw new Error("Redirecting unauthenticated user");
@@ -521,24 +523,7 @@
     const SYNC_QUEUE_KEY = "grace_funerals_sync_queue_v1";
     const OWNER_WA_NUMBER = "27797905124";
 
-    const initialMembers = [
-      {
-        clientId: "OSFS241449",
-        barcodeValue: "OSFS241449",
-        mku: "OSFS241449",
-        policyNumber: "GFS0001193",
-        fullName: "MOLELEKI GABRIEL FULUMANE",
-        idOrPassport: "8005057000080",
-        phone: "+27739492199",
-        packageName: "Plan A M&S Less than 65yrs",
-        monthlyPremiumZar: 200,
-        joiningFeeZar: 100,
-        joiningFeePaid: true,
-        status: "in_arrears",
-        waitingPeriodEnd: "2027-05-23",
-        dependants: []
-      }
-    ];
+    const initialMembers = [];
 
     function normalizeMembers(rawList) {
       return (rawList || []).map((m) => ({
@@ -680,9 +665,14 @@
     }
 
     async function invokeSendPaymentSms(payload) {
+      const headers = { "Content-Type": "application/json" };
+      if (SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.includes("<YOUR_SUPABASE_ANON_KEY>")) {
+        headers["apikey"] = SUPABASE_ANON_KEY;
+        headers["Authorization"] = `Bearer ${SUPABASE_ANON_KEY}`;
+      }
       const res = await fetch(`${SUPABASE_FUNCTIONS_URL}/send-payment-sms`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify(payload)
       });
       const data = await res.json().catch(() => ({}));
