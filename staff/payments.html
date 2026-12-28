@@ -82,6 +82,8 @@
       font-weight: 600;
       font-size: 0.8rem;
     }
+    .net-pill-online { background: #dcfce7; color: #166534; border-color: #86efac; }
+    .net-pill-offline { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
 
     .btn {
       display: inline-flex;
@@ -102,6 +104,53 @@
     .btn-outline { background: rgba(255, 255, 255, 0.94); color: var(--color-royal); border-color: var(--border-warm); }
     .btn-sm { padding: 7px 13px; font-size: 0.82rem; }
 
+    /* Sync Drawer / Progress Bar */
+    .sync-drawer {
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-card);
+      padding: 16px 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-soft);
+    }
+    .sync-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .sync-title {
+      font-family: var(--font-title);
+      font-weight: 700;
+      color: var(--color-royal);
+      font-size: 0.98rem;
+    }
+    .sync-bar-track {
+      width: 100%;
+      height: 10px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-subtle);
+      overflow: hidden;
+      margin-top: 10px;
+      border: 1px solid var(--border-warm);
+    }
+    .sync-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: #16a34a;
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+    .sync-bar-fill.pending { background: #d97706; }
+    .sync-metrics {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: var(--color-brown-muted);
+    }
+
     .page-head { padding: 26px 0 16px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: flex-end; }
     .eyebrow {
       font-family: var(--font-cursive);
@@ -113,12 +162,7 @@
     h1 { font-family: var(--font-title); font-size: clamp(1.75rem, 3.2vw, 2.2rem); color: var(--color-royal); font-weight: 700; }
     .muted { color: var(--color-brown-muted); font-size: 0.95rem; }
 
-    .jump-bar {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 18px;
-    }
+    .jump-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
     .jump-bar a {
       padding: 7px 14px;
       border-radius: var(--radius-pill);
@@ -130,10 +174,7 @@
       font-size: 0.82rem;
       font-weight: 600;
     }
-    .jump-bar a:hover {
-      background: var(--color-royal);
-      color: #ffffff;
-    }
+    .jump-bar a:hover { background: var(--color-royal); color: #ffffff; }
 
     .kpi-grid {
       display: grid;
@@ -299,6 +340,7 @@
       <div class="nav-actions">
         <a class="btn btn-primary btn-sm" href="./dashboard.html">Staff Admin Desk</a>
         <span class="staff-pill" id="staff-session-info">Loading session...</span>
+        <span class="staff-pill net-pill-online" id="net-status-pill">Online</span>
         <span class="staff-pill" id="cloud-status-pill" style="background:var(--bg-subtle);border-color:var(--border-warm);">Checking Cloud...</span>
         <button type="button" class="btn btn-outline btn-sm" id="logout-btn">Sign Out</button>
       </div>
@@ -310,7 +352,7 @@
       <div>
         <div class="eyebrow">Counter Collections &amp; Drawer Reconciliation</div>
         <h1>Payments &amp; Cash-Up Desk</h1>
-        <p class="muted">Focused linear workspace for taking member payments, printing thermal receipts, balancing cash, and sending daily totals.</p>
+        <p class="muted">Focused linear workspace for taking member payments, printing thermal receipts, sending SMS receipts, and balancing cash.</p>
       </div>
       <div>
         <select id="paper-width-select" aria-label="Thermal paper width">
@@ -319,6 +361,25 @@
         </select>
       </div>
     </div>
+
+    <!-- Offline Sync Progress Drawer -->
+    <section class="sync-drawer" aria-label="Cloud and SMS Sync Status">
+      <div class="sync-top">
+        <div>
+          <div class="sync-title" id="sync-headline">All synced to cloud &amp; SMS sent</div>
+          <div class="muted" id="sync-subtext" style="font-size:0.86rem;">Ready for counter collections.</div>
+        </div>
+        <button type="button" class="btn btn-gold btn-sm" id="sync-now-btn">Sync Now</button>
+      </div>
+      <div class="sync-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+        <div class="sync-bar-fill" id="sync-bar-fill"></div>
+      </div>
+      <div class="sync-metrics">
+        <span id="sync-metric-ledger">Ledger queued: 0</span>
+        <span id="sync-metric-members">Accounts queued: 0</span>
+        <span id="sync-metric-sms">SMS queued: 0</span>
+      </div>
+    </section>
 
     <nav class="jump-bar" aria-label="Jump to section">
       <a href="#sec-payments">Find Member &amp; Pay</a>
@@ -346,7 +407,7 @@
       <!-- Member Lookup & Payment Recording -->
       <section class="card" id="sec-payments">
         <h2>Find Member &amp; Record Payment</h2>
-        <p class="muted">Search by member name, ID, or policy number, record cash/EFT/card payments, and print a thermal receipt.</p>
+        <p class="muted">Search by member name, ID, or policy number, record cash/EFT/card payments, print a thermal receipt, and dispatch SMS.</p>
         <div class="search-row">
           <div class="search-box-wrap">
             <input
@@ -368,7 +429,7 @@
       <!-- Recent Receipts Log -->
       <section class="card" id="sec-receipts">
         <h2>Recent Payments &amp; Receipts</h2>
-        <p class="muted">Payments recorded during this session for quick cash-up verification.</p>
+        <p class="muted">Payments recorded during this session with live SMS receipt delivery status.</p>
         <ul class="queue-list" id="recent-payments-list">
           <li class="queue-item"><span class="muted">No payments recorded yet in this session.</span></li>
         </ul>
@@ -437,6 +498,8 @@
       writeAuditLogCloud
     } from "../assets/js/cloud-store.js";
 
+    const SUPABASE_FUNCTIONS_URL = "https://lruesfcfituexpmgpmru.supabase.co/functions/v1";
+
     const session = requireRole(["staff", "admin"], { loginPath: "../staff-login.html" });
     if (!session) throw new Error("Redirecting unauthenticated user");
 
@@ -455,6 +518,7 @@
     const MEMBERS_STORAGE_KEY = "grace_funerals_members_v1";
     const PAYMENTS_STORAGE_KEY = "grace_funerals_payments_v1";
     const CALLBACKS_STORAGE_KEY = "grace_funerals_callbacks_v1";
+    const SYNC_QUEUE_KEY = "grace_funerals_sync_queue_v1";
     const OWNER_WA_NUMBER = "27797905124";
 
     const initialMembers = [
@@ -513,11 +577,30 @@
       try { localStorage.setItem(PAYMENTS_STORAGE_KEY, JSON.stringify(list)); } catch {}
     }
 
+    function loadSyncQueue() {
+      try {
+        const q = JSON.parse(localStorage.getItem(SYNC_QUEUE_KEY) || "{}");
+        return {
+          ledger: Array.isArray(q.ledger) ? q.ledger : [],
+          members: Array.isArray(q.members) ? q.members : [],
+          sms: Array.isArray(q.sms) ? q.sms : []
+        };
+      } catch {
+        return { ledger: [], members: [], sms: [] };
+      }
+    }
+
+    function saveSyncQueue(q) {
+      try { localStorage.setItem(SYNC_QUEUE_KEY, JSON.stringify(q)); } catch {}
+    }
+
     let members = loadLocalMembers();
     let paymentsLog = loadPayments();
+    let syncQueue = loadSyncQueue();
     let drawerCashZar = 0;
     let receiptCount = 0;
     let cashupLocked = false;
+    let isSyncing = false;
 
     const toastEl = document.getElementById("action-toast");
     const resultsEl = document.getElementById("lookup-results");
@@ -528,6 +611,60 @@
     function showToast(msg) {
       toastEl.textContent = msg;
       toastEl.classList.add("show");
+    }
+
+    function mapSmsPaymentType(payType) {
+      if (payType === "joining_only") return "joining_fee";
+      if (payType === "joining_and_premium") return "mixed";
+      return "premium";
+    }
+
+    function updateNetworkPill() {
+      const pill = document.getElementById("net-status-pill");
+      const online = navigator.onLine;
+      pill.textContent = online ? "Online" : "Offline";
+      pill.classList.toggle("net-pill-online", online);
+      pill.classList.toggle("net-pill-offline", !online);
+    }
+
+    function renderSyncDrawer() {
+      const ledgerPending = syncQueue.ledger.length;
+      const memberPending = syncQueue.members.length;
+      const smsPending = syncQueue.sms.length;
+      const totalPending = ledgerPending + memberPending + smsPending;
+
+      document.getElementById("sync-metric-ledger").textContent = `Ledger queued: ${ledgerPending}`;
+      document.getElementById("sync-metric-members").textContent = `Accounts queued: ${memberPending}`;
+      document.getElementById("sync-metric-sms").textContent = `SMS queued: ${smsPending}`;
+
+      const barFill = document.getElementById("sync-bar-fill");
+      const headline = document.getElementById("sync-headline");
+      const subtext = document.getElementById("sync-subtext");
+
+      if (isSyncing) {
+        barFill.style.width = "65%";
+        barFill.classList.add("pending");
+        headline.textContent = "Syncing to cloud & dispatching SMS...";
+        subtext.textContent = "Keep this screen open until all queues hit 0.";
+        return;
+      }
+
+      if (totalPending === 0) {
+        barFill.style.width = "100%";
+        barFill.classList.remove("pending");
+        headline.textContent = "All synced to cloud & SMS sent";
+        subtext.textContent = navigator.onLine
+          ? "No pending payments, accounts, or SMS receipts."
+          : "Offline, but no pending items are waiting.";
+      } else {
+        const pct = Math.max(12, Math.min(92, Math.round(100 - totalPending * 15)));
+        barFill.style.width = `${pct}%`;
+        barFill.classList.add("pending");
+        headline.textContent = `${totalPending} item${totalPending === 1 ? "" : "s"} waiting to sync`;
+        subtext.textContent = navigator.onLine
+          ? "Tap Sync Now to retry cloud uploads and SMS receipts."
+          : "Reception is low/offline. Step outside for signal, then tap Sync Now.";
+      }
     }
 
     function logAudit(action, entityType, entityId, details = {}) {
@@ -542,6 +679,28 @@
       });
     }
 
+    async function invokeSendPaymentSms(payload) {
+      const res = await fetch(`${SUPABASE_FUNCTIONS_URL}/send-payment-sms`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data?.ok === false) {
+        throw new Error(data?.message || `SMS HTTP ${res.status}`);
+      }
+      return data;
+    }
+
+    function updateReceiptSmsStatus(receiptNumber, smsStatus, smsNote = "") {
+      const item = paymentsLog.find((p) => p.receiptNumber === receiptNumber);
+      if (!item) return;
+      item.smsStatus = smsStatus;
+      item.smsNote = smsNote;
+      savePayments(paymentsLog);
+      renderRecentPayments();
+    }
+
     function renderRecentPayments() {
       const listEl = document.getElementById("recent-payments-list");
       document.getElementById("kpi-receipt-count").textContent = String(receiptCount);
@@ -549,15 +708,124 @@
         listEl.innerHTML = `<li class="queue-item"><span class="muted">No payments recorded yet.</span></li>`;
         return;
       }
-      listEl.innerHTML = paymentsLog.slice(0, 10).map((p) => `
-        <li class="queue-item" style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;">
-          <div>
-            <strong>${p.memberName}</strong> <span class="muted">(${p.policyNumber})</span>
-            <div class="muted" style="font-size:0.84rem;">Receipt ${p.receiptNumber} • ${p.periodCovered} • ${String(p.method || "").toUpperCase()}</div>
-          </div>
-          <strong>R${Number(p.amountZar || 0).toFixed(2)}</strong>
-        </li>
-      `).join("");
+      listEl.innerHTML = paymentsLog.slice(0, 12).map((p) => {
+        const status = p.smsStatus || "pending";
+        const badgeCls =
+          status === "sent" || status === "opted_out"
+            ? "badge-active"
+            : status === "queued"
+              ? "badge-warn"
+              : "badge-lapsed";
+        const label =
+          status === "sent"
+            ? "SMS Sent"
+            : status === "opted_out"
+              ? "SMS Opted Out"
+              : status === "queued"
+                ? "SMS Queued"
+                : "SMS Failed";
+        const retryBtn =
+          status === "queued" || status === "failed"
+            ? `<button type="button" class="btn btn-outline btn-sm" data-retry-sms="${p.receiptNumber}">Retry SMS</button>`
+            : "";
+
+        return `
+          <li class="queue-item" style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:center;">
+            <div>
+              <strong>${p.memberName}</strong> <span class="muted">(${p.policyNumber})</span>
+              <div class="muted" style="font-size:0.84rem;">Receipt ${p.receiptNumber} • ${p.periodCovered} • ${String(p.method || "").toUpperCase()}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span class="badge ${badgeCls}">${label}</span>
+              ${retryBtn}
+              <strong>R${Number(p.amountZar || 0).toFixed(2)}</strong>
+            </div>
+          </li>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll("[data-retry-sms]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const rcpNo = btn.dataset.retrySms;
+          const entry = paymentsLog.find((p) => p.receiptNumber === rcpNo);
+          if (!entry) return;
+          const smsPayload = {
+            policyNumber: entry.policyNumber,
+            receiptNumber: entry.receiptNumber,
+            amount: entry.amountZar,
+            phone: entry.phone,
+            paymentType: entry.smsPaymentType || "premium"
+          };
+          try {
+            const out = await invokeSendPaymentSms(smsPayload);
+            syncQueue.sms = syncQueue.sms.filter((s) => s.receiptNumber !== rcpNo);
+            saveSyncQueue(syncQueue);
+            renderSyncDrawer();
+            updateReceiptSmsStatus(rcpNo, out?.skipped ? "opted_out" : "sent");
+            showToast(`SMS receipt ${rcpNo} sent.`);
+          } catch (err) {
+            updateReceiptSmsStatus(rcpNo, "failed", err.message);
+            showToast(`SMS retry failed for ${rcpNo}: ${err.message}`);
+          }
+        });
+      });
+    }
+
+    async function flushSyncQueue() {
+      if (isSyncing) return;
+      const total = syncQueue.ledger.length + syncQueue.members.length + syncQueue.sms.length;
+      if (!total) {
+        renderSyncDrawer();
+        return;
+      }
+      if (!navigator.onLine || !isSupabaseReady()) {
+        renderSyncDrawer();
+        showToast("Still offline — items remain safely queued.");
+        return;
+      }
+
+      isSyncing = true;
+      renderSyncDrawer();
+
+      const remainingLedger = [];
+      for (const row of syncQueue.ledger) {
+        try {
+          await recordLedgerEntryCloud(row);
+        } catch {
+          remainingLedger.push(row);
+        }
+      }
+      syncQueue.ledger = remainingLedger;
+
+      const remainingMembers = [];
+      for (const m of syncQueue.members) {
+        try {
+          await syncMemberToCloud(m);
+        } catch {
+          remainingMembers.push(m);
+        }
+      }
+      syncQueue.members = remainingMembers;
+
+      const remainingSms = [];
+      for (const sms of syncQueue.sms) {
+        try {
+          const out = await invokeSendPaymentSms(sms);
+          updateReceiptSmsStatus(sms.receiptNumber, out?.skipped ? "opted_out" : "sent");
+        } catch {
+          remainingSms.push(sms);
+        }
+      }
+      syncQueue.sms = remainingSms;
+
+      saveSyncQueue(syncQueue);
+      isSyncing = false;
+      renderSyncDrawer();
+      showToast(
+        syncQueue.ledger.length + syncQueue.members.length + syncQueue.sms.length === 0
+          ? "All queued payments, accounts, and SMS receipts synced."
+          : "Partial sync complete — some items are still waiting on signal."
+      );
     }
 
     function buildOwnerWhatsappSummary() {
@@ -639,7 +907,6 @@
               height: 36,
               margin: 2
             });
-            return;
           } catch {}
         }
       });
@@ -797,7 +1064,8 @@
             drawerCashZar += amt;
             updateCashKpis();
           }
-          if (payType === "joining_and_premium" || payType === "joining_only") {
+          const joiningUpdated = payType === "joining_and_premium" || payType === "joining_only";
+          if (joiningUpdated) {
             m.joiningFeePaid = true;
           }
           saveLocalMembers();
@@ -808,6 +1076,7 @@
               : payType === "joining_only"
                 ? "Joining Fee"
                 : "Monthly Premium";
+          const smsPaymentType = mapSmsPaymentType(payType);
 
           const rcpNo = `RCP-${Date.now().toString().slice(-5)}`;
           receiptCount += 1;
@@ -815,9 +1084,12 @@
             receiptNumber: rcpNo,
             memberName: m.fullName,
             policyNumber: m.policyNumber,
+            phone: m.phone || "",
             periodCovered: payLabel,
+            smsPaymentType,
             amountZar: amt,
             method,
+            smsStatus: "queued",
             date: new Date().toISOString().slice(0, 10)
           });
           savePayments(paymentsLog);
@@ -838,25 +1110,63 @@
           });
           renderResults(searchMemberRecords(members, lookupInput.value));
 
-          try {
-            await recordLedgerEntryCloud({
-              receipt_number: rcpNo,
-              policy_number: m.policyNumber,
-              payment_type: payType,
-              amount_zar: amt,
-              payment_method: method,
-              period_covered: payLabel,
-              recorded_by: session.displayName,
-              branch_code: session.branchCode
-            });
-            if (m.joiningFeePaid) {
-              await syncMemberToCloud(m);
-            }
-            logAudit("CREATE", "ledger_entry", rcpNo, { policyNumber: m.policyNumber, amountZar: amt, method, payType });
-            showToast(`Saved R${amt.toFixed(2)} (${payLabel} • ${method}) for ${m.fullName} • Receipt ${rcpNo}.`);
-          } catch (err) {
-            showToast(`Receipt ${rcpNo} printed locally; cloud sync pending (${err.message}).`);
+          const ledgerPayload = {
+            receipt_number: rcpNo,
+            policy_number: m.policyNumber,
+            payment_type: payType,
+            amount_zar: amt,
+            payment_method: method,
+            period_covered: payLabel,
+            recorded_by: session.displayName,
+            branch_code: session.branchCode
+          };
+
+          const smsPayload = {
+            policyNumber: m.policyNumber,
+            receiptNumber: rcpNo,
+            amount: amt,
+            phone: m.phone,
+            paymentType: smsPaymentType
+          };
+
+          let ledgerOk = false;
+          if (isSupabaseReady() && navigator.onLine) {
+            try {
+              await recordLedgerEntryCloud(ledgerPayload);
+              if (joiningUpdated) await syncMemberToCloud(m);
+              logAudit("CREATE", "ledger_entry", rcpNo, { policyNumber: m.policyNumber, amountZar: amt, method, payType });
+              ledgerOk = true;
+            } catch {}
           }
+          if (!ledgerOk) {
+            syncQueue.ledger.push(ledgerPayload);
+            if (joiningUpdated) syncQueue.members.push(m);
+          }
+
+          let smsStatus = "queued";
+          if (navigator.onLine) {
+            try {
+              const out = await invokeSendPaymentSms(smsPayload);
+              smsStatus = out?.skipped ? "opted_out" : "sent";
+            } catch {
+              smsStatus = "failed";
+              syncQueue.sms.push(smsPayload);
+            }
+          } else {
+            syncQueue.sms.push(smsPayload);
+          }
+
+          saveSyncQueue(syncQueue);
+          renderSyncDrawer();
+          updateReceiptSmsStatus(rcpNo, smsStatus);
+
+          const smsMsg =
+            smsStatus === "sent"
+              ? "SMS sent"
+              : smsStatus === "opted_out"
+                ? "SMS skipped (opted out)"
+                : "SMS queued";
+          showToast(`Saved R${amt.toFixed(2)} for ${m.fullName} • Receipt ${rcpNo} • ${smsMsg}.`);
         });
       });
     }
@@ -942,6 +1252,13 @@
       showToast(`Cash count saved by ${session.displayName}: System R${drawerCashZar.toFixed(2)}, Counted R${counted.toFixed(2)} — ${diffLabel}.`);
     });
 
+    document.getElementById("sync-now-btn").addEventListener("click", flushSyncQueue);
+    window.addEventListener("online", () => {
+      updateNetworkPill();
+      flushSyncQueue();
+    });
+    window.addEventListener("offline", updateNetworkPill);
+
     ["sum-cash", "sum-risk", "sum-callbacks"].forEach((id) => {
       document.getElementById(id)?.addEventListener("change", buildOwnerWhatsappSummary);
     });
@@ -962,11 +1279,14 @@
       }
     }
 
+    updateNetworkPill();
     updateCashKpis();
     renderRecentPayments();
+    renderSyncDrawer();
     renderResults(members);
     buildOwnerWhatsappSummary();
     hydrateFromCloud();
+    if (navigator.onLine) flushSyncQueue();
   </script>
 </body>
 </html>
