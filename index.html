@@ -345,6 +345,26 @@
       gap: 5px;
     }
 
+    /* Groceries Add-On Banner */
+    .addon-banner {
+      margin-top: 20px;
+      padding: 22px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+      border: 1px solid rgba(184, 146, 74, 0.55);
+      background: linear-gradient(145deg, rgba(255, 252, 245, 0.95) 0%, rgba(247, 241, 227, 0.9) 100%);
+    }
+    .addon-banner h3 {
+      font-family: var(--font-title);
+      font-size: 1.45rem;
+      color: var(--color-royal);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
     /* Callback form */
     .callback-wrap {
       padding: 28px 30px;
@@ -635,6 +655,19 @@
           </a>
         </article>
       </div>
+
+      <!-- Optional Groceries Add-On (Separate Ledger) -->
+      <div class="mist-card addon-banner" id="groceries-addon">
+        <div>
+          <div class="pkg-tag">New · Optional Monthly Add-On</div>
+          <h3>Groceries Add-On — R20.00 / month</h3>
+          <p class="muted">Optional grocery contribution separate from your monthly policy premium, recorded in its own dedicated Groceries Ledger at our Matatiele counter desk.</p>
+        </div>
+        <a href="#callback" class="btn btn-gold">
+          <span>Enquire Groceries</span>
+          <span class="arrow-badge">→</span>
+        </a>
+      </div>
     </section>
 
     <section id="callback">
@@ -651,6 +684,7 @@
             <option value="Plan A">Plan A (From R100/mo · Main from R200/mo)</option>
             <option value="Plan B">Plan B (From R90/mo)</option>
             <option value="Plan C">Plan C (R120/mo)</option>
+            <option value="Groceries Add-On (R20/mo)">Groceries Add-On (R20.00/mo · Optional)</option>
             <option value="R50,000 Non-Member Burial Package">R50,000 Full Burial Facilitation</option>
           </select>
           <button type="submit" class="btn btn-primary">
