@@ -304,17 +304,23 @@
           const data = await res.json().catch(() => ({}));
 
           if (!res.ok || !data.ok) {
-            showError(data.message || "Invalid username or passcode.");
+            showError(data.error || data.message || "Invalid username or passcode.");
             return;
           }
 
-          const role = String(data.role || "staff").toLowerCase() === "admin" ? "admin" : "staff";
+          const srv = data.session && typeof data.session === "object" ? data.session : data;
+          const role = String(srv.role || "staff").toLowerCase() === "admin" ? "admin" : "staff";
+          const identifier = srv.username || srv.identifier || username;
+          const displayName = srv.displayName || srv.display_name || identifier;
+          const branchCode = srv.branchCode || srv.branch_code || "MATATIELE";
+
           saveSessionEverywhere({
+            id: srv.id || "",
             role,
-            displayName: data.displayName || username,
-            identifier: data.identifier || username,
-            branchCode: data.branchCode || "MATATIELE",
-            issuedAt: new Date().toISOString()
+            displayName,
+            identifier,
+            branchCode,
+            issuedAt: srv.authenticatedAt || new Date().toISOString()
           });
 
           window.location.href = role === "admin"
