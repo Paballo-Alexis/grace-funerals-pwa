@@ -182,6 +182,18 @@
     .dropdown-item:hover { background: var(--bg-subtle); }
     .dropdown-sub { font-size: 0.82rem; color: var(--color-brown-muted); }
 
+    .results-meta {
+      margin-top: 10px;
+      font-size: 0.86rem;
+      color: var(--color-brown-muted);
+    }
+    .results-scroll {
+      max-height: 620px;
+      overflow-y: auto;
+      padding-right: 4px;
+      margin-top: 4px;
+    }
+
     .form-2col {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -397,7 +409,7 @@
 
     <section class="kpi-grid">
       <div class="kpi">
-        <div class="label">Active Policies Shown</div>
+        <div class="label">Matching Policies</div>
         <div class="val" id="kpi-member-count">0</div>
       </div>
       <div class="kpi">
@@ -488,7 +500,7 @@
       <!-- 2. Member Lookup, Editing & Dependant Linking -->
       <section class="card" id="sec-dependants">
         <h2>Policy Lookup, Details Edit &amp; Family Dependants</h2>
-        <p class="muted">Search by name, ID, location, or policy number. Staff can edit member details &amp; location (Client ID and ID/Passport stay locked).</p>
+        <p class="muted">Search by name, ID, location, or policy number. Shows the latest 10 matching clients in a scrollable list; staff can edit member details &amp; location (Client ID and ID/Passport stay locked).</p>
         <div class="search-row">
           <div class="search-box-wrap">
             <input
@@ -501,9 +513,10 @@
             <ul class="dropdown-list" id="lookup-dropdown" role="listbox" aria-label="Matching members"></ul>
           </div>
           <button type="button" class="btn btn-primary" id="search-btn">Search</button>
-          <button type="button" class="btn btn-outline" id="clear-btn">Show All</button>
+          <button type="button" class="btn btn-outline" id="clear-btn">Show Latest 10</button>
         </div>
-        <div id="lookup-results"></div>
+        <div id="results-meta" class="results-meta"></div>
+        <div id="lookup-results" class="results-scroll"></div>
         <div id="action-toast" class="toast" role="status" aria-live="polite"></div>
       </section>
 
@@ -703,6 +716,7 @@
     const OWNER_WA_NUMBER = "27797905124";
     const FOURTEEN_DAYS_MS = 14 * 24 * 60 * 60 * 1000;
     const JOINING_FEE_ZAR = 200;
+    const MAX_VISIBLE_CLIENTS = 10;
 
     // 2027 revised price list (+R30 Individual <65 under Plan A, +R20 on all other categories)
     const PLANS_2027 = [
@@ -885,6 +899,7 @@
     const editingClientIds = new Set();
 
     const toastEl = document.getElementById("action-toast");
+    const resultsMetaEl = document.getElementById("results-meta");
     const resultsEl = document.getElementById("lookup-results");
     const lookupInput = document.getElementById("lookup-input");
     const dropdownEl = document.getElementById("lookup-dropdown");
@@ -1097,12 +1112,19 @@
       });
     }
 
-    function renderResults(list) {
-      document.getElementById("kpi-member-count").textContent = String(list.length);
-      if (!list.length) {
+    function renderResults(fullList) {
+      const total = fullList.length;
+      document.getElementById("kpi-member-count").textContent = String(total);
+      if (!total) {
+        resultsMetaEl.textContent = "";
         resultsEl.innerHTML = `<p class="muted" style="margin-top:12px;">No matching member or policy found.</p>`;
         return;
       }
+
+      const list = fullList.slice(0, MAX_VISIBLE_CLIENTS);
+      resultsMetaEl.textContent = total > MAX_VISIBLE_CLIENTS
+        ? `Showing latest ${list.length} of ${total} matching clients (scroll list or search to narrow down).`
+        : `Showing ${list.length} client${list.length === 1 ? "" : "s"}.`;
 
       resultsEl.innerHTML = list.map((m, idx) => {
         const isEditing = editingClientIds.has(m.clientId);
