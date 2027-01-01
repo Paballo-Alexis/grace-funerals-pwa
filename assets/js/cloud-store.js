@@ -164,6 +164,7 @@ export async function fetchMembersWithDependantsFromCloud() {
     fullName: r.full_name,
     idOrPassport: r.id_or_passport,
     phone: r.phone,
+    location: r.location || "",
     branchCode: r.branch_code || "MATATIELE",
     packageName: r.package_name,
     monthlyPremiumZar: Number(r.monthly_premium_zar || 0),
@@ -171,6 +172,7 @@ export async function fetchMembersWithDependantsFromCloud() {
     joiningFeePaid: Boolean(r.joining_fee_paid),
     status: r.status || "active",
     waitingPeriodEnd: r.waiting_period_end || "",
+    updatedAt: r.updated_at || "",
     dependants: depsByMember.get(r.client_id) || []
   }));
 }
@@ -213,6 +215,7 @@ export async function findMemberForLoginCloud(identifier) {
     fullName: r.full_name,
     idOrPassport: r.id_or_passport,
     phone: r.phone,
+    location: r.location || "",
     branchCode: r.branch_code || "MATATIELE",
     packageName: r.package_name,
     monthlyPremiumZar: Number(r.monthly_premium_zar || 0),
@@ -220,6 +223,7 @@ export async function findMemberForLoginCloud(identifier) {
     joiningFeePaid: Boolean(r.joining_fee_paid),
     status: r.status || "active",
     waitingPeriodEnd: r.waiting_period_end || "",
+    updatedAt: r.updated_at || "",
     dependants: (depRows || []).map((d) => ({
       depId: d.dep_id,
       fullName: d.full_name,
@@ -238,13 +242,15 @@ export async function syncMemberToCloud(member) {
     full_name: member.fullName,
     id_or_passport: member.idOrPassport,
     phone: member.phone,
+    location: String(member.location || "").trim() || null,
     branch_code: member.branchCode || "MATATIELE",
     package_name: member.packageName,
     monthly_premium_zar: Number(member.monthlyPremiumZar || 0),
     joining_fee_zar: Number(member.joiningFeeZar || 0),
     joining_fee_paid: Boolean(member.joiningFeePaid),
     status: member.status || "active",
-    waiting_period_end: member.waitingPeriodEnd || null
+    waiting_period_end: member.waitingPeriodEnd || null,
+    updated_at: member.updatedAt || new Date().toISOString()
   };
   if (member.pin) {
     payload.pin = String(member.pin).trim();
