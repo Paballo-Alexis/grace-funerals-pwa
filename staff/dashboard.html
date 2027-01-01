@@ -417,6 +417,10 @@
         <div class="val" id="kpi-open-claims">0 Active</div>
       </div>
       <div class="kpi">
+        <div class="label">Groceries Ledger (R20)</div>
+        <div class="val" id="kpi-groceries-total">R0.00</div>
+      </div>
+      <div class="kpi">
         <div class="label">Records Needing Check</div>
         <div class="val" id="kpi-review-count">11 Flagged</div>
       </div>
@@ -518,6 +522,57 @@
         <div id="results-meta" class="results-meta"></div>
         <div id="lookup-results" class="results-scroll"></div>
         <div id="action-toast" class="toast" role="status" aria-live="polite"></div>
+      </section>
+
+      <!-- 2B. Separate Groceries Add-On Ledger (R20.00 / month) -->
+      <section class="card" id="sec-groceries">
+        <h2>Groceries Add-On Ledger (R20.00 / Month)</h2>
+        <p class="muted">Separate digital grocery list kept apart from policy premiums &amp; cash-ups so admin staff can match the written ledger.</p>
+        <form id="grocery-ledger-form" class="form-2col">
+          <div>
+            <label class="field-label" for="gl-policy">Policy Number (Optional)</label>
+            <input id="gl-policy" type="text" placeholder="e.g. GFS0001193" />
+          </div>
+          <div>
+            <label class="field-label" for="gl-member">Member Name</label>
+            <input id="gl-member" type="text" required placeholder="e.g. Moleleki Gabriel Fulumane" />
+          </div>
+          <div>
+            <label class="field-label" for="gl-month">Month Paid (YYYY-MM)</label>
+            <input id="gl-month" type="month" required />
+          </div>
+          <div>
+            <label class="field-label" for="gl-amount">Amount (ZAR)</label>
+            <input id="gl-amount" type="number" step="0.01" min="20" value="20.00" required />
+          </div>
+          <div style="grid-column: 1 / -1; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <button type="submit" class="btn btn-gold btn-sm">+ Record Grocery Payment</button>
+            <a class="btn btn-outline btn-sm" href="./payments.html">Open Payments &amp; Cash-Up Desk</a>
+          </div>
+        </form>
+
+        <div class="plan-toolbar">
+          <label class="field-label" for="gl-filter-month" style="margin:0;">Filter Month:</label>
+          <input id="gl-filter-month" type="month" style="width:auto;" />
+          <button type="button" class="btn btn-outline btn-sm" id="gl-clear-filter-btn">All Months</button>
+          <span class="muted" id="gl-summary-text" style="font-size:0.86rem;">0 entries • R0.00</span>
+        </div>
+
+        <div class="price-table-wrap results-scroll" style="max-height:280px;">
+          <table class="price-table">
+            <thead>
+              <tr>
+                <th>Month</th>
+                <th>Policy #</th>
+                <th>Member</th>
+                <th>Amount</th>
+                <th>Recorded By</th>
+                <th>Slip</th>
+              </tr>
+            </thead>
+            <tbody id="grocery-ledger-body"></tbody>
+          </table>
+        </div>
       </section>
 
       <!-- 3. Funeral Equipment & Fleet Checklist -->
@@ -713,6 +768,7 @@
     const CLAIMS_STORAGE_KEY = "grace_funerals_claims_v1";
     const MEDIA_STORAGE_KEY = "grace_funerals_media_posts_v1";
     const EQUIPMENT_STORAGE_KEY = "grace_funerals_equipment_v1";
+    const GROCERIES_STORAGE_KEY = "grace_funerals_groceries_ledger_v1";
     const OWNER_WA_NUMBER = "27797905124";
     const FOURTEEN_DAYS_MS = 14 * 24 * 60 * 60 * 1000;
     const JOINING_FEE_ZAR = 200;
@@ -893,9 +949,23 @@
       try { localStorage.setItem(EQUIPMENT_STORAGE_KEY, JSON.stringify(list)); } catch {}
     }
 
+    function loadLocalGroceries() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(GROCERIES_STORAGE_KEY) || "[]");
+        return Array.isArray(saved) ? saved : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveLocalGroceries(list) {
+      try { localStorage.setItem(GROCERIES_STORAGE_KEY, JSON.stringify(list)); } catch {}
+    }
+
     let members = loadLocalMembers();
     let claims = loadLocalClaims();
     let equipmentList = loadEquipment();
+    let groceriesList = loadLocalGroceries();
     const editingClientIds = new Set();
 
     const toastEl = document.getElementById("action-toast");
@@ -921,6 +991,119 @@
         details
       });
     }
+
+    // Separate Groceries Ledger (R20.00/mo)
+    const glForm = document.getElementById("grocery-ledger-form");
+    const glMonthInput = document.getElementById("gl-month");
+    const glFilterMonthInput = document.getElementById("gl-filter-month");
+    const glBodyEl = document.getElementById("grocery-ledger-body");
+    const glSummaryEl = document.getElementById("gl-summary-text");
+    const kpiGroceriesEl = document.getElementById("kpi-groceries-total");
+
+    const defaultMonth = new Date().toISOString().slice(0, 7);
+    glMonthInput.value = defaultMonth;
+
+    function renderGroceriesLedger() {
+      const filterMonth = glFilterMonthInput.value.trim();
+      const filtered = filterMonth
+        ? groceriesList.filter((row) => row.month_paid === filterMonth)
+        : groceriesList;
+
+      const totalZar = filtered.reduce((sum, row) => sum + Number(row.amount_zar || 20), 0);
+      const allTotalZar = groceriesList.reduce((sum, row) => sum + Number(row.amount_zar || 20), 0);
+
+      kpiGroceriesEl.textContent = `R${allTotalZar.toFixed(2)}`;
+      glSummaryEl.textContent = `${filtered.length} entr${filtered.length === 1 ? "y" : "ies"} • R${totalZar.toFixed(2)}`;
+
+      if (!filtered.length) {
+        glBodyEl.innerHTML = `<tr><td colspan="6" class="muted">No grocery entries recorded yet.</td></tr>`;
+        return;
+      }
+
+      glBodyEl.innerHTML = filtered.map((row, idx) => `
+        <tr>
+          <td>${row.month_paid}</td>
+          <td>${row.policy_number || "—"}</td>
+          <td><strong>${row.member_name}</strong></td>
+          <td>R${Number(row.amount_zar || 20).toFixed(2)}</td>
+          <td>${row.recorded_by || session.displayName}</td>
+          <td><button type="button" class="btn btn-outline btn-sm" data-gl-print="${idx}">Slip</button></td>
+        </tr>
+      `).join("");
+
+      glBodyEl.querySelectorAll("[data-gl-print]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const entry = filtered[Number(btn.dataset.glPrint)];
+          printThermalSlip({
+            widthMm: Number(paperSelect.value),
+            slipType: "receipt",
+            branchCode: entry.branch_code || session.branchCode,
+            fullName: entry.member_name,
+            policyNumber: entry.policy_number || "GROCERY-ADDON",
+            packageName: `Groceries Add-On (${entry.month_paid})`,
+            amountPaidZar: Number(entry.amount_zar || 20).toFixed(2)
+          });
+          showToast(`Printed grocery slip for ${entry.member_name} (${entry.month_paid}).`);
+        });
+      });
+    }
+
+    async function trySyncGroceryCloud(entry) {
+      const cfg = window.SUPABASE_CONFIG;
+      if (!cfg || !cfg.url || !cfg.anonKey) return false;
+      const res = await fetch(`${cfg.url}/rest/v1/groceries_ledger`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: cfg.anonKey,
+          Authorization: `Bearer ${cfg.anonKey}`,
+          Prefer: "return=minimal"
+        },
+        body: JSON.stringify(entry)
+      });
+      return res.ok;
+    }
+
+    glForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const policyNumber = document.getElementById("gl-policy").value.trim();
+      const memberName = document.getElementById("gl-member").value.trim();
+      const monthPaid = document.getElementById("gl-month").value.trim();
+      const amountZar = Math.max(20, Number(document.getElementById("gl-amount").value || 20));
+
+      const entry = {
+        policy_number: policyNumber || null,
+        member_name: memberName,
+        amount_zar: amountZar,
+        month_paid: monthPaid,
+        branch_code: session.branchCode || "MATATIELE",
+        recorded_by: session.displayName || session.identifier || "staff",
+        created_at: new Date().toISOString()
+      };
+
+      groceriesList.unshift(entry);
+      saveLocalGroceries(groceriesList);
+      renderGroceriesLedger();
+      glForm.reset();
+      glMonthInput.value = monthPaid || defaultMonth;
+      document.getElementById("gl-amount").value = "20.00";
+
+      try {
+        const synced = await trySyncGroceryCloud(entry);
+        logAudit("CREATE", "groceries_ledger", policyNumber || memberName, { monthPaid, amountZar, synced });
+        showToast(synced
+          ? `Recorded R${amountZar.toFixed(2)} grocery payment for ${memberName} (${monthPaid}) in cloud.`
+          : `Recorded R${amountZar.toFixed(2)} grocery payment for ${memberName} (${monthPaid}) locally.`);
+      } catch {
+        showToast(`Recorded R${amountZar.toFixed(2)} grocery payment for ${memberName} locally.`);
+      }
+    });
+
+    glFilterMonthInput.addEventListener("change", renderGroceriesLedger);
+    document.getElementById("gl-clear-filter-btn").addEventListener("click", () => {
+      glFilterMonthInput.value = "";
+      renderGroceriesLedger();
+    });
 
     // 1-minute ephemeral PIN reveal banner (no SMS sent)
     const pinBannerEl = document.getElementById("new-member-pin-banner");
@@ -1810,6 +1993,7 @@
     refreshClaimSelectors();
     renderResults(members);
     renderClaims();
+    renderGroceriesLedger();
     renderEquipmentList();
     renderStaffMediaList();
     hydrateFromCloud();
