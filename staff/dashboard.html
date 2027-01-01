@@ -152,6 +152,7 @@
       font-family: var(--font-body);
       font-size: 0.94rem;
     }
+    input[readonly] { background: #f1efe9; color: var(--color-brown-muted); cursor: not-allowed; }
     .search-row > input, .search-row > select, .search-row > button { width: auto; }
     .search-box-wrap input { width: 100%; }
 
@@ -197,6 +198,56 @@
       margin-bottom: 4px;
     }
 
+    .plan-toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 12px;
+    }
+    .price-table-wrap {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1px solid var(--border-warm);
+      overflow-x: auto;
+    }
+    .price-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+    .price-table th, .price-table td {
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border-warm);
+      text-align: left;
+    }
+    .price-table th { font-family: var(--font-title); color: var(--color-royal); background: var(--bg-subtle); }
+
+    .pin-banner {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: #fef9c3;
+      border: 1px solid #eab308;
+      color: #422006;
+      display: none;
+    }
+    .pin-banner.show { display: block; }
+    .pin-code {
+      font-family: monospace;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      background: #fff;
+      padding: 3px 10px;
+      border-radius: 8px;
+      border: 1px solid #ca8a04;
+      display: inline-block;
+      margin: 0 6px;
+    }
+
     .member-item {
       border: 1px solid var(--border-warm);
       border-radius: 14px;
@@ -212,6 +263,16 @@
     .badge-active { background: #dcfce7; color: #166534; }
     .badge-warn { background: var(--bg-gold-soft); color: var(--color-brown-ink); border: 1px solid var(--color-gold); }
     .badge-lapsed { background: #fee2e2; color: #991b1b; }
+
+    .edit-panel {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px solid var(--color-royal);
+      display: none;
+    }
+    .edit-panel.open { display: block; }
 
     .dep-box {
       margin-top: 12px;
@@ -353,7 +414,7 @@
       <!-- 1. Create New Member Account -->
       <section class="card" id="sec-new-member">
         <h2>Create New Member Account</h2>
-        <p class="muted">Add a new main member with joining fee, monthly premium, 6-month waiting date, login PIN, and account barcode.</p>
+        <p class="muted">Add a new main member with joining fee (R200), 2027 monthly premium, location, 6-month waiting date, 1-minute PIN reveal, and account barcode.</p>
         <form id="new-member-form">
           <div class="form-2col">
             <div>
@@ -369,25 +430,65 @@
               <input id="nm-phone" type="tel" required placeholder="e.g. 079 790 5124" />
             </div>
             <div>
-              <label class="field-label" for="nm-package">Cover Plan, Monthly &amp; Joining Fee</label>
-              <select id="nm-package">
-                <option value="Plan A Individual (<65)|170|100">Plan A Individual (&lt;65) — R170/mo + R100 joining</option>
-                <option value="Plan A M&S (<65)|200|100">Plan A M&amp;S (&lt;65) — R200/mo + R100 joining</option>
-                <option value="Plan B Family|130|100">Plan B Family — R130/mo + R100 joining</option>
-                <option value="Plan C All Ages|100|80">Plan C All Ages — R100/mo + R80 joining</option>
+              <label class="field-label" for="nm-location">Location / Village / Suburb</label>
+              <input id="nm-location" type="text" required placeholder="e.g. Maluti, Matatiele, Cedarville" />
+            </div>
+            <div>
+              <label class="field-label" for="nm-plan-tier">Plan Group</label>
+              <select id="nm-plan-tier">
+                <option value="ALL">All Plans (A, B &amp; C)</option>
+                <option value="A">Plan A (Full Cover)</option>
+                <option value="B">Plan B (No ID Single / Family)</option>
+                <option value="C">Plan C (All Ages)</option>
               </select>
             </div>
+            <div style="grid-column: span 2;">
+              <label class="field-label" for="nm-package">Cover Plan, Monthly &amp; Joining Fee (2027 Revised)</label>
+              <select id="nm-package"></select>
+            </div>
           </div>
+
+          <div class="plan-toolbar">
+            <button type="button" class="btn btn-outline btn-sm" id="toggle-price-list-btn">Show Full 2027 Price List</button>
+            <span class="muted" style="font-size:0.84rem;">Joining Fee: R200.00 • Waiting Period: 6 Months</span>
+          </div>
+
+          <div class="price-table-wrap" id="full-price-list-box" hidden>
+            <table class="price-table">
+              <thead>
+                <tr>
+                  <th>Plan</th>
+                  <th>Category</th>
+                  <th>2027 Monthly</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="full-price-list-body"></tbody>
+            </table>
+          </div>
+
           <div style="margin-top: 14px;">
             <button type="submit" class="btn btn-primary">Create Account &amp; Generate Barcode</button>
           </div>
         </form>
+
+        <div class="pin-banner" id="new-member-pin-banner" role="status" aria-live="polite">
+          <div>
+            <strong>Temporary Account PIN (write in register book — hides in <span id="pin-countdown">60</span>s):</strong>
+            <span class="pin-code" id="revealed-pin-value">------</span>
+            <span id="revealed-pin-meta" class="muted"></span>
+          </div>
+          <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" id="copy-pin-btn">Copy PIN</button>
+            <button type="button" class="btn btn-outline btn-sm" id="hide-pin-btn">Hide Now</button>
+          </div>
+        </div>
       </section>
 
-      <!-- 2. Member Lookup & Dependant Linking -->
+      <!-- 2. Member Lookup, Editing & Dependant Linking -->
       <section class="card" id="sec-dependants">
-        <h2>Policy Lookup &amp; Family Dependants</h2>
-        <p class="muted">Search by name, ID, or policy number to view or link dependants and print member barcode slips.</p>
+        <h2>Policy Lookup, Details Edit &amp; Family Dependants</h2>
+        <p class="muted">Search by name, ID, location, or policy number. Staff can edit member details &amp; location (Client ID and ID/Passport stay locked).</p>
         <div class="search-row">
           <div class="search-box-wrap">
             <input
@@ -395,7 +496,7 @@
               type="search"
               autocomplete="off"
               data-barcode-target="true"
-              placeholder="Type name, ID, or policy # (e.g. GFS0001193)..."
+              placeholder="Type name, ID, location, or policy # (e.g. GFS0001193)..."
             />
             <ul class="dropdown-list" id="lookup-dropdown" role="listbox" aria-label="Matching members"></ul>
           </div>
@@ -601,6 +702,74 @@
     const EQUIPMENT_STORAGE_KEY = "grace_funerals_equipment_v1";
     const OWNER_WA_NUMBER = "27797905124";
     const FOURTEEN_DAYS_MS = 14 * 24 * 60 * 60 * 1000;
+    const JOINING_FEE_ZAR = 200;
+
+    // 2027 revised price list (+R30 Individual <65 under Plan A, +R20 on all other categories)
+    const PLANS_2027 = [
+      { tier: "A", label: "Plan A — Individual (<65 yrs)", monthly: 200, joining: JOINING_FEE_ZAR },
+      { tier: "A", label: "Plan A — Individual (>65 yrs)", monthly: 280, joining: JOINING_FEE_ZAR },
+      { tier: "A", label: "Plan A — Single Parent", monthly: 200, joining: JOINING_FEE_ZAR },
+      { tier: "A", label: "Plan A — Member & Spouse (<65 yrs)", monthly: 220, joining: JOINING_FEE_ZAR },
+      { tier: "A", label: "Plan A — Family (>65 yrs)", monthly: 300, joining: JOINING_FEE_ZAR },
+      { tier: "A", label: "Plan A — Children (>21 yrs)", monthly: 100, joining: JOINING_FEE_ZAR },
+      { tier: "B", label: "Plan B — No ID Single", monthly: 90, joining: JOINING_FEE_ZAR },
+      { tier: "B", label: "Plan B — Family", monthly: 150, joining: JOINING_FEE_ZAR },
+      { tier: "C", label: "Plan C — All Ages (incl. Dependants)", monthly: 120, joining: JOINING_FEE_ZAR }
+    ];
+
+    const planTierSelect = document.getElementById("nm-plan-tier");
+    const packageSelect = document.getElementById("nm-package");
+    const togglePriceListBtn = document.getElementById("toggle-price-list-btn");
+    const fullPriceListBox = document.getElementById("full-price-list-box");
+    const fullPriceListBody = document.getElementById("full-price-list-body");
+
+    function populatePackageSelect(selectedValue = "") {
+      const tier = planTierSelect.value;
+      const filtered = tier === "ALL" ? PLANS_2027 : PLANS_2027.filter((p) => p.tier === tier);
+      packageSelect.innerHTML = filtered.map((p) => {
+        const val = `${p.label}|${p.monthly}|${p.joining}`;
+        return `<option value="${val}">${p.label} — R${p.monthly}/mo + R${p.joining} joining</option>`;
+      }).join("");
+      if (selectedValue && [...packageSelect.options].some((o) => o.value === selectedValue)) {
+        packageSelect.value = selectedValue;
+      }
+    }
+
+    function renderFullPriceList() {
+      fullPriceListBody.innerHTML = PLANS_2027.map((p) => {
+        const val = `${p.label}|${p.monthly}|${p.joining}`;
+        return `
+          <tr>
+            <td>Plan ${p.tier}</td>
+            <td>${p.label.replace(/^Plan [A-C]\s*—\s*/, "")}</td>
+            <td><strong>R${p.monthly}.00</strong></td>
+            <td><button type="button" class="btn btn-outline btn-sm" data-pick-plan="${val}">Select</button></td>
+          </tr>
+        `;
+      }).join("");
+
+      fullPriceListBody.querySelectorAll("[data-pick-plan]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const val = btn.dataset.pickPlan;
+          const tier = val.startsWith("Plan A") ? "A" : val.startsWith("Plan B") ? "B" : "C";
+          planTierSelect.value = "ALL";
+          populatePackageSelect(val);
+          fullPriceListBox.hidden = true;
+          togglePriceListBtn.textContent = "Show Full 2027 Price List";
+          showToast(`Selected ${val.split("|")[0]} (Tier ${tier}).`);
+        });
+      });
+    }
+
+    planTierSelect.addEventListener("change", () => populatePackageSelect());
+    togglePriceListBtn.addEventListener("click", () => {
+      const willOpen = fullPriceListBox.hidden;
+      fullPriceListBox.hidden = !willOpen;
+      togglePriceListBtn.textContent = willOpen ? "Hide Full 2027 Price List" : "Show Full 2027 Price List";
+    });
+
+    populatePackageSelect();
+    renderFullPriceList();
 
     function generateRandomPin() {
       return String(Math.floor(100000 + Math.random() * 900000));
@@ -616,9 +785,10 @@
         fullName: "MOLELEKI GABRIEL FULUMANE",
         idOrPassport: "8005057000080",
         phone: "+27739492199",
-        packageName: "Plan A M&S Less than 65yrs",
-        monthlyPremiumZar: 200,
-        joiningFeeZar: 100,
+        location: "Matatiele",
+        packageName: "Plan A — Member & Spouse (<65 yrs)",
+        monthlyPremiumZar: 220,
+        joiningFeeZar: JOINING_FEE_ZAR,
         joiningFeePaid: true,
         status: "in_arrears",
         waitingPeriodEnd: "2027-05-23",
@@ -650,13 +820,22 @@
       return digits;
     }
 
+    function normalizeZaPhoneDisplay(rawPhone) {
+      const cleaned = String(rawPhone || "").trim().replace(/[^\d+]/g, "");
+      if (!cleaned) return "";
+      if (cleaned.startsWith("+27")) return cleaned;
+      if (cleaned.startsWith("27") && cleaned.length === 11) return `+${cleaned}`;
+      return cleaned;
+    }
+
     function normalizeMembers(rawList) {
       return (rawList || []).map((m) => ({
         ...m,
         barcodeValue: m.barcodeValue || m.clientId,
         mku: m.mku || m.clientId,
         pin: String(m.pin ?? m.passcode ?? m.memberPin ?? m.pin_code ?? "").trim(),
-        joiningFeeZar: Number(m.joiningFeeZar ?? 100),
+        location: String(m.location ?? m.address ?? "").trim(),
+        joiningFeeZar: Number(m.joiningFeeZar ?? JOINING_FEE_ZAR),
         joiningFeePaid: m.joiningFeePaid !== undefined ? Boolean(m.joiningFeePaid) : true,
         dependants: Array.isArray(m.dependants) ? m.dependants : []
       }));
@@ -703,6 +882,7 @@
     let members = loadLocalMembers();
     let claims = loadLocalClaims();
     let equipmentList = loadEquipment();
+    const editingClientIds = new Set();
 
     const toastEl = document.getElementById("action-toast");
     const resultsEl = document.getElementById("lookup-results");
@@ -726,6 +906,49 @@
         details
       });
     }
+
+    // 1-minute ephemeral PIN reveal banner (no SMS sent)
+    const pinBannerEl = document.getElementById("new-member-pin-banner");
+    const pinCodeEl = document.getElementById("revealed-pin-value");
+    const pinMetaEl = document.getElementById("revealed-pin-meta");
+    const pinCountdownEl = document.getElementById("pin-countdown");
+    let pinTimerId = null;
+
+    function hideEphemeralPin() {
+      if (pinTimerId) {
+        clearInterval(pinTimerId);
+        pinTimerId = null;
+      }
+      pinCodeEl.textContent = "------";
+      pinBannerEl.classList.remove("show");
+    }
+
+    function showEphemeralPin(pin, memberLabel) {
+      if (pinTimerId) clearInterval(pinTimerId);
+      let remaining = 60;
+      pinCodeEl.textContent = pin;
+      pinMetaEl.textContent = `for ${memberLabel}`;
+      pinCountdownEl.textContent = String(remaining);
+      pinBannerEl.classList.add("show");
+
+      pinTimerId = setInterval(() => {
+        remaining -= 1;
+        pinCountdownEl.textContent = String(Math.max(0, remaining));
+        if (remaining <= 0) hideEphemeralPin();
+      }, 1000);
+    }
+
+    document.getElementById("copy-pin-btn").addEventListener("click", async () => {
+      const code = pinCodeEl.textContent.trim();
+      if (!code || code === "------") return;
+      try {
+        await navigator.clipboard.writeText(code);
+        showToast("Copied temporary PIN to clipboard.");
+      } catch {
+        showToast(`PIN: ${code}`);
+      }
+    });
+    document.getElementById("hide-pin-btn").addEventListener("click", hideEphemeralPin);
 
     function updateEquipmentWhatsappLink() {
       const sendBtn = document.getElementById("send-equip-wa-btn");
@@ -857,7 +1080,7 @@
         <li class="dropdown-item" role="option" data-pick-idx="${i}">
           <div>
             <strong>${m.fullName}</strong>
-            <div class="dropdown-sub">${m.policyNumber} • ${m.dependants.length} dependant(s)</div>
+            <div class="dropdown-sub">${m.policyNumber} • ${m.location || "No location"} • ${m.dependants.length} dependant(s)</div>
           </div>
           <span class="${statusBadgeClass(m.status)}">${m.status}</span>
         </li>
@@ -882,6 +1105,7 @@
       }
 
       resultsEl.innerHTML = list.map((m, idx) => {
+        const isEditing = editingClientIds.has(m.clientId);
         const depsHtml = m.dependants.length
           ? m.dependants.map((d) => `
               <li class="dep-row">
@@ -899,7 +1123,9 @@
             <div class="member-top">
               <div>
                 <strong>${m.fullName}</strong> <span class="muted">(${m.policyNumber} • ${m.clientId})</span>
-                <div class="muted" style="font-size:0.88rem;">${m.packageName} • Waiting ends: ${m.waitingPeriodEnd} • ${m.phone}</div>
+                <div class="muted" style="font-size:0.88rem;">
+                  ${m.packageName} • Location: <strong>${m.location || "Not set"}</strong> • Waiting ends: ${m.waitingPeriodEnd} • ${m.phone || "No phone"}
+                </div>
               </div>
               <span class="${statusBadgeClass(m.status)}">${m.status}</span>
             </div>
@@ -908,9 +1134,48 @@
               <svg data-barcode="${m.barcodeValue}"></svg>
             </div>
             <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" data-toggle-edit="${m.clientId}">${isEditing ? "Close Edit" : "Edit Details & Location"}</button>
               <button type="button" class="btn btn-outline btn-sm" data-print-slip="${idx}">Print Barcode Slip</button>
               <a class="btn btn-gold btn-sm" href="./payments.html">Go to Payments Desk</a>
             </div>
+
+            <form class="edit-panel ${isEditing ? "open" : ""}" data-edit-member-form="${m.clientId}">
+              <div class="dep-box-title">Edit Member Details (Client ID &amp; ID/Passport Locked)</div>
+              <div class="form-2col" style="margin-top:8px;">
+                <div>
+                  <label class="field-label">Client ID (Locked)</label>
+                  <input type="text" value="${m.clientId}" readonly />
+                </div>
+                <div>
+                  <label class="field-label">ID / Passport # (Locked)</label>
+                  <input type="text" value="${m.idOrPassport || ""}" readonly />
+                </div>
+                <div>
+                  <label class="field-label">Full Name</label>
+                  <input type="text" name="fullName" required value="${m.fullName || ""}" />
+                </div>
+                <div>
+                  <label class="field-label">Cell / WhatsApp Number</label>
+                  <input type="tel" name="phone" value="${m.phone || ""}" placeholder="e.g. 079 790 5124" />
+                </div>
+                <div>
+                  <label class="field-label">Location / Village / Suburb</label>
+                  <input type="text" name="location" value="${m.location || ""}" placeholder="e.g. Maluti, Matatiele" />
+                </div>
+                <div>
+                  <label class="field-label">Status</label>
+                  <select name="status">
+                    <option value="active" ${m.status === "active" ? "selected" : ""}>active</option>
+                    <option value="in_arrears" ${m.status === "in_arrears" ? "selected" : ""}>in_arrears</option>
+                    <option value="lapsed" ${m.status === "lapsed" ? "selected" : ""}>lapsed</option>
+                  </select>
+                </div>
+              </div>
+              <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="submit" class="btn btn-primary btn-sm">Save Changes</button>
+                <button type="button" class="btn btn-outline btn-sm" data-cancel-edit="${m.clientId}">Cancel</button>
+              </div>
+            </form>
 
             <div class="dep-box">
               <div class="dep-box-title">Family Dependants on This Policy (${m.dependants.length})</div>
@@ -931,6 +1196,59 @@
       }).join("");
 
       renderBarcodesInView();
+
+      resultsEl.querySelectorAll("[data-toggle-edit]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const cid = btn.dataset.toggleEdit;
+          if (editingClientIds.has(cid)) editingClientIds.delete(cid);
+          else editingClientIds.add(cid);
+          renderResults(searchMemberRecords(members, lookupInput.value));
+        });
+      });
+
+      resultsEl.querySelectorAll("[data-cancel-edit]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          editingClientIds.delete(btn.dataset.cancelEdit);
+          renderResults(searchMemberRecords(members, lookupInput.value));
+        });
+      });
+
+      resultsEl.querySelectorAll("[data-edit-member-form]").forEach((form) => {
+        form.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const cid = form.dataset.editMemberForm;
+          const member = members.find((item) => item.clientId === cid);
+          if (!member) return;
+
+          const fd = new FormData(form);
+          const nextName = String(fd.get("fullName") || "").trim();
+          if (!nextName) return;
+
+          member.fullName = nextName;
+          member.phone = normalizeZaPhoneDisplay(fd.get("phone"));
+          member.location = String(fd.get("location") || "").trim();
+          member.status = String(fd.get("status") || member.status);
+          member.updatedAt = new Date().toISOString();
+
+          editingClientIds.delete(cid);
+          saveLocalMembers();
+          refreshClaimSelectors();
+          renderResults(searchMemberRecords(members, lookupInput.value));
+
+          try {
+            await syncMemberToCloud(member);
+            logAudit("UPDATE", "policy", member.policyNumber, {
+              clientId: member.clientId,
+              phone: member.phone,
+              location: member.location,
+              status: member.status
+            });
+            showToast(`Updated ${member.fullName} (${member.policyNumber}) — no SMS sent.`);
+          } catch (err) {
+            showToast(`Saved locally; cloud sync pending (${err.message}).`);
+          }
+        });
+      });
 
       resultsEl.querySelectorAll("[data-add-dep-form]").forEach((form) => {
         form.addEventListener("submit", async (e) => {
@@ -1188,10 +1506,11 @@
       e.preventDefault();
       const fullName = document.getElementById("nm-name").value.trim();
       const idOrPassport = document.getElementById("nm-id").value.trim();
-      const phone = document.getElementById("nm-phone").value.trim();
-      const [packageName, monthlyStr, joiningStr] = document.getElementById("nm-package").value.split("|");
-      const monthlyPremiumZar = Number(monthlyStr || 170);
-      const joiningFeeZar = Number(joiningStr || 100);
+      const phone = normalizeZaPhoneDisplay(document.getElementById("nm-phone").value);
+      const location = document.getElementById("nm-location").value.trim();
+      const [packageName, monthlyStr, joiningStr] = packageSelect.value.split("|");
+      const monthlyPremiumZar = Number(monthlyStr || 200);
+      const joiningFeeZar = Number(joiningStr || JOINING_FEE_ZAR);
 
       const suffix = String(Date.now()).slice(-6);
       const clientId = `OSFS${suffix}`;
@@ -1210,6 +1529,7 @@
         fullName,
         idOrPassport,
         phone,
+        location,
         branchCode: session.branchCode,
         packageName,
         monthlyPremiumZar,
@@ -1217,6 +1537,7 @@
         joiningFeePaid: false,
         status: "active",
         waitingPeriodEnd,
+        updatedAt: new Date().toISOString(),
         dependants: []
       };
 
@@ -1224,15 +1545,17 @@
       saveLocalMembers();
       refreshClaimSelectors();
       e.target.reset();
+      populatePackageSelect();
       lookupInput.value = fullName;
       renderResults([created]);
+      showEphemeralPin(generatedPin, `${fullName} (${policyNumber})`);
 
       try {
         await syncMemberToCloud(created);
-        logAudit("CREATE", "policy", policyNumber, { clientId, packageName, joiningFeeZar, monthlyPremiumZar });
-        showToast(`Created ${fullName} (${policyNumber}) with PIN ${generatedPin} in cloud.`);
+        logAudit("CREATE", "policy", policyNumber, { clientId, packageName, location, joiningFeeZar, monthlyPremiumZar });
+        showToast(`Created ${fullName} (${policyNumber}) in cloud.`);
       } catch (err) {
-        showToast(`Created ${fullName} (${policyNumber}) locally with PIN ${generatedPin}; cloud sync pending (${err.message}).`);
+        showToast(`Created ${fullName} (${policyNumber}) locally; cloud sync pending (${err.message}).`);
       }
     });
 
