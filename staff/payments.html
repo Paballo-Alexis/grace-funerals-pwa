@@ -245,6 +245,19 @@
     .dropdown-item:hover { background: var(--bg-subtle); }
     .dropdown-sub { font-size: 0.82rem; color: var(--color-brown-muted); }
 
+    .results-meta {
+      margin-top: 10px;
+      font-size: 0.86rem;
+      color: var(--color-brown-muted);
+    }
+
+    .results-scroll {
+      max-height: 620px;
+      overflow-y: auto;
+      padding-right: 4px;
+      margin-top: 4px;
+    }
+
     .form-2col {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -276,6 +289,16 @@
     .badge-active { background: #dcfce7; color: #166534; }
     .badge-warn { background: var(--bg-gold-soft); color: var(--color-brown-ink); border: 1px solid var(--color-gold); }
     .badge-lapsed { background: #fee2e2; color: #991b1b; }
+
+    .edit-panel {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px solid var(--color-royal);
+      display: none;
+    }
+    .edit-panel.open { display: block; }
 
     .joining-notice {
       margin-top: 8px;
@@ -435,7 +458,7 @@
       <!-- Member Lookup & Payment Recording -->
       <section class="card" id="sec-payments">
         <h2>Find Member &amp; Record Payment</h2>
-        <p class="muted">Search by member name, ID, or policy number, pick months paid, record cash/EFT/card payments, print a receipt, and dispatch SMS.</p>
+        <p class="muted">Shows the <strong>10 latest clients</strong> in a scrollable list so you can easily reach the tools below. Search by name, ID, location, or policy # to find anyone else.</p>
         <div class="search-row">
           <div class="search-box-wrap">
             <input
@@ -443,14 +466,15 @@
               type="search"
               autocomplete="off"
               data-barcode-target="true"
-              placeholder="Type name, ID, or policy # (e.g. GFS0001193)..."
+              placeholder="Type name, ID, location, or policy # (e.g. GFS0001193)..."
             />
             <ul class="dropdown-list" id="lookup-dropdown" role="listbox" aria-label="Matching members"></ul>
           </div>
           <button type="button" class="btn btn-primary" id="search-btn">Search</button>
-          <button type="button" class="btn btn-outline" id="clear-btn">Show All</button>
+          <button type="button" class="btn btn-outline" id="clear-btn">Show Latest 10</button>
         </div>
-        <div id="lookup-results"></div>
+        <div id="results-meta" class="results-meta"></div>
+        <div id="lookup-results" class="results-scroll"></div>
         <div id="action-toast" class="toast" role="status" aria-live="polite"></div>
       </section>
 
@@ -549,15 +573,25 @@
     const CALLBACKS_STORAGE_KEY = "grace_funerals_callbacks_v1";
     const SYNC_QUEUE_KEY = "grace_funerals_sync_queue_v1";
     const OWNER_WA_NUMBER = "27797905124";
+    const MAX_VISIBLE_CLIENTS = 10;
 
     const initialMembers = [];
+
+    function normalizeZaPhoneDisplay(rawPhone) {
+      const cleaned = String(rawPhone || "").trim().replace(/[^\d+]/g, "");
+      if (!cleaned) return "";
+      if (cleaned.startsWith("+27")) return cleaned;
+      if (cleaned.startsWith("27") && cleaned.length === 11) return `+${cleaned}`;
+      return cleaned;
+    }
 
     function normalizeMembers(rawList) {
       return (rawList || []).map((m) => ({
         ...m,
         barcodeValue: m.barcodeValue || m.clientId,
         mku: m.mku || m.clientId,
-        joiningFeeZar: Number(m.joiningFeeZar ?? 100),
+        location: String(m.location ?? m.address ?? "").trim(),
+        joiningFeeZar: Number(m.joiningFeeZar ?? 200),
         joiningFeePaid: m.joiningFeePaid !== undefined ? Boolean(m.joiningFeePaid) : true,
         dependants: Array.isArray(m.dependants) ? m.dependants : []
       }));
@@ -609,6 +643,7 @@
     let members = loadLocalMembers();
     let paymentsLog = loadPayments();
     let syncQueue = loadSyncQueue();
+    const editingClientIds = new Set();
     let drawerCashZar = 0;
     let receiptCount = 0;
     let cashupLocked = false;
@@ -616,6 +651,7 @@
 
     const toastEl = document.getElementById("action-toast");
     const resultsEl = document.getElementById("lookup-results");
+    const resultsMetaEl = document.getElementById("results-meta");
     const lookupInput = document.getElementById("lookup-input");
     const dropdownEl = document.getElementById("lookup-dropdown");
     const paperSelect = document.getElementById("paper-width-select");
@@ -964,7 +1000,7 @@
         <li class="dropdown-item" role="option" data-pick-idx="${i}">
           <div>
             <strong>${m.fullName}</strong>
-            <div class="dropdown-sub">${m.policyNumber} • R${Number(m.monthlyPremiumZar || 0).toFixed(2)}/mo</div>
+            <div class="dropdown-sub">${m.policyNumber} • ${m.location || "No location"} • R${Number(m.monthlyPremiumZar || 0).toFixed(2)}/mo</div>
           </div>
           <span class="${statusBadgeClass(m.status)}">${m.status}</span>
         </li>
@@ -981,15 +1017,23 @@
       });
     }
 
-    function renderResults(list) {
-      if (!list.length) {
+    function renderResults(fullList) {
+      const total = fullList.length;
+      if (!total) {
+        resultsMetaEl.textContent = "";
         resultsEl.innerHTML = `<p class="muted" style="margin-top:12px;">No matching member or policy found.</p>`;
         return;
       }
 
+      const list = fullList.slice(0, MAX_VISIBLE_CLIENTS);
+      resultsMetaEl.textContent = total > MAX_VISIBLE_CLIENTS
+        ? `Showing latest ${list.length} of ${total} clients (scroll list or search to find someone else).`
+        : `Showing ${list.length} client${list.length === 1 ? "" : "s"}.`;
+
       const monthOptions = getRecentMonthOptions(6);
 
       resultsEl.innerHTML = list.map((m, idx) => {
+        const isEditing = editingClientIds.has(m.clientId);
         const needsJoiningFee = !m.joiningFeePaid && Number(m.joiningFeeZar) > 0;
         const defaultPayAmount = needsJoiningFee
           ? Number(m.joiningFeeZar) + Number(m.monthlyPremiumZar)
@@ -1013,7 +1057,9 @@
             <div class="member-top">
               <div>
                 <strong>${m.fullName}</strong> <span class="muted">(${m.policyNumber} • ${m.clientId})</span>
-                <div class="muted" style="font-size:0.88rem;">${m.packageName} • ${m.phone}</div>
+                <div class="muted" style="font-size:0.88rem;">
+                  ${m.packageName} • Location: <strong>${m.location || "Not set"}</strong> • ${m.phone || "No phone"}
+                </div>
               </div>
               <span class="${statusBadgeClass(m.status)}">${m.status}</span>
             </div>
@@ -1028,9 +1074,27 @@
             <div class="barcode-preview" aria-label="Account barcode for ${m.barcodeValue}">
               <svg data-barcode="${m.barcodeValue}"></svg>
             </div>
-            <div style="margin-top:8px;">
+            <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" data-toggle-edit="${m.clientId}">${isEditing ? "Close Edit" : "Edit Phone / Location"}</button>
               <button type="button" class="btn btn-outline btn-sm" data-print-slip="${idx}">Print Barcode Slip</button>
             </div>
+
+            <form class="edit-panel ${isEditing ? "open" : ""}" data-edit-contact-form="${m.clientId}">
+              <div class="form-2col" style="margin-top:4px;">
+                <div>
+                  <label class="field-label">Phone Number</label>
+                  <input type="tel" name="phone" value="${m.phone || ""}" placeholder="e.g. 079 790 5124" />
+                </div>
+                <div>
+                  <label class="field-label">Location</label>
+                  <input type="text" name="location" value="${m.location || ""}" placeholder="e.g. Maluti, Matatiele" />
+                </div>
+              </div>
+              <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="submit" class="btn btn-primary btn-sm">Save Contact &amp; Location</button>
+                <button type="button" class="btn btn-outline btn-sm" data-cancel-edit="${m.clientId}">Cancel</button>
+              </div>
+            </form>
 
             <div class="quick-pay">
               <select data-pay-type="${idx}" aria-label="What is being paid">
@@ -1054,6 +1118,60 @@
       }).join("");
 
       renderBarcodesInView();
+
+      resultsEl.querySelectorAll("[data-toggle-edit]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const cid = btn.dataset.toggleEdit;
+          if (editingClientIds.has(cid)) editingClientIds.delete(cid);
+          else editingClientIds.add(cid);
+          renderResults(searchMemberRecords(members, lookupInput.value));
+        });
+      });
+
+      resultsEl.querySelectorAll("[data-cancel-edit]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          editingClientIds.delete(btn.dataset.cancelEdit);
+          renderResults(searchMemberRecords(members, lookupInput.value));
+        });
+      });
+
+      resultsEl.querySelectorAll("[data-edit-contact-form]").forEach((form) => {
+        form.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const cid = form.dataset.editContactForm;
+          const member = members.find((item) => item.clientId === cid);
+          if (!member) return;
+
+          const fd = new FormData(form);
+          member.phone = normalizeZaPhoneDisplay(fd.get("phone"));
+          member.location = String(fd.get("location") || "").trim();
+          member.updatedAt = new Date().toISOString();
+
+          editingClientIds.delete(cid);
+          saveLocalMembers();
+          renderResults(searchMemberRecords(members, lookupInput.value));
+
+          let synced = false;
+          if (isSupabaseReady() && navigator.onLine) {
+            try {
+              await syncMemberToCloud(member);
+              logAudit("UPDATE", "policy", member.policyNumber, {
+                clientId: member.clientId,
+                phone: member.phone,
+                location: member.location
+              });
+              synced = true;
+            } catch {}
+          }
+          if (!synced) {
+            syncQueue.members.push(member);
+            saveSyncQueue(syncQueue);
+            renderSyncDrawer();
+          }
+
+          showToast(`Updated phone/location for ${member.fullName} — no SMS sent.`);
+        });
+      });
 
       function syncAmountFromSelection(idx, m) {
         const sel = resultsEl.querySelector(`[data-pay-type="${idx}"]`);
